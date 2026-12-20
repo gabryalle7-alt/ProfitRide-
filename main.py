@@ -692,16 +692,16 @@ class BarChartView @JvmOverloads constructor(context: Context, attrs: AttributeS
         } catch (_: Throwable) {}
     }
 }
-''')w('app/src/main/java/ro/profitride/CalendarGridView.kt', r'''
+''') 
+w('app/src/main/java/ro/profitride/CalendarGridView.kt',r'''
 package ro.profitride
-import android.content.Context
+import android.graphics.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.View
 import java.util.Calendar
-
 class CalendarGridView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
     private var year = 0; private var month = 0
     private var dailyNet: Map<Int, Float> = emptyMap()
