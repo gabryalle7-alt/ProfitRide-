@@ -308,10 +308,10 @@ class App : Application() {
             )
         }
     }
-}
-''') w('app/src/main/java/ro/profitride/OfferParser.kt', r'''
-package ro.profitride
-
+}     
+''')
+w('app/src/main/java/ro/profitride/OfferParser.kt', r'''                 
+package ro.profitride 
 object OfferParser {
     data class Offer(val priceRon: Float, val pickupKm: Float, val tripKm: Float, val pickupMinutes: Int, val tripMinutes: Int, val platform: String = "BOLT")
     private val PRICE_LBL = Regex("""(\d+(?:[.,]\d{1,2})?)\s*(?:RON|lei)""", RegexOption.IGNORE_CASE)
