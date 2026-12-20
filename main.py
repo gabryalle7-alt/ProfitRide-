@@ -74,33 +74,30 @@ dependencies {
 }
 ''')
 
-# --- FIX: Forteaza Gradle 8.4 compatibil cu AGP 8.2.2 ---
-w('gradle/wrapper/gradle-wrapper.properties', '''distributionBase=GRADLE_USER_HOME
-distributionPath=wrapper/dists
-distributionUrl=https\\://services.gradle.org/distributions/gradle-8.4-bin.zip
-zipStoreBase=GRADLE_USER_HOME
-zipStorePath=wrapper/dists
-''')
+# --- FIX: Descarca Gradle 8.4 si il foloseste direct ---
+import urllib.request
+import zipfile
 
-real_gradle = shutil.which('gradle')
-if real_gradle:
-    tmp = tempfile.mkdtemp()
-    subprocess.run([real_gradle, 'wrapper', '--gradle-version', '8.4', '--no-daemon'], cwd=tmp, check=False)
-    gpath = os.path.join(tmp, 'gradlew')
-    if os.path.exists(gpath):
-        shutil.copy2(gpath, 'gradlew')
-        os.chmod('gradlew', 0o755)
-        gdir = os.path.join(tmp, 'gradle')
-        if os.path.isdir(gdir):
-            shutil.copytree(gdir, 'gradle', dirs_exist_ok=True)
+gradle_dir = os.path.expanduser('~/.gradle-8.4')
+gradle_bin = os.path.join(gradle_dir, 'gradle-8.4', 'bin', 'gradle')
+
+if not os.path.exists(gradle_bin):
+    os.makedirs(gradle_dir, exist_ok=True)
+    zip_path = os.path.join(gradle_dir, 'gradle-8.4-bin.zip')
+    urllib.request.urlretrieve('https://services.gradle.org/distributions/gradle-8.4-bin.zip', zip_path)
+    with zipfile.ZipFile(zip_path, 'r') as z:
+        z.extractall(gradle_dir)
+    os.chmod(gradle_bin, 0o755)
 
 os.makedirs('.bin', exist_ok=True)
 with open('.bin/gradle', 'w', encoding='utf-8') as f:
-    f.write('#!/bin/sh\nexec ./gradlew "$@"\n')
+    f.write(f'#!/bin/sh\nexec "{gradle_bin}" "$@"\n')
 os.chmod('.bin/gradle', 0o755)
+
 gh_path = os.environ.get('GITHUB_PATH')
 if gh_path:
     with open(gh_path, 'a', encoding='utf-8') as f:
+        f.write(os.path.abspath('.bin') + '\n')
         f.write(os.path.abspath('.bin') + '\n')
 
 w('app/src/main/AndroidManifest.xml', '''
