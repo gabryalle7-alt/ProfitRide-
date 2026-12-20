@@ -1337,7 +1337,8 @@ import androidx.appcompat.app.AppCompatActivity
 class SetupActivity : AppCompatActivity() {
     override fun onCreate(b: Bundle?) { super.onCreate(b); setContentView(R.layout.activity_setup) }
 }
-''')w('app/src/main/java/ro/profitride/MainActivity.kt', r'''
+''')
+w('app/src/main/java/ro/profitride/MainActivity.kf', r'''
 package ro.profitride
 import android.Manifest
 import android.app.AlertDialog
@@ -1363,7 +1364,6 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import java.util.concurrent.TimeUnit
-
 class MainActivity : AppCompatActivity() {
     private var etPickup: EditText? = null
     private var etTrip: EditText? = null
