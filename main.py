@@ -188,7 +188,7 @@ w('app/src/main/res/values-night/colors.xml', '''
 
 w('app/src/main/res/drawable/grid_pattern.xml', '''
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="120dp" android:height="120dp" android:viewportWidth="120" android:viewportHeight="120">
-    <path android:strokeColor="#1F2ED9875C" android:strokeWidth="1" android:fillColor="#00000000" android:pathData="M0,0 L120,120 M120,0 L0,120 M60,0 L60,120 M0,60 L120,60"/>
+    <path android:strokeColor="#2ED9875C" android:strokeWidth="1" android:fillColor="#00000000" android:pathData="M0,0 L120,120 M120,0 L0,120 M60,0 L60,120 M0,60 L120,60"/>
 </vector>
 ''')
 w('app/src/main/res/drawable/bg_gradient.xml', '''
