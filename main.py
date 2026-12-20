@@ -194,10 +194,7 @@ w('app/src/main/res/drawable/grid_pattern.xml', '''
 w('app/src/main/res/drawable/bg_gradient.xml', '''
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
-        <shape><gradient android:startColor="@color/bg_start" android:endColor="@color/bg_end" android:angle="270" /></shape>
-    </item>
-    <item>
-        <bitmap android:src="@drawable/grid_pattern" android:tileModeX="repeat" android:tileModeY="repeat" android:gravity="fill"/>
+        <shape><gradient android:startColor="@color/bg_start" android:endColor="@color/bg_end" android:angle="90"/></shape>
     </item>
 </layer-list>
 ''')
