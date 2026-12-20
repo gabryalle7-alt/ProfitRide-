@@ -309,7 +309,7 @@ class App : Application() {
         }
     }
 }
-''')  w('app/src/main/java/ro/profitride/OfferParser.kt', r'''
+''') w('app/src/main/java/ro/profitride/OfferParser.kt', r'''
 package ro.profitride
 
 object OfferParser {
