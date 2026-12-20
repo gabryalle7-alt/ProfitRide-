@@ -39,7 +39,7 @@ def head(txt, tid):
 
 w('README.md', '# ProfitRide')
 w('local.properties', 'sdk.dir=' + os.environ.get('ANDROID_HOME', '/opt/android-sdk'))
-w('gradle.properties', 'android.useAndroidX=true\norg.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8')
+w('gradle.properties', 'android.useAndroidX=true\norg.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8')android.dependencyResolutionAtConfigurationTime.disallow=false
 w('settings.gradle', '''
 pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
 dependencyResolutionManagement {
