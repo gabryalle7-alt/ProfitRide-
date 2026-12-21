@@ -24,17 +24,18 @@ include ':app'
 w('build.gradle', '''
 plugins {
     id 'com.android.application' version '9.0.0' apply false
-    id 'org.jetbrains.kotlin.android' version '2.2.10' apply false
 }
 ''')
 w('app/build.gradle', '''
-plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android' }
+plugins { id 'com.android.application' }
 android {
     namespace 'ro.profitride'
-    compileSdk 34
-    defaultConfig { applicationId "ro.profitride"; minSdk 24; targetSdk 34; versionCode 60; versionName "6.0" }
+    compileSdk 36
+    defaultConfig { applicationId "ro.profitride"; minSdk 24; targetSdk 36; versionCode 60; versionName "6.0" }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
-    kotlinOptions { jvmTarget = '17' }
+}
+kotlin {
+    jvmToolchain(17)
 }
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.6.1'
