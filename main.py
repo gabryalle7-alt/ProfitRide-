@@ -3305,8 +3305,8 @@ class ExpiryWorker(context: Context, params: WorkerParameters) : Worker(context,
         } catch (_: Exception) {}
     }
 }
-''') w('app/src/main/java/ro/profitride/OfferReader.kt', r'''
-package ro.profitride
+''') 
+w('app/src/main/java/ro/ptofitride/OfferReader.kt',r'''package ro.profitride
 
 import android.accessibilityservice.AccessibilityService
 import android.content.BroadcastReceiver
