@@ -7,36 +7,9 @@ def w(p, t):
 
 NS = 'xmlns:android="http://schemas.android.com/apk/res/android"'
 LP = 'android:layout_width="match_parent" android:layout_height="wrap_content"'
-CARD = 'android:background="@drawable/card_bg" android:elevation="4dp" android:outlineProvider="background"'
 
-def card(eid, label, hint='0.0', inp='numberDecimal', extra=''):
-    return (f'<LinearLayout android:orientation="vertical" {LP} {CARD} android:padding="14dp" android:layout_marginBottom="10dp">'
-            f'<TextView android:text="{label}" android:textColor="@color/text_secondary" android:textSize="12sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
-            f'<EditText android:id="@+id/{eid}" {extra} android:inputType="{inp}" android:hint="{hint}" android:textColor="@color/text_primary" android:textColorHint="@color/text_secondary" android:textSize="18sp" android:textStyle="bold" android:background="@null" {LP}/></LinearLayout>')
-
-def btn(bid, text, color, top=8):
-    return (f'<Button android:id="@+id/{bid}" android:text="{text}" android:background="@drawable/rounded_btn" android:backgroundTint="{color}" '
-            f'android:textColor="#FFFFFF" android:textStyle="bold" android:elevation="4dp" android:layout_marginTop="{top}dp" {LP}/>')
-
-def rowbtn(bid, text, color):
-    return (f'<Button android:id="@+id/{bid}" android:text="{text}" android:background="@drawable/rounded_btn" android:backgroundTint="{color}" '
-            f'android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" android:layout_margin="2dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>')
-
-def goalcard(a, b, c, margin='16dp'):
-    return (f'<LinearLayout android:orientation="vertical" {LP} {CARD} android:padding="14dp" android:layout_marginBottom="10dp" android:layout_margin="{margin}">'
-            f'<TextView android:id="@+id/{a}" android:text="Azi" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" {LP}/>'
-            f'<ProgressBar android:id="@+id/{b}" style="?android:attr/progressBarStyleHorizontal" android:max="100" android:progress="0" android:layout_marginTop="8dp" android:layout_width="match_parent" android:layout_height="12dp"/>'
-            f'<TextView android:id="@+id/{c}" android:text="" android:textColor="@color/text_secondary" android:textSize="12sp" android:layout_marginTop="6dp" {LP}/></LinearLayout>')
-
-def stat(vid, label):
-    return (f'<LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_margin="4dp" {CARD} android:padding="10dp">'
-            f'<TextView android:text="{label}" android:textColor="@color/text_secondary" android:textSize="11sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
-            f'<TextView android:id="@+id/{vid}" android:text="-" android:textColor="@color/text_primary" android:textSize="20sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/></LinearLayout>')
-
-def head(txt, tid):
-    return f'<TextView android:id="@+id/{tid}" android:text="{txt}" android:textSize="22sp" android:textStyle="bold" android:textColor="@color/text_primary" android:layout_marginBottom="12dp" {LP}/>'
-
-w('README.md', '# ProfitRide')
+# ---------- GRADLE ----------
+w('README.md', '# ProfitRide 6.0')
 w('local.properties', 'sdk.dir=' + os.environ.get('ANDROID_HOME', '/opt/android-sdk'))
 w('gradle.properties', 'android.useAndroidX=true\norg.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8')
 w('settings.gradle', '''
@@ -59,7 +32,7 @@ plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android' }
 android {
     namespace 'ro.profitride'
     compileSdk 34
-    defaultConfig { applicationId "ro.profitride"; minSdk 24; targetSdk 34; versionCode 33; versionName "5.0" }
+    defaultConfig { applicationId "ro.profitride"; minSdk 24; targetSdk 34; versionCode 60; versionName "6.0" }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = '17' }
 }
@@ -70,6 +43,7 @@ dependencies {
 }
 ''')
 
+# ---------- MANIFEST ----------
 w('app/src/main/AndroidManifest.xml', '''
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -83,9 +57,11 @@ w('app/src/main/AndroidManifest.xml', '''
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>
         <activity android:name=".SettingsActivity"/>
-        <activity android:name=".SetupActivity"/>
         <activity android:name=".SummaryActivity"/>
         <activity android:name=".TripsActivity"/>
+        <activity android:name=".TripDetailActivity"/>
+        <activity android:name=".HoursActivity"/>
+        <activity android:name=".CashActivity"/>
         <activity android:name=".FuelActivity"/>
         <activity android:name=".VehicleActivity"/>
         <service android:name=".OfferReader" android:exported="true" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
@@ -96,14 +72,16 @@ w('app/src/main/AndroidManifest.xml', '''
 </manifest>
 ''')
 
+# ---------- LAUNCHER ICON ----------
 w('app/src/main/res/drawable/ic_car.xml', '''
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
     <path android:fillColor="#000000" android:pathData="M0,0h108v108h-108z"/>
-    <path android:strokeColor="#FF1744" android:strokeWidth="11" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M48,24 L48,84 M48,24 L68,24 Q84,24 84,39 Q84,54 68,54 L48,54 M65,54 L84,84"/>
-    <path android:strokeColor="#FF1744" android:strokeWidth="11" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M22,24 L22,84 M22,24 L44,24 Q60,24 60,39 Q60,54 44,54 L22,54"/>
+    <path android:strokeColor="#00E676" android:strokeWidth="11" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M48,24 L48,84 M48,24 L68,24 Q84,24 84,39 Q84,54 68,54 L48,54 M65,54 L84,84"/>
+    <path android:strokeColor="#00E676" android:strokeWidth="11" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M22,24 L22,84 M22,24 L44,24 Q60,24 60,39 Q60,54 44,54 L22,54"/>
 </vector>
 ''')
 
+# ---------- ACCESSIBILITY CONFIG ----------
 w('app/src/main/res/xml/accessibility_service_config.xml', '''
 <?xml version="1.0" encoding="utf-8"?>
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
@@ -116,58 +94,61 @@ w('app/src/main/res/xml/accessibility_service_config.xml', '''
 w('app/src/main/res/values/strings.xml', '''
 <resources>
     <string name="app_name">ProfitRide</string>
-    <string name="acc_desc">Citeste ofertele Bolt/Uber</string>
+    <string name="acc_desc">Citește ofertele Bolt și Uber</string>
 </resources>
 ''')
 
-# ---------- TEMA NOUA: negru + grila verde (stil Bolt) ----------
-w('app/src/main/res/values/colors.xml', '''
+# ---------- COLORS (tema verde pe negru + grilă perspectivă) ----------
+COLORS = '''
 <resources>
     <color name="bg_start">#000000</color>
-    <color name="bg_end">#060B08</color>
-    <color name="card">#CC121712</color>
-    <color name="card_stroke">#2ED9875C</color>
+    <color name="bg_end">#031007</color>
+    <color name="card">#CC0E1410</color>
+    <color name="card_solid">#CC0E1410</color>
+    <color name="card_stroke">#3D00E676</color>
+    <color name="card_header">#2200E676</color>
     <color name="text_primary">#F2F5F3</color>
     <color name="text_secondary">#8FA399</color>
+    <color name="text_dim">#5A6A63</color>
     <color name="accent_green">#00E676</color>
+    <color name="accent_green_bright">#39FF9C</color>
     <color name="accent_green_dim">#1DB876</color>
     <color name="accent_amber">#FFC107</color>
     <color name="accent_red">#FF5252</color>
-    <color name="bolt_badge">#1DB876</color>
-    <color name="uber_badge">#111111</color>
+    <color name="accent_red_dim">#E57373</color>
+    <color name="chip_bg">#22FFFFFF</color>
+    <color name="chip_priority">#33FFFFFF</color>
+    <color name="grid_line">#1F00E676</color>
+    <color name="badge_bolt">#1B5E3F</color>
+    <color name="badge_uber">#1A1A1A</color>
 </resources>
-''')
-# Tema e intotdeauna intunecata, indiferent de modul sistemului, ca sa semene cu Bolt
-w('app/src/main/res/values-night/colors.xml', '''
-<resources>
-    <color name="bg_start">#000000</color>
-    <color name="bg_end">#060B08</color>
-    <color name="card">#CC121712</color>
-    <color name="card_stroke">#2ED9875C</color>
-    <color name="text_primary">#F2F5F3</color>
-    <color name="text_secondary">#8FA399</color>
-    <color name="accent_green">#00E676</color>
-    <color name="accent_green_dim">#1DB876</color>
-    <color name="accent_amber">#FFC107</color>
-    <color name="accent_red">#FF5252</color>
-    <color name="bolt_badge">#1DB876</color>
-    <color name="uber_badge">#111111</color>
-</resources>
-''')
+'''
+w('app/src/main/res/values/colors.xml', COLORS)
+w('app/src/main/res/values-night/colors.xml', COLORS)
 
-# model vectorial pt grila diagonala, repetat ca o textura (aproximare a fundalului din screenshot-uri)
-w('app/src/main/res/drawable/grid_pattern.xml', '''
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="120dp" android:height="120dp" android:viewportWidth="120" android:viewportHeight="120">
-    <path android:strokeColor="#1F2ED9875C" android:strokeWidth="1" android:fillColor="#00000000" android:pathData="M0,0 L120,120 M120,0 L0,120 M60,0 L60,120 M0,60 L120,60"/>
+# ---------- DRAWABLES ----------
+
+# Grilă perspectivă: linii convergente (aprox. stilul din screenshot)
+w('app/src/main/res/drawable/bg_grid.xml', '''
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp" android:height="640dp"
+    android:viewportWidth="360" android:viewportHeight="640">
+    <!-- linii orizontale -->
+    <path android:strokeColor="#2200E676" android:strokeWidth="1" android:fillColor="#00000000"
+        android:pathData="M0,120 L360,120 M0,240 L360,240 M0,360 L360,360 M0,480 L360,480 M0,600 L360,600"/>
+    <!-- linii convergente spre punctul de fuga de sus (180, -100) -->
+    <path android:strokeColor="#2200E676" android:strokeWidth="1" android:fillColor="#00000000"
+        android:pathData="M0,640 L110,-100 M60,640 L130,-100 M120,640 L150,-100 M180,640 L180,-100 M240,640 L210,-100 M300,640 L230,-100 M360,640 L250,-100"/>
 </vector>
 ''')
+
 w('app/src/main/res/drawable/bg_gradient.xml', '''
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
-        <shape><gradient android:startColor="@color/bg_start" android:endColor="@color/bg_end" android:angle="270" /></shape>
+        <shape><gradient android:startColor="@color/bg_start" android:endColor="@color/bg_end" android:angle="270"/></shape>
     </item>
     <item>
-        <bitmap android:src="@drawable/grid_pattern" android:tileModeX="repeat" android:tileModeY="repeat" android:gravity="fill"/>
+        <bitmap android:src="@drawable/bg_grid" android:tileModeX="repeat" android:tileModeY="repeat" android:gravity="fill"/>
     </item>
 </layer-list>
 ''')
@@ -175,132 +156,551 @@ w('app/src/main/res/drawable/bg_gradient.xml', '''
 w('app/src/main/res/drawable/card_bg.xml', '''
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <solid android:color="@color/card"/>
-    <stroke android:width="1.2dp" android:color="@color/card_stroke"/>
-    <corners android:radius="18dp"/>
+    <stroke android:width="1dp" android:color="@color/card_stroke"/>
+    <corners android:radius="20dp"/>
 </shape>
 ''')
-w('app/src/main/res/drawable/rounded_btn.xml', '''
-<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#FFFFFF"/><corners android:radius="30dp"/></shape>
+
+w('app/src/main/res/drawable/card_header_bg.xml', '''
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/card_header"/>
+    <corners android:topLeftRadius="20dp" android:topRightRadius="20dp"/>
+</shape>
 ''')
 
-# badge mic pt platforma (BOLT verde / UBER negru) folosit in liste
+w('app/src/main/res/drawable/rounded_btn.xml', '''
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#FFFFFF"/><corners android:radius="28dp"/>
+</shape>
+''')
+
+w('app/src/main/res/drawable/pill_outline.xml', '''
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#0A00E676"/>
+    <stroke android:width="1.5dp" android:color="@color/accent_green"/>
+    <corners android:radius="30dp"/>
+</shape>
+''')
+
+w('app/src/main/res/drawable/pill_dark.xml', '''
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#33FFFFFF"/>
+    <corners android:radius="30dp"/>
+</shape>
+''')
+
+w('app/src/main/res/drawable/pill_green_fill.xml', '''
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/accent_green"/>
+    <corners android:radius="30dp"/>
+</shape>
+''')
+
+w('app/src/main/res/drawable/chip_bg.xml', '''
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/chip_bg"/>
+    <corners android:radius="12dp"/>
+</shape>
+''')
+
+w('app/src/main/res/drawable/chip_green.xml', '''
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#2200E676"/>
+    <corners android:radius="12dp"/>
+</shape>
+''')
+
+w('app/src/main/res/drawable/badge_circle.xml', '''
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="#1B5E3F"/>
+    <stroke android:width="2dp" android:color="#00E676"/>
+</shape>
+''')
+
+w('app/src/main/res/drawable/badge_circle_dark.xml', '''
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="#1A1A1A"/>
+    <stroke android:width="1.5dp" android:color="#33FFFFFF"/>
+</shape>
+''')
+
 w('app/src/main/res/drawable/badge_bolt.xml', '''
-<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="@color/bolt_badge"/><corners android:radius="20dp"/></shape>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/badge_bolt"/>
+    <corners android:radius="20dp"/>
+</shape>
 ''')
 w('app/src/main/res/drawable/badge_uber.xml', '''
-<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="@color/uber_badge"/><corners android:radius="20dp"/></shape>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/badge_uber"/>
+    <corners android:radius="20dp"/>
+</shape>
+''')
+
+w('app/src/main/res/drawable/ring_bg.xml', '''
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="#0A000000"/>
+    <stroke android:width="3dp" android:color="#00E676"/>
+</shape>
+''')
+
+w('app/src/main/res/drawable/dot_green.xml', '''
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/accent_green"/>
+</shape>
+''')
+
+w('app/src/main/res/drawable/dot_gray.xml', '''
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="#5A6A63"/>
+</shape>
+''')
+
+w('app/src/main/res/drawable/bar_track.xml', '''
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#22FFFFFF"/>
+    <corners android:radius="6dp"/>
+</shape>
+''')
+
+w('app/src/main/res/drawable/bar_fill_green.xml', '''
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/accent_green"/>
+    <corners android:radius="6dp"/>
+</shape>
 ''')
 
 # ---------- LAYOUTS ----------
-sumrow = ('<LinearLayout android:orientation="horizontal" android:layout_marginTop="8dp" ' + LP + '>'
-          + rowbtn('btnSumarZilnic', 'Zilnic', '#9C27B0') + rowbtn('btnSumarSaptamanal', 'Săpt.', '#4CAF50')
-          + rowbtn('btnSumarLunar', 'Lunar', '#FF9800') + rowbtn('btnSumarAnual', 'Anual', '#2196F3') + '</LinearLayout>')
 
-gauge_block = (
-    '<LinearLayout android:orientation="vertical" android:gravity="center" android:paddingTop="18dp" android:paddingBottom="10dp" ' + LP + '>'
-    + '<ro.profitride.GoalGaugeView android:id="@+id/goalGauge" android:layout_width="260dp" android:layout_height="260dp"/>'
-    + '<TextView android:id="@+id/tvGaugeInfo" android:textColor="@color/text_secondary" android:textSize="13sp" android:gravity="center" android:layout_marginTop="10dp" android:paddingLeft="24dp" android:paddingRight="24dp" ' + LP + '/>'
-    + '</LinearLayout>'
-)
-
+# ============ MAIN ============
 w('app/src/main/res/layout/activity_main.xml',
-  '<?xml version="1.0" encoding="utf-8"?>\n<ScrollView ' + NS + ' android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:background="@drawable/bg_gradient">'
-  '<LinearLayout android:orientation="vertical" ' + LP + '>'
-  + gauge_block
-  + '<LinearLayout android:orientation="vertical" android:paddingLeft="16dp" android:paddingRight="16dp" android:paddingBottom="24dp" ' + LP + '>'
-  + '<TextView android:text="Calculează o cursă" android:textStyle="bold" android:textSize="16sp" android:layout_marginBottom="8dp" android:textColor="@color/text_primary" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
-  + card('etPickup', 'Km până la preluare') + card('etTrip', 'Km cursă') + card('etPrice', 'Tarif oferit (RON)')
-  + btn('btnCalc', 'CALCULEAZĂ', '#4CAF50', 4)
-  + '<TextView android:id="@+id/tvResult" android:layout_marginTop="12dp" android:background="@drawable/card_bg" android:padding="16dp" android:elevation="4dp" android:textSize="14sp" android:textColor="@color/text_primary" android:fontFamily="monospace" ' + LP + '/>'
-  + '<TextView android:text="Sumare" android:textStyle="bold" android:textSize="18sp" android:layout_marginTop="20dp" android:textColor="@color/text_primary" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
-  + sumrow
-  + btn('btnTrips', 'Curse de azi', '#009688', 12)
-  + btn('btnFuel', 'Alimentări și consum real', '#795548')
-  + btn('btnVehicle', 'Rubrică Autovehicul', '#E91E63')
-  + btn('btnSettings', 'Setări', '#2196F3')
-  + btn('btnAccessibility', 'Activează citirea', '#FF9800')
-  + btn('btnOverlay', 'Permite overlay', '#9C27B0')
-  + btn('btnDebug', 'Vezi log Debug', '#F44336')
-  + btn('btnStopAll', 'OPRIRE TOTALĂ', '#B71C1C', 20)
-  + '</LinearLayout></LinearLayout></ScrollView>')
+  '<?xml version="1.0" encoding="utf-8"?>\n'
+  '<ScrollView ' + NS + ' android:layout_width="match_parent" android:layout_height="match_parent" '
+  'android:fillViewport="true" android:background="@drawable/bg_gradient">'
+  '<LinearLayout android:orientation="vertical" android:paddingBottom="24dp" ' + LP + '>'
 
-def platsplit(prefix, label, color):
-    # card tip "BOLT 168,81 lei / 9 curse · 2,98 lei/km / cash · card"
-    return (f'<LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" {CARD} android:padding="12dp" android:layout_margin="4dp">'
-            f'<TextView android:text="{label}" android:textColor="{color}" android:textStyle="bold" android:textSize="12sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
-            f'<TextView android:id="@+id/tv{prefix}Total" android:text="-" android:textColor="@color/text_primary" android:textSize="22sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
-            f'<TextView android:id="@+id/tv{prefix}Detail" android:text="" android:textColor="@color/text_secondary" android:textSize="11sp" android:layout_marginTop="4dp" {LP}/></LinearLayout>')
-w('app/src/main/res/layout/activity_summary.xml',
-  '<?xml version="1.0" encoding="utf-8"?>\n<ScrollView ' + NS + ' android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_gradient">'
-  '<LinearLayout android:orientation="vertical" android:padding="16dp" ' + LP + '>'
-  + head('Sumar', 'tvSummaryTitle')
-  + goalcard('tvSumGoal', 'pbSumGoal', 'tvSumGoalInfo', '0dp')
-  + '<LinearLayout android:orientation="horizontal" ' + LP + '>' + stat('tvStatRev', 'VENITURI') + stat('tvStatNet', 'PROFIT NET') + stat('tvStatHour', 'RON / ORĂ') + '</LinearLayout>'
-  + '<LinearLayout android:orientation="horizontal" android:layout_marginTop="6dp" ' + LP + '>'
-  + platsplit('Bolt', 'BOLT', '@color/accent_green') + platsplit('Uber', 'UBER', '@color/text_primary')
-  + '</LinearLayout>'
-  + '<LinearLayout android:orientation="vertical" ' + LP + ' ' + CARD + ' android:padding="12dp" android:layout_marginTop="6dp" android:layout_marginBottom="10dp">'
-    '<TextView android:id="@+id/tvChartTitle" android:text="Profit net" android:textColor="@color/text_secondary" android:textSize="12sp" ' + LP + '/>'
-    '<ro.profitride.BarChartView android:id="@+id/chart" android:layout_width="match_parent" android:layout_height="170dp"/></LinearLayout>'
-  + '<TextView android:id="@+id/tvSummaryContent" android:textSize="14sp" android:textColor="@color/text_primary" android:fontFamily="monospace" ' + CARD + ' android:padding="16dp" android:lineSpacingExtra="4dp" ' + LP + '/>'
-  + btn('btnTrips', 'Lista curselor', '#009688', 14)
-  + btn('btnExport', 'Export / backup CSV', '#2196F3')
-  + btn('btnDeleteLast', 'Șterge ultima cursă', '#FF9800')
-  + btn('btnResetSummary', 'RESETEAZĂ', '#F44336')
-  + '</LinearLayout></ScrollView>')
+  # header: 4-square menu + pill "La drum din..."
+  '<LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:paddingLeft="16dp" android:paddingRight="16dp" android:paddingTop="14dp" ' + LP + '>'
+  '<TextView android:id="@+id/btnMenu" android:text="▦" android:textSize="22sp" android:textColor="@color/accent_green" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="12dp"/>'
+  '<LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/pill_outline" android:paddingLeft="14dp" android:paddingRight="14dp" android:paddingTop="6dp" android:paddingBottom="6dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content">'
+  '<View android:background="@drawable/dot_green" android:layout_width="8dp" android:layout_height="8dp"/>'
+  '<TextView android:id="@+id/tvSessionPill" android:text="La drum din 00:00" android:textColor="@color/text_primary" android:textSize="12sp" android:layout_marginLeft="8dp" android:singleLine="true" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout></LinearLayout>'
 
+  # Gauge mare
+  '<LinearLayout android:orientation="vertical" android:gravity="center" android:paddingTop="6dp" ' + LP + '>'
+  '<ro.profitride.GoalGaugeView android:id="@+id/goalGauge" android:layout_width="260dp" android:layout_height="260dp"/>'
+  '</LinearLayout>'
+
+  # "Până la țintă..."
+  '<TextView android:id="@+id/tvGaugeInfo" android:gravity="center" android:paddingLeft="32dp" android:paddingRight="32dp" android:layout_marginTop="4dp" android:textColor="@color/text_primary" android:textSize="14sp" android:lineSpacingExtra="2dp" ' + LP + '/>'
+
+  # 3 mini gauge-uri
+  '<LinearLayout android:orientation="horizontal" android:gravity="center" android:paddingLeft="24dp" android:paddingRight="24dp" android:layout_marginTop="14dp" ' + LP + '>'
+  '<ro.profitride.MiniGaugeView android:id="@+id/miniTrips" android:layout_width="0dp" android:layout_weight="1" android:layout_height="110dp"/>'
+  '<ro.profitride.MiniGaugeView android:id="@+id/miniPerHour" android:layout_width="0dp" android:layout_weight="1" android:layout_height="110dp"/>'
+  '<ro.profitride.MiniGaugeView android:id="@+id/miniCash" android:layout_width="0dp" android:layout_weight="1" android:layout_height="110dp"/>'
+  '</LinearLayout>'
+
+  # ULTIMA CURSĂ card
+  '<LinearLayout android:id="@+id/lastTripCard" android:orientation="vertical" android:background="@drawable/card_bg" android:padding="14dp" android:layout_marginLeft="16dp" android:layout_marginRight="16dp" android:layout_marginTop="14dp" android:visibility="gone" ' + LP + '>'
+  '<LinearLayout android:orientation="horizontal" ' + LP + '>'
+  '<TextView android:id="@+id/tvLastLabel" android:text="ULTIMA CURSĂ" android:textColor="@color/text_secondary" android:textSize="11sp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvLastPlatform" android:text="" android:textColor="@color/text_secondary" android:textSize="11sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout>'
+  '<LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="4dp" ' + LP + '>'
+  '<TextView android:id="@+id/tvLastPrice" android:text="0,00 lei" android:textColor="@color/accent_green" android:textSize="24sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvLastRemain" android:text="" android:textColor="@color/text_secondary" android:textSize="12sp" android:layout_marginLeft="10dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<TextView android:text="›" android:textColor="@color/text_secondary" android:textSize="22sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout>'
+  '<TextView android:id="@+id/tvLastDetails" android:text="" android:textColor="@color/text_secondary" android:textSize="12sp" android:layout_marginTop="4dp" ' + LP + '/>'
+  '</LinearLayout>'
+
+  # bon / Pro bar
+  '<LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/card_bg" android:padding="14dp" android:layout_marginLeft="16dp" android:layout_marginRight="16dp" android:layout_marginTop="12dp" ' + LP + '>'
+  '<View android:background="@drawable/dot_green" android:layout_width="8dp" android:layout_height="8dp"/>'
+  '<TextView android:text="bon" android:textColor="@color/text_primary" android:textSize="14sp" android:layout_marginLeft="10dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<TextView android:text="Pro ›" android:textColor="@color/accent_green" android:textSize="14sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout>'
+
+  # Oprește
+  '<Button android:id="@+id/btnStop" android:text="■  Oprește" android:background="@drawable/pill_outline" android:textColor="@color/text_primary" android:textSize="16sp" android:textStyle="bold" android:layout_marginLeft="16dp" android:layout_marginRight="16dp" android:layout_marginTop="12dp" ' + LP + '/>'
+
+  # Butoane ascunse pentru navigare rapidă (dev only)
+  '<LinearLayout android:orientation="horizontal" android:padding="4dp" android:layout_marginTop="10dp" android:layout_width="match_parent" android:layout_height="wrap_content">'
+  '<Button android:id="@+id/btnCalc" android:text="Calc" android:textSize="10sp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<Button android:id="@+id/btnAccessibility" android:text="Acc" android:textSize="10sp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<Button android:id="@+id/btnOverlay" android:text="Ov" android:textSize="10sp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<Button android:id="@+id/btnDebug" android:text="Log" android:textSize="10sp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '</LinearLayout>'
+
+  '</LinearLayout></ScrollView>')
+
+# ============ TRIPS ============
 w('app/src/main/res/layout/activity_trips.xml',
-  '<?xml version="1.0" encoding="utf-8"?>\n<LinearLayout ' + NS + ' android:orientation="vertical" android:padding="16dp" android:background="@drawable/bg_gradient" android:layout_width="match_parent" android:layout_height="match_parent">'
-  + head('Curse', 'tvTripsTitle')
-  + '<TextView android:text="Atinge o cursă ca să o ștergi" android:textColor="@color/text_secondary" android:textSize="12sp" android:layout_marginBottom="8dp" ' + LP + '/>'
-  + '<TextView android:id="@+id/tvTripsEmpty" android:text="Nicio cursă în această perioadă." android:textColor="@color/text_primary" android:visibility="gone" ' + LP + '/>'
-  + '<ListView android:id="@+id/lvTrips" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:divider="@color/text_secondary" android:dividerHeight="1px"/>'
-  + '</LinearLayout>')
+  '<?xml version="1.0" encoding="utf-8"?>\n'
+  '<LinearLayout ' + NS + ' android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_gradient">'
 
+  # header
+  '<LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:paddingLeft="16dp" android:paddingRight="16dp" android:paddingTop="14dp" ' + LP + '>'
+  '<TextView android:id="@+id/btnBack" android:text="←" android:textSize="22sp" android:textColor="@color/text_primary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingRight="14dp"/>'
+  '<LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content">'
+  '<TextView android:id="@+id/tvTripsTitle" android:text="Cursele" android:textColor="@color/text_primary" android:textSize="22sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvTripsDate" android:text="" android:textColor="@color/text_secondary" android:textSize="12sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout>'
+  '<TextView android:id="@+id/btnInfo" android:text="ⓘ" android:textColor="@color/accent_green" android:textSize="20sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout>'
+
+  '<ListView android:id="@+id/lvTrips" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:divider="@android:color/transparent" android:dividerHeight="8dp" android:paddingLeft="16dp" android:paddingRight="16dp" android:paddingTop="8dp" android:clipToPadding="false"/>'
+  '</LinearLayout>')
+
+# ============ TRIP DETAIL ============
+w('app/src/main/res/layout/activity_trip_detail.xml',
+  '<?xml version="1.0" encoding="utf-8"?>\n'
+  '<ScrollView ' + NS + ' android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_gradient">'
+  '<LinearLayout android:orientation="vertical" android:padding="16dp" ' + LP + '>'
+
+  # header
+  '<LinearLayout android:orientation="horizontal" android:gravity="center_vertical" ' + LP + '>'
+  '<TextView android:id="@+id/btnBack" android:text="←" android:textSize="22sp" android:textColor="@color/text_primary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingRight="14dp"/>'
+  '<LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content">'
+  '<TextView android:id="@+id/tvDetailTitle" android:text="Cursa" android:textColor="@color/text_primary" android:textSize="22sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvDetailDate" android:text="" android:textColor="@color/text_secondary" android:textSize="12sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout></LinearLayout>'
+
+  # card principal
+  '<LinearLayout android:orientation="vertical" android:background="@drawable/card_bg" android:padding="14dp" android:layout_marginTop="10dp" ' + LP + '>'
+  '<LinearLayout android:orientation="horizontal" android:gravity="center_vertical" ' + LP + '>'
+  '<TextView android:id="@+id/tvDetailBadge" android:text="BOLT" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="11sp" android:paddingLeft="10dp" android:paddingRight="10dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:background="@drawable/chip_green" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvDetailPlatform" android:text="Bolt · cash" android:textColor="@color/text_secondary" android:textSize="13sp" android:layout_marginLeft="8dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvDetailPrice" android:text="0,00" android:textColor="@color/text_primary" android:textSize="28sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout>'
+  '<LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="6dp" ' + LP + '>'
+  '<TextView android:id="@+id/tvDetailRoute" android:text="" android:textColor="@color/text_primary" android:textSize="17sp" android:textStyle="bold" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvDetailConfirm" android:text="" android:textColor="@color/accent_green" android:textSize="12sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout>'
+  '<TextView android:id="@+id/tvDetailKm" android:text="" android:textColor="@color/text_secondary" android:textSize="12sp" android:layout_marginTop="4dp" ' + LP + '/>'
+  '<TextView android:id="@+id/tvDetailArea" android:text="" android:textColor="@color/text_dim" android:textSize="11sp" android:layout_marginTop="2dp" ' + LP + '/>'
+  '<LinearLayout android:orientation="horizontal" android:layout_marginTop="10dp" ' + LP + '>'
+  '<TextView android:id="@+id/tvDetailRonKm" android:text="" android:textColor="@color/text_primary" android:textSize="12sp" android:paddingLeft="12dp" android:paddingRight="12dp" android:paddingTop="6dp" android:paddingBottom="6dp" android:background="@drawable/pill_dark" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvDetailRonH" android:text="" android:textColor="@color/text_primary" android:textSize="12sp" android:paddingLeft="12dp" android:paddingRight="12dp" android:paddingTop="6dp" android:paddingBottom="6dp" android:background="@drawable/pill_dark" android:layout_marginLeft="8dp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout></LinearLayout>'
+
+  # card Da/Nu (incert)
+  '<LinearLayout android:id="@+id/uncertainCard" android:orientation="vertical" android:background="@drawable/card_bg" android:padding="14dp" android:layout_marginTop="10dp" android:visibility="gone" ' + LP + '>'
+  '<TextView android:text="N-am văzut finalul. S-a făcut cursa?" android:textColor="@color/accent_amber" android:textStyle="bold" android:textSize="15sp" ' + LP + '/>'
+  '<LinearLayout android:orientation="horizontal" android:layout_marginTop="10dp" ' + LP + '>'
+  '<Button android:id="@+id/btnYes" android:text="Da" android:background="@drawable/pill_green_fill" android:textColor="#000000" android:textStyle="bold" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<Button android:id="@+id/btnNo" android:text="Nu" android:background="@drawable/pill_dark" android:textColor="@color/text_primary" android:layout_marginLeft="8dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '</LinearLayout></LinearLayout>'
+
+  # timeline
+  '<LinearLayout android:orientation="vertical" android:background="@drawable/card_bg" android:padding="14dp" android:layout_marginTop="10dp" ' + LP + '>'
+  '<TextView android:id="@+id/tvTimelineOffer" android:textColor="@color/text_primary" android:textSize="13sp" ' + LP + '/>'
+  '<TextView android:id="@+id/tvTimelineArrival" android:textColor="@color/text_primary" android:textSize="13sp" android:layout_marginTop="6dp" ' + LP + '/>'
+  '<TextView android:id="@+id/tvTimelineFinal" android:textColor="@color/text_primary" android:textSize="13sp" android:layout_marginTop="6dp" ' + LP + '/>'
+  '</LinearLayout>'
+
+  # breakdown
+  '<LinearLayout android:orientation="vertical" android:background="@drawable/card_bg" android:padding="14dp" android:layout_marginTop="10dp" ' + LP + '>'
+  '<LinearLayout android:orientation="horizontal" ' + LP + '>'
+  '<TextView android:id="@+id/tvDetailPaidLabel" android:text="Pasagerul plătește cash" android:textColor="@color/text_primary" android:textSize="13sp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvDetailPaidValue" android:text="" android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout>'
+  '<View android:background="@color/card_stroke" android:layout_marginTop="8dp" android:layout_marginBottom="8dp" android:layout_width="match_parent" android:layout_height="1px"/>'
+  '<LinearLayout android:orientation="horizontal" ' + LP + '>'
+  '<TextView android:text="Comision Bolt și impozit reținut de Bolt" android:textColor="@color/text_primary" android:textSize="13sp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvDetailCom" android:text="" android:textColor="@color/text_primary" android:textSize="14sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout>'
+  '<View android:background="@color/card_stroke" android:layout_marginTop="8dp" android:layout_marginBottom="8dp" android:layout_width="match_parent" android:layout_height="1px"/>'
+  '<LinearLayout android:orientation="horizontal" ' + LP + '>'
+  '<TextView android:text="Rămâne după comision" android:textColor="@color/text_primary" android:textStyle="bold" android:textSize="14sp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvDetailNet" android:text="" android:textColor="@color/accent_green" android:textSize="15sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout>'
+  '<View android:background="@color/card_stroke" android:layout_marginTop="8dp" android:layout_marginBottom="8dp" android:layout_width="match_parent" android:layout_height="1px"/>'
+  '<LinearLayout android:orientation="horizontal" ' + LP + '>'
+  '<TextView android:text="Față de ofertă" android:textColor="@color/text_primary" android:textSize="13sp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvDetailVsOffer" android:text="" android:textColor="@color/text_secondary" android:textSize="13sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout></LinearLayout>'
+
+  # Modifică suma
+  '<Button android:id="@+id/btnEditSum" android:text="✎  Modifică suma" android:background="@drawable/pill_outline" android:textColor="@color/accent_green" android:textStyle="bold" android:layout_marginTop="14dp" ' + LP + '/>'
+  '<Button android:id="@+id/btnDeleteTrip" android:text="Șterge cursa" android:background="@drawable/pill_dark" android:textColor="@color/accent_red" android:layout_marginTop="8dp" ' + LP + '/>'
+
+  '</LinearLayout></ScrollView>')
+
+# ============ SUMMARY ============
+w('app/src/main/res/layout/activity_summary.xml',
+  '<?xml version="1.0" encoding="utf-8"?>\n'
+  '<LinearLayout ' + NS + ' android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_gradient">'
+
+  # header
+  '<LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:paddingLeft="16dp" android:paddingRight="16dp" android:paddingTop="14dp" ' + LP + '>'
+  '<TextView android:id="@+id/btnBack" android:text="←" android:textSize="22sp" android:textColor="@color/text_primary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingRight="14dp"/>'
+  '<TextView android:id="@+id/tvSummaryTitle" android:text="Sumar" android:textColor="@color/text_primary" android:textSize="22sp" android:textStyle="bold" android:gravity="center" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/btnInfo" android:text="ⓘ" android:textColor="@color/accent_green" android:textSize="20sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout>'
+
+  # tabs
+  '<LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/pill_dark" android:padding="4dp" android:layout_marginLeft="16dp" android:layout_marginRight="16dp" android:layout_marginTop="10dp" ' + LP + '>'
+  '<TextView android:id="@+id/tabDay" android:text="Ziua" android:gravity="center" android:textColor="@color/text_secondary" android:textSize="14sp" android:paddingTop="8dp" android:paddingBottom="8dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tabWeek" android:text="Săptămâna" android:gravity="center" android:textColor="@color/text_secondary" android:textSize="14sp" android:paddingTop="8dp" android:paddingBottom="8dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tabMonth" android:text="Luna" android:gravity="center" android:textColor="@color/text_secondary" android:textSize="14sp" android:paddingTop="8dp" android:paddingBottom="8dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tabYear" android:text="Anul" android:gravity="center" android:textColor="@color/text_secondary" android:textSize="14sp" android:paddingTop="8dp" android:paddingBottom="8dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '</LinearLayout>'
+
+  '<ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:paddingLeft="16dp" android:paddingRight="16dp" android:layout_marginTop="10dp">'
+  '<LinearLayout android:orientation="vertical" ' + LP + '>'
+
+  # card principal (sumă + țintă atinsă)
+  '<LinearLayout android:orientation="vertical" android:background="@drawable/card_bg" android:padding="14dp" ' + LP + '>'
+  '<LinearLayout android:orientation="horizontal" ' + LP + '>'
+  '<LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content">'
+  '<TextView android:id="@+id/tvBigLabel" android:text="DECEMBRIE" android:textColor="@color/text_secondary" android:textSize="11sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvBigAmount" android:text="0 lei" android:textColor="@color/accent_green" android:textSize="30sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout>'
+  '<LinearLayout android:orientation="vertical" android:gravity="end" android:layout_width="wrap_content" android:layout_height="wrap_content">'
+  '<TextView android:id="@+id/tvGoalLabel" android:text="ținta atinsă în" android:textColor="@color/text_secondary" android:textSize="11sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvGoalDays" android:text="0 din 0 zile" android:textColor="@color/accent_green" android:textSize="14sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout></LinearLayout>'
+
+  # calendar (vizibil doar pe LUNĂ)
+  '<ro.profitride.CalendarGridView android:id="@+id/calendarGrid" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:visibility="gone"/>'
+
+  # bar chart (vizibil pe AN)
+  '<ro.profitride.BarChartView android:id="@+id/yearChart" android:layout_width="match_parent" android:layout_height="170dp" android:layout_marginTop="10dp" android:visibility="gone"/>'
+
+  '</LinearLayout>'
+
+  # stats card
+  '<LinearLayout android:id="@+id/statsCard" android:orientation="vertical" android:background="@drawable/card_bg" android:padding="14dp" android:layout_marginTop="10dp" ' + LP + '>'
+  '<LinearLayout android:orientation="horizontal" ' + LP + '>'
+  '<TextView android:text="Bolt" android:textColor="@color/text_primary" android:textSize="14sp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvSumBolt" android:text="-" android:textColor="@color/text_primary" android:textSize="14sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout>'
+  '<View android:background="@color/card_stroke" android:layout_marginTop="8dp" android:layout_marginBottom="8dp" android:layout_width="match_parent" android:layout_height="1px"/>'
+  '<LinearLayout android:orientation="horizontal" ' + LP + '>'
+  '<TextView android:text="Uber" android:textColor="@color/text_primary" android:textSize="14sp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvSumUber" android:text="-" android:textColor="@color/text_primary" android:textSize="14sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout>'
+  '<View android:background="@color/card_stroke" android:layout_marginTop="8dp" android:layout_marginBottom="8dp" android:layout_width="match_parent" android:layout_height="1px"/>'
+  '<LinearLayout android:orientation="horizontal" ' + LP + '>'
+  '<TextView android:text="La drum" android:textColor="@color/text_primary" android:textSize="14sp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvSumTime" android:text="-" android:textColor="@color/accent_amber" android:textSize="14sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout>'
+  '<View android:background="@color/card_stroke" android:layout_marginTop="8dp" android:layout_marginBottom="8dp" android:layout_width="match_parent" android:layout_height="1px"/>'
+  '<LinearLayout android:orientation="horizontal" ' + LP + '>'
+  '<TextView android:text="Km din oferte" android:textColor="@color/text_primary" android:textSize="14sp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvSumKm" android:text="-" android:textColor="@color/text_primary" android:textSize="14sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout>'
+  '<View android:background="@color/card_stroke" android:layout_marginTop="8dp" android:layout_marginBottom="8dp" android:layout_width="match_parent" android:layout_height="1px"/>'
+  '<LinearLayout android:orientation="horizontal" ' + LP + '>'
+  '<TextView android:text="Cea mai bună zi" android:textColor="@color/text_primary" android:textSize="14sp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvSumBestDay" android:text="-" android:textColor="@color/accent_green" android:textSize="14sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout></LinearLayout>'
+
+  # cash split (pentru ZIUA)
+  '<LinearLayout android:id="@+id/cashSplitCard" android:orientation="vertical" android:background="@drawable/card_bg" android:padding="14dp" android:layout_marginTop="10dp" android:visibility="gone" ' + LP + '>'
+  '<LinearLayout android:orientation="horizontal" ' + LP + '>'
+  '<TextView android:id="@+id/tvSumCash" android:text="-" android:textColor="@color/accent_green" android:textSize="14sp" android:textStyle="bold" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvSumCard" android:text="-" android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout></LinearLayout>'
+
+  # listă curse (pentru ZIUA)
+  '<LinearLayout android:id="@+id/tripsCard" android:orientation="vertical" android:background="@drawable/card_bg" android:layout_marginTop="10dp" android:visibility="gone" ' + LP + '>'
+  '<LinearLayout android:orientation="horizontal" android:background="@drawable/card_header_bg" android:padding="14dp" ' + LP + '>'
+  '<TextView android:id="@+id/tvSumTrips" android:text="Cursele" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<TextView android:text="LEI · LEI/KM" android:textColor="@color/text_secondary" android:textSize="10sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout>'
+  '<TextView android:id="@+id/tvSumTripsBody" android:text="" android:textColor="@color/text_primary" android:textSize="13sp" android:fontFamily="monospace" android:padding="14dp" android:lineSpacingExtra="4dp" ' + LP + '/>'
+  '<TextView android:id="@+id/tvSumTripsMore" android:text="Toate cursele ›" android:textColor="@color/text_secondary" android:textSize="13sp" android:padding="14dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>'
+  '</LinearLayout>'
+
+  # best + rejected cards (pentru ZIUA)
+  '<LinearLayout android:id="@+id/bestRejRow" android:orientation="horizontal" android:layout_marginTop="10dp" android:visibility="gone" ' + LP + '>'
+  '<LinearLayout android:orientation="vertical" android:background="@drawable/card_bg" android:padding="14dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content">'
+  '<TextView android:text="CEA MAI BUNĂ" android:textColor="@color/text_secondary" android:textSize="10sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvBestPrice" android:text="-" android:textColor="@color/text_primary" android:textSize="18sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvBestDetail" android:text="" android:textColor="@color/text_secondary" android:textSize="10sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout>'
+  '<LinearLayout android:orientation="vertical" android:background="@drawable/card_bg" android:padding="14dp" android:layout_marginLeft="8dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content">'
+  '<TextView android:text="REFUZATE" android:textColor="@color/text_secondary" android:textSize="10sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvRejAvg" android:text="-" android:textColor="@color/text_primary" android:textSize="18sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvRejCount" android:text="" android:textColor="@color/text_secondary" android:textSize="10sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout></LinearLayout>'
+
+  # km din oferte card (ZIUA)
+  '<LinearLayout android:id="@+id/kmCard" android:orientation="vertical" android:background="@drawable/card_bg" android:padding="14dp" android:layout_marginTop="10dp" android:visibility="gone" ' + LP + '>'
+  '<LinearLayout android:orientation="horizontal" ' + LP + '>'
+  '<TextView android:text="KM DIN OFERTE" android:textColor="@color/text_secondary" android:textSize="11sp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvKmTotal" android:text="0 km" android:textColor="@color/text_primary" android:textSize="18sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout>'
+  '<ProgressBar android:id="@+id/pbKm" style="?android:attr/progressBarStyleHorizontal" android:max="100" android:progress="0" android:layout_marginTop="6dp" android:layout_width="match_parent" android:layout_height="12dp"/>'
+  '<TextView android:id="@+id/tvKmDetail" android:text="" android:textColor="@color/text_secondary" android:textSize="11sp" android:layout_marginTop="6dp" ' + LP + '/>'
+  '<TextView android:id="@+id/tvKmFuel" android:text="" android:textColor="@color/text_primary" android:textSize="13sp" android:layout_marginTop="6dp" ' + LP + '/>'
+  '</LinearLayout>'
+
+  # disclaimer
+  '<TextView android:text="⚠ Sumele sunt preluate automat și pot diferi de cele finale, din cauza bacșișului, a ajustărilor sau a curselor pe ambele platforme. Valorile oficiale sunt cele din Uber și Bolt. Verifică-le și corectează aici orice diferență." android:textColor="#8FA399" android:textSize="11sp" android:paddingTop="12dp" android:paddingBottom="16dp" android:lineSpacingExtra="2dp" ' + LP + '/>'
+
+  '</LinearLayout></ScrollView></LinearLayout>')
+
+# ============ HOURS ============
+w('app/src/main/res/layout/activity_hours.xml',
+  '<?xml version="1.0" encoding="utf-8"?>\n'
+  '<ScrollView ' + NS + ' android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_gradient">'
+  '<LinearLayout android:orientation="vertical" android:padding="16dp" ' + LP + '>'
+
+  '<LinearLayout android:orientation="horizontal" android:gravity="center_vertical" ' + LP + '>'
+  '<TextView android:id="@+id/btnBack" android:text="←" android:textSize="22sp" android:textColor="@color/text_primary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingRight="14dp"/>'
+  '<LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content">'
+  '<TextView android:text="Orele de azi" android:textColor="@color/text_primary" android:textSize="22sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvHoursDate" android:text="" android:textColor="@color/text_secondary" android:textSize="12sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout></LinearLayout>'
+
+  # KPI card
+  '<LinearLayout android:orientation="vertical" android:background="@drawable/card_bg" android:padding="14dp" android:layout_marginTop="10dp" ' + LP + '>'
+  '<LinearLayout android:orientation="horizontal" ' + LP + '>'
+  '<TextView android:id="@+id/tvRateBig" android:text="0" android:textColor="@color/accent_green" android:textSize="30sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '<TextView android:text=" lei/oră azi" android:textColor="@color/text_primary" android:textSize="14sp" android:layout_gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout>'
+  '<TextView android:id="@+id/tvTotalLine" android:text="" android:textColor="@color/text_primary" android:textSize="13sp" android:layout_marginTop="6dp" android:lineSpacingExtra="2dp" ' + LP + '/>'
+  '<TextView android:id="@+id/tvTipLine" android:text="" android:textColor="@color/text_secondary" android:textSize="13sp" android:layout_marginTop="4dp" ' + LP + '/>'
+  '<LinearLayout android:orientation="horizontal" android:layout_marginTop="8dp" ' + LP + '>'
+  '<TextView android:id="@+id/tvTargetLine" android:text="" android:textColor="@color/text_primary" android:textSize="12sp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvAvg7Line" android:text="" android:textColor="@color/text_primary" android:textSize="12sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout></LinearLayout>'
+
+  # time split card
+  '<LinearLayout android:orientation="vertical" android:background="@drawable/card_bg" android:padding="14dp" android:layout_marginTop="10dp" ' + LP + '>'
+  '<TextView android:id="@+id/tvWithClient" android:text="" android:textColor="@color/accent_amber" android:textSize="15sp" android:textStyle="bold" ' + LP + '/>'
+  '<TextView android:id="@+id/tvWithoutClient" android:text="" android:textColor="@color/text_primary" android:textSize="14sp" android:layout_marginTop="4dp" ' + LP + '/>'
+  '<ProgressBar android:id="@+id/pbClient" style="?android:attr/progressBarStyleHorizontal" android:max="100" android:progress="0" android:layout_marginTop="8dp" android:layout_width="match_parent" android:layout_height="10dp"/>'
+  '<TextView android:text="Fără client înseamnă timpul până la client și așteptarea între curse." android:textColor="@color/text_secondary" android:textSize="11sp" android:layout_marginTop="8dp" ' + LP + '/>'
+  '</LinearLayout>'
+
+  # chart
+  '<LinearLayout android:orientation="vertical" android:background="@drawable/card_bg" android:padding="14dp" android:layout_marginTop="10dp" ' + LP + '>'
+  '<TextView android:text="LEI PE FIECARE ORĂ" android:textColor="@color/text_secondary" android:textSize="11sp" ' + LP + '/>'
+  '<ro.profitride.BarChartView android:id="@+id/chartHours" android:layout_width="match_parent" android:layout_height="170dp" android:layout_marginTop="6dp"/>'
+  '<TextView android:id="@+id/tvChartLegend" android:text="" android:textColor="@color/text_secondary" android:textSize="11sp" android:layout_marginTop="6dp" ' + LP + '/>'
+  '</LinearLayout>'
+
+  # best hours
+  '<LinearLayout android:orientation="vertical" android:background="@drawable/card_bg" android:padding="14dp" android:layout_marginTop="10dp" android:layout_marginBottom="20dp" ' + LP + '>'
+  '<TextView android:text="Orele tale cele mai bune" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" ' + LP + '/>'
+  '<TextView android:text="din ultimele 30 de zile" android:textColor="@color/text_secondary" android:textSize="11sp" android:layout_marginTop="2dp" ' + LP + '/>'
+  '<TextView android:id="@+id/tvBestHoursBody" android:text="După câteva zile de lucru îți arătăm aici orele în care câștigi cel mai bine." android:textColor="@color/text_secondary" android:textSize="12sp" android:layout_marginTop="8dp" ' + LP + '/>'
+  '</LinearLayout></LinearLayout></ScrollView>')
+
+# ============ CASH ============
+w('app/src/main/res/layout/activity_cash.xml',
+  '<?xml version="1.0" encoding="utf-8"?>\n'
+  '<ScrollView ' + NS + ' android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_gradient">'
+  '<LinearLayout android:orientation="vertical" android:padding="16dp" ' + LP + '>'
+
+  '<LinearLayout android:orientation="horizontal" android:gravity="center_vertical" ' + LP + '>'
+  '<TextView android:id="@+id/btnBack" android:text="←" android:textSize="22sp" android:textColor="@color/text_primary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingRight="14dp"/>'
+  '<LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content">'
+  '<TextView android:text="Cash și bonuri" android:textColor="@color/text_primary" android:textSize="22sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvCashDate" android:text="" android:textColor="@color/text_secondary" android:textSize="12sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout></LinearLayout>'
+
+  # 2 col card
+  '<LinearLayout android:orientation="horizontal" android:background="@drawable/card_bg" android:padding="14dp" android:layout_marginTop="10dp" ' + LP + '>'
+  '<LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content">'
+  '<TextView android:text="ÎN MÂNĂ" android:textColor="@color/text_secondary" android:textSize="11sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvCashInHand" android:text="0" android:textColor="@color/accent_green" android:textSize="26sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '<TextView android:text="lei cash" android:textColor="@color/text_secondary" android:textSize="11sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout>'
+  '<View android:background="@color/card_stroke" android:layout_width="1px" android:layout_height="match_parent" android:layout_marginLeft="10dp" android:layout_marginRight="10dp"/>'
+  '<LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content">'
+  '<TextView android:text="ÎN APLICAȚIE" android:textColor="@color/text_secondary" android:textSize="11sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvCashInApp" android:text="0" android:textColor="@color/text_primary" android:textSize="26sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '<TextView android:text="lei, după comision" android:textColor="@color/text_secondary" android:textSize="11sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout></LinearLayout>'
+
+  # total card
+  '<LinearLayout android:orientation="vertical" android:background="@drawable/card_bg" android:padding="14dp" android:layout_marginTop="10dp" ' + LP + '>'
+  '<LinearLayout android:orientation="horizontal" ' + LP + '>'
+  '<TextView android:text="Ai câștigat azi" android:textColor="@color/text_primary" android:textSize="14sp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvCashTotal" android:text="0 lei" android:textColor="@color/accent_green" android:textSize="18sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout>'
+  '<ProgressBar android:id="@+id/pbCashSplit" style="?android:attr/progressBarStyleHorizontal" android:max="100" android:progress="0" android:layout_marginTop="10dp" android:layout_width="match_parent" android:layout_height="10dp"/>'
+  '<LinearLayout android:orientation="horizontal" android:layout_marginTop="6dp" ' + LP + '>'
+  '<TextView android:text="● în mână" android:textColor="@color/accent_green" android:textSize="11sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '<TextView android:text="● în aplicație" android:textColor="@color/text_secondary" android:textSize="11sp" android:layout_marginLeft="16dp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout></LinearLayout>'
+
+  # reconciliation
+  '<LinearLayout android:orientation="vertical" android:background="@drawable/card_bg" android:padding="14dp" android:layout_marginTop="10dp" ' + LP + '>'
+  '<TextView android:text="La final de zi" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" ' + LP + '/>'
+  '<TextView android:id="@+id/tvCashRecon" android:text="" android:textColor="@color/text_primary" android:textSize="13sp" android:layout_marginTop="6dp" android:lineSpacingExtra="2dp" ' + LP + '/>'
+  '<TextView android:id="@+id/tvCashLink" android:text="Vezi cursele cash ›" android:textColor="@color/accent_green" android:textStyle="bold" android:textSize="13sp" android:layout_marginTop="10dp" ' + LP + '/>'
+  '</LinearLayout></LinearLayout></ScrollView>')
+
+# ============ FUEL (aproape neschimbat) ============
 w('app/src/main/res/layout/activity_fuel.xml',
-  '<?xml version="1.0" encoding="utf-8"?>\n<ScrollView ' + NS + ' android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_gradient">'
+  '<?xml version="1.0" encoding="utf-8"?>\n'
+  '<ScrollView ' + NS + ' android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_gradient">'
   '<LinearLayout android:orientation="vertical" android:padding="16dp" ' + LP + '>'
-  + head('Alimentări și consum real', 'tvFuelTitle')
-  + '<TextView android:text="Alimentează plin de fiecare dată și notează kilometrajul de la bord." android:textColor="@color/text_secondary" android:textSize="12sp" android:layout_marginBottom="10dp" ' + LP + '/>'
-  + card('etOdo', 'Kilometraj bord (km)') + card('etLiters', 'Litri alimentați') + card('etPriceL', 'Preț pe litru (RON)')
-  + btn('btnAddFuel', 'SALVEAZĂ ALIMENTAREA', '#4CAF50', 4)
-  + '<TextView android:id="@+id/tvFuelInfo" android:textSize="14sp" android:textColor="@color/text_primary" android:fontFamily="monospace" android:layout_marginTop="14dp" ' + CARD + ' android:padding="16dp" ' + LP + '/>'
-  + btn('btnApplyFuel', 'APLICĂ ÎN SETĂRI', '#2196F3', 14)
-  + btn('btnClearFuel', 'Șterge istoricul', '#F44336')
-  + '</LinearLayout></ScrollView>')
+  '<TextView android:text="Alimentări și consum real" android:textColor="@color/text_primary" android:textSize="22sp" android:textStyle="bold" android:layout_marginBottom="10dp" ' + LP + '/>'
+  '<TextView android:text="Alimentează plin și notează kilometrajul bordului." android:textColor="@color/text_secondary" android:textSize="12sp" android:layout_marginBottom="10dp" ' + LP + '/>'
+  '<EditText android:id="@+id/etOdo" android:hint="Kilometraj bord (km)" android:inputType="numberDecimal" android:textColor="@color/text_primary" android:textColorHint="@color/text_secondary" android:background="@drawable/card_bg" android:padding="14dp" android:layout_marginBottom="8dp" ' + LP + '/>'
+  '<EditText android:id="@+id/etLiters" android:hint="Litri alimentați" android:inputType="numberDecimal" android:textColor="@color/text_primary" android:textColorHint="@color/text_secondary" android:background="@drawable/card_bg" android:padding="14dp" android:layout_marginBottom="8dp" ' + LP + '/>'
+  '<EditText android:id="@+id/etPriceL" android:hint="Preț pe litru (RON)" android:inputType="numberDecimal" android:textColor="@color/text_primary" android:textColorHint="@color/text_secondary" android:background="@drawable/card_bg" android:padding="14dp" android:layout_marginBottom="8dp" ' + LP + '/>'
+  '<Button android:id="@+id/btnAddFuel" android:text="SALVEAZĂ" android:background="@drawable/rounded_btn" android:backgroundTint="#4CAF50" android:textColor="#FFFFFF" android:textStyle="bold" ' + LP + '/>'
+  '<TextView android:id="@+id/tvFuelInfo" android:textSize="13sp" android:textColor="@color/text_primary" android:fontFamily="monospace" android:background="@drawable/card_bg" android:padding="14dp" android:layout_marginTop="14dp" android:lineSpacingExtra="3dp" ' + LP + '/>'
+  '<Button android:id="@+id/btnApplyFuel" android:text="APLICĂ ÎN SETĂRI" android:background="@drawable/rounded_btn" android:backgroundTint="#2196F3" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginTop="12dp" ' + LP + '/>'
+  '<Button android:id="@+id/btnClearFuel" android:text="Șterge istoricul" android:background="@drawable/rounded_btn" android:backgroundTint="#F44336" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginTop="8dp" ' + LP + '/>'
+  '</LinearLayout></ScrollView>')
 
-veh = [('etRca', 'RCA'), ('etRcaPers', 'RCA Persoane'), ('etRcaBag', 'RCA Bagaje'), ('etItp', 'ITP'), ('etStingator', 'Stingător'),
-       ('etTrusa', 'Trusă Medicală'), ('etCopie', 'Copie Conformă'), ('etEcusoane', 'Ecusoane'), ('etFisa', 'Fișă Medicală')]
-vbody = ''.join(card(i, l, 'Alege data', 'none', 'android:focusable="false" android:clickable="true"') for i, l in veh)
+# ============ VEHICLE ============
+VITEMS = [('etRca','RCA'),('etRcaPers','RCA Persoane'),('etRcaBag','RCA Bagaje'),('etItp','ITP'),
+          ('etStingator','Stingător'),('etTrusa','Trusă Medicală'),('etCopie','Copie Conformă'),
+          ('etEcusoane','Ecusoane'),('etFisa','Fișă Medicală')]
+vbody = ''.join(
+    f'<EditText android:id="@+id/{i}" android:hint="{l}" android:inputType="none" android:focusable="false" '
+    f'android:clickable="true" android:textColor="@color/text_primary" android:textColorHint="@color/text_secondary" '
+    f'android:background="@drawable/card_bg" android:padding="14dp" android:layout_marginBottom="8dp" {LP}/>'
+    for i, l in VITEMS)
+
 w('app/src/main/res/layout/activity_vehicle.xml',
-  '<?xml version="1.0" encoding="utf-8"?>\n<ScrollView ' + NS + ' android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_gradient">'
+  '<?xml version="1.0" encoding="utf-8"?>\n'
+  '<ScrollView ' + NS + ' android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_gradient">'
   '<LinearLayout android:orientation="vertical" android:padding="16dp" ' + LP + '>'
-  + head('Alerte Expirare', 'tvVehTitle') + vbody
-  + '<LinearLayout android:orientation="horizontal" android:layout_marginTop="16dp" ' + LP + '>' + rowbtn('btnSaveVehicle', 'SALVEAZĂ', '#4CAF50') + rowbtn('btnResetVehicle', 'RESET', '#F44336') + '</LinearLayout>'
-  + '</LinearLayout></ScrollView>')
+  '<TextView android:text="Alerte Expirare" android:textColor="@color/text_primary" android:textSize="22sp" android:textStyle="bold" android:layout_marginBottom="10dp" ' + LP + '/>'
+  + vbody +
+  '<LinearLayout android:orientation="horizontal" android:layout_marginTop="10dp" ' + LP + '>'
+  '<Button android:id="@+id/btnSaveVehicle" android:text="SALVEAZĂ" android:background="@drawable/rounded_btn" android:backgroundTint="#4CAF50" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<Button android:id="@+id/btnResetVehicle" android:text="RESET" android:background="@drawable/rounded_btn" android:backgroundTint="#F44336" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '</LinearLayout></LinearLayout></ScrollView>')
 
-sets = [('etFuelPrice', 'Preț benzină (RON/L)'), ('etConsumption', 'Consum (L/100km)'), ('etCommission', 'Comision (%)'),
-        ('etExtraCost', 'Uzură (RON/km)'), ('etFixedDaily', 'Cheltuieli fixe (RON / zi lucrată)'), ('etGoal', 'Obiectiv zilnic net (RON)'),
-        ('etGoalHours', 'Ore țintă pe zi'),
-        ('etMinPerKm', 'Prag minim RON/km'), ('etMinPerHour', 'Prag minim RON/oră'), ('etLongPickup', 'Preluare lungă de la (km)'),
-        ('etMinPerKmLong', 'Prag RON/km pentru preluare lungă'), ('etAvgSpeed', 'Viteză medie (km/h)')]
-sbody = ''.join(card(i, l) for i, l in sets)
+# ============ SETTINGS ============
+SFIELDS = [('etFuelPrice','Preț benzină (RON/L)'),('etConsumption','Consum (L/100km)'),
+           ('etCommission','Comision (%)'),('etExtraCost','Uzură (RON/km)'),
+           ('etFixedDaily','Cheltuieli fixe (RON / zi lucrată)'),('etGoal','Obiectiv zilnic net (RON)'),
+           ('etGoalHours','Ore țintă pe zi'),('etMinPerKm','Prag minim RON/km'),
+           ('etMinPerHour','Prag minim RON/oră'),('etLongPickup','Preluare lungă de la (km)'),
+           ('etMinPerKmLong','Prag RON/km pentru preluare lungă'),('etAvgSpeed','Viteză medie (km/h)')]
+sbody = ''.join(
+    f'<LinearLayout android:orientation="vertical" android:background="@drawable/card_bg" android:padding="12dp" '
+    f'android:layout_marginBottom="8dp" {LP}>'
+    f'<TextView android:text="{l}" android:textColor="@color/text_secondary" android:textSize="11sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+    f'<EditText android:id="@+id/{i}" android:inputType="numberDecimal" android:textColor="@color/text_primary" '
+    f'android:textSize="17sp" android:textStyle="bold" android:background="@null" {LP}/></LinearLayout>'
+    for i, l in SFIELDS)
+
 w('app/src/main/res/layout/activity_settings.xml',
-  '<?xml version="1.0" encoding="utf-8"?>\n<ScrollView ' + NS + ' android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_gradient">'
+  '<?xml version="1.0" encoding="utf-8"?>\n'
+  '<ScrollView ' + NS + ' android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_gradient">'
   '<LinearLayout android:orientation="vertical" android:padding="16dp" ' + LP + '>'
-  + head('Setări', 'tvSetTitle') + sbody
-  + btn('btnTts', 'Anunț vocal', '#9C27B0', 6) + btn('btnTheme', 'Temă', '#607D8B')
-  + btn('btnSave', 'SALVEAZĂ', '#4CAF50', 16)
-  + '</LinearLayout></ScrollView>')
-
-w('app/src/main/res/layout/activity_setup.xml', '''
-<?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
-    <LinearLayout android:orientation="vertical" android:padding="16dp" android:layout_width="match_parent" android:layout_height="wrap_content">
-        <TextView android:text="Ghid Honor" android:textSize="18sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-    </LinearLayout>
-</ScrollView>
-''') ---------- PARTEA 2 ----------
+  '<TextView android:text="Setări" android:textColor="@color/text_primary" android:textSize="22sp" android:textStyle="bold" android:layout_marginBottom="12dp" ' + LP + '/>'
+  + sbody +
+  '<Button android:id="@+id/btnTts" android:text="Anunț vocal" android:background="@drawable/rounded_btn" android:backgroundTint="#9C27B0" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginTop="10dp" ' + LP + '/>'
+  '<Button android:id="@+id/btnTheme" android:text="Temă" android:background="@drawable/rounded_btn" android:backgroundTint="#607D8B" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginTop="8dp" ' + LP + '/>'
+  '<Button android:id="@+id/btnSave" android:text="SALVEAZĂ" android:background="@drawable/rounded_btn" android:backgroundTint="#4CAF50" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginTop="16dp" ' + LP + '/>'
+  '</LinearLayout></ScrollView>') # ========== APP ==========
 w('app/src/main/java/ro/profitride/App.kt', r'''
 package ro.profitride
 import android.app.Application
@@ -308,35 +708,46 @@ import android.content.Context
 import androidx.appcompat.app.AppCompatDelegate
 
 class App : Application() {
-    override fun onCreate() {
-        super.onCreate()
-        applyTheme(this)
-    }
+    override fun onCreate() { super.onCreate(); applyTheme(this) }
     companion object {
         fun applyTheme(ctx: Context) {
             val m = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE).getInt("themeMode", 0)
-            AppCompatDelegate.setDefaultNightMode(
-                when (m) {
-                    1 -> AppCompatDelegate.MODE_NIGHT_NO
-                    2 -> AppCompatDelegate.MODE_NIGHT_YES
-                    else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-                }
-            )
+            AppCompatDelegate.setDefaultNightMode(when (m) {
+                1 -> AppCompatDelegate.MODE_NIGHT_NO
+                2 -> AppCompatDelegate.MODE_NIGHT_YES
+                else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+            })
         }
     }
 }
 ''')
 
+# ========== OFFER PARSER ==========
 w('app/src/main/java/ro/profitride/OfferParser.kt', r'''
 package ro.profitride
 
 object OfferParser {
-    // platform: "BOLT" / "UBER" / "ALTA" - se completeaza de OfferReader dupa parsare (din pachetul aplicatiei)
-    data class Offer(val priceRon: Float, val pickupKm: Float, val tripKm: Float, val pickupMinutes: Int, val tripMinutes: Int, val platform: String = "BOLT")
+    data class Offer(
+        val priceRon: Float,          // net după comision (ce arată Bolt ca "ofertă")
+        val pickupKm: Float,
+        val tripKm: Float,
+        val pickupMinutes: Int,
+        val tripMinutes: Int,
+        val platform: String = "BOLT",
+        val paymentType: String = "card",  // "cash" sau "card" sau "unknown"
+        val routeFrom: String = "",
+        val routeTo: String = "",
+        val isPriority: Boolean = false
+    )
+
     private val PRICE_LBL = Regex("""(\d+(?:[.,]\d{1,2})?)\s*(?:RON|lei)""", RegexOption.IGNORE_CASE)
     private val PRICE_ANY = Regex("""(\d+(?:[.,]\d{1,2})?)""")
     private val KM_RE = Regex("""(\d+(?:[.,]\d+)?)\s*km""", RegexOption.IGNORE_CASE)
     private val MIN_RE = Regex("""(\d+)\s*min""", RegexOption.IGNORE_CASE)
+    private val ROUTE_ARROW = Regex("""([A-ZĂÂÎȘȚ][\p{L}\s\-']{2,30})\s*(?:→|->|—>)\s*([A-ZĂÂÎȘȚ][\p{L}\s\-']{2,30})""")
+    private val ROUTE_FROM = Regex("""\bdin\s+([A-ZĂÂÎȘȚ][\p{L}\s\-']{2,30})""")
+    private val ROUTE_TO = Regex("""\bla\s+([A-ZĂÂÎȘȚ][\p{L}\s\-']{2,30})""")
+    private val PRIORITY_HINT = Regex("""\bpriority\b|prioritate""", RegexOption.IGNORE_CASE)
 
     fun parse(text: String, avgSpeed: Float = 25f): Offer? {
         return try {
@@ -345,39 +756,61 @@ object OfferParser {
             if (kms.isEmpty()) return null
             val minMatches = MIN_RE.findAll(text).toList()
             val mins = minMatches.mapNotNull { it.groupValues[1].toIntOrNull() }
-            // ancora: pozitia primei mentiuni de "km" - pretul real e langa ea, nu oriunde pe ecran
             val anchor = kmMatches.first().range.first
             val price = findPrice(text, anchor) ?: return null
+
             var pk = 0f; var tk = 0f
             if (kms.size >= 2) { pk = kms[0]; tk = kms[1] } else tk = kms[0]
+
             var pm = 0; var tm = 0
             if (mins.size >= 2) { pm = mins[0]; tm = mins[1] } else if (mins.size == 1) tm = mins[0]
             if (tm == 0) tm = ((tk / avgSpeed) * 60).toInt()
             if (pm == 0) pm = ((pk / avgSpeed) * 60).toInt()
-            Offer(price, pk, tk, pm, tm)
+
+            val payType = detectPayment(text)
+            val (from, to) = detectRoute(text)
+            val priority = PRIORITY_HINT.containsMatchIn(text)
+
+            Offer(price, pk, tk, pm, tm, "BOLT", payType, from, to, priority)
         } catch (_: Throwable) { null }
     }
 
+    private fun detectPayment(text: String): String {
+        val l = text.lowercase()
+        return when {
+            l.contains("cash") || l.contains("numerar") || l.contains("plată cash") || l.contains("plata cash") -> "cash"
+            l.contains("card") || l.contains("în aplicație") || l.contains("in aplicatie") || l.contains("bon") -> "card"
+            else -> "unknown"
+        }
+    }
+
+    private fun detectRoute(text: String): Pair<String, String> {
+        ROUTE_ARROW.find(text)?.let { m ->
+            return Pair(clean(m.groupValues[1]), clean(m.groupValues[2]))
+        }
+        val from = ROUTE_FROM.find(text)?.groupValues?.getOrNull(1)?.let { clean(it) } ?: ""
+        val to = ROUTE_TO.find(text)?.groupValues?.getOrNull(1)?.let { clean(it) } ?: ""
+        return Pair(from, to)
+    }
+
+    private fun clean(s: String): String = s.trim().replace(Regex("\\s+"), " ").take(30)
+
     private fun findPrice(text: String, anchor: Int): Float? {
-        // alege pretul cel mai apropiat de zona km/min a ofertei, nu valoarea maxima de pe tot ecranul
-        // (evita sa confunde pretul cursei cu alte sume afisate pe ecran, ex. castig total pe zi)
         val labeled = PRICE_LBL.findAll(text).mapNotNull { m ->
             val v = m.groupValues[1].replace(',', '.').toFloatOrNull() ?: return@mapNotNull null
             if (v !in 3f..2000f) return@mapNotNull null
             Pair(v, m.range.first)
         }.toList()
-        if (labeled.isNotEmpty()) {
-            return labeled.minByOrNull { Math.abs(it.second - anchor) }?.first
-        }
+        if (labeled.isNotEmpty()) return labeled.minByOrNull { Math.abs(it.second - anchor) }?.first
+
         return PRICE_ANY.findAll(text).mapNotNull { m ->
             val v = m.groupValues[1]
-            val after = text.substring(m.range.last + 1).take(10).lowercase()
-            if (after.contains("km") || after.contains("min") || after.contains("ron")) null
+            val after = text.substring(m.range.last + 1).take(6).lowercase().trim()
+            if (after.startsWith("km") || after.startsWith("min") || after.startsWith("ron")) null
             else v.replace(',', '.').toFloatOrNull()?.let { Pair(it, m.range.first) }
         }.filter { it.first in 5f..500f }.minByOrNull { Math.abs(it.second - anchor) }?.first
     }
 
-    /** Determina platforma dupa numele pachetului aplicatiei citite de AccessibilityService. */
     fun platformFor(pkg: String): String = when {
         pkg.startsWith("ee.mtakso") -> "BOLT"
         pkg.startsWith("com.ubercab") -> "UBER"
@@ -386,6 +819,7 @@ object OfferParser {
 }
 ''')
 
+# ========== CALC ==========
 w('app/src/main/java/ro/profitride/Calc.kt', r'''
 package ro.profitride
 import android.content.Context
@@ -393,22 +827,33 @@ import android.graphics.Color
 
 object Calc {
     val GREEN = Color.parseColor("#00E676")
-    val YELLOW = Color.parseColor("#FFC107")
+    val AMBER = Color.parseColor("#FFC107")
     val RED = Color.parseColor("#FF5252")
 
     data class Result(
         val text: String, val color: Int, val label: String, val level: Int,
-        val grossPerKm: Float, val grossPerHour: Float, val netProfit: Float,
-        val totalExpenses: Float, val commissionCut: Float, val fuelCost: Float, val extraCost: Float,
-        val totalKm: Float, val totalMin: Int, val priceRon: Float, val speech: String, val longPickup: Boolean,
-        val platform: String
+        val grossPerKm: Float, val grossPerHour: Float,
+        val netProfit: Float, val netAfterCommission: Float,
+        val commission: Float, val fuelCost: Float, val wearCost: Float,
+        val expPersonal: Float, val totalExpenses: Float,
+        val totalKm: Float, val totalMin: Int,
+        val priceRon: Float, val grossRon: Float,
+        val speech: String, val longPickup: Boolean, val platform: String,
+        val paymentType: String
     )
 
+    /**
+     * priceRon = NET după comision (ce arată Bolt ca ofertă)
+     * com = priceRon * comRate / (100 - comRate)  → comision Bolt
+     * grossRon = priceRon + com  → cât plătește pasagerul (cash)
+     * expPersonal = fuel + wear
+     * netProfit = priceRon - expPersonal  → profit real (după toate cheltuielile)
+     */
     fun compute(ctx: Context, o: OfferParser.Offer): Result {
         val p = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
         val fuel = p.getFloat("fuelPrice", 7.5f)
         val cons = p.getFloat("consumption", 7f)
-        val com = p.getFloat("commission", 20f)
+        val comRate = p.getFloat("commission", 20f).coerceIn(0f, 90f)
         val extra = p.getFloat("extraCost", 0.5f)
         val minKm = p.getFloat("minPerKm", 2.5f)
         val minHour = p.getFloat("minPerHour", 60f)
@@ -417,46 +862,102 @@ object Calc {
 
         val totalKm = o.pickupKm + o.tripKm
         val totalMin = o.pickupMinutes + o.tripMinutes
-        val grossKm = if (totalKm > 0f) o.priceRon / totalKm else 0f
-        val grossH = if (totalMin > 0) o.priceRon / (totalMin / 60f) else 0f
-        val comCut = o.priceRon * com / 100f
+
+        // Comision: net = gross * (1 - rate) → com = net * rate / (1 - rate)
+        val com = if (comRate > 0f && comRate < 100f) o.priceRon * comRate / (100f - comRate) else 0f
+        val grossRon = o.priceRon + com
+
+        val grossPerKm = if (totalKm > 0f) o.priceRon / totalKm else 0f
+        val grossPerHour = if (totalMin > 0) o.priceRon / (totalMin / 60f) else 0f
         val fuelCost = totalKm / 100f * cons * fuel
-        val extraCost = totalKm * extra
-        val exp = comCut + fuelCost + extraCost
-        val net = o.priceRon - exp
+        val wearCost = totalKm * extra
+        val expPersonal = fuelCost + wearCost
+        val netProfit = o.priceRon - expPersonal
+        val totalExp = com + expPersonal
 
         val isLong = longPick > 0f && o.pickupKm >= longPick
         val minEff = if (isLong) maxOf(minKm, minKmLong) else minKm
-        val lvKm = when { grossKm >= minEff * 1.2f -> 2; grossKm >= minEff -> 1; else -> 0 }
-        val lvH = if (totalMin <= 0 || minHour <= 0f) 2 else when { grossH >= minHour * 1.2f -> 2; grossH >= minHour -> 1; else -> 0 }
+        val lvKm = when { grossPerKm >= minEff * 1.2f -> 2; grossPerKm >= minEff -> 1; else -> 0 }
+        val lvH = if (totalMin <= 0 || minHour <= 0f) 2 else when {
+            grossPerHour >= minHour * 1.2f -> 2; grossPerHour >= minHour -> 1; else -> 0
+        }
         val level = minOf(lvKm, lvH)
         val label = when (level) { 2 -> "PROFITABIL"; 1 -> "MEDIU"; else -> "NEPROFITABIL" }
-        val color = when (level) { 2 -> GREEN; 1 -> YELLOW; else -> RED }
+        val color = when (level) { 2 -> GREEN; 1 -> AMBER; else -> RED }
 
-        val text = "[%s]\n%.2f RON/km\n%.1f km · %d min\n%.2f RON".format(label, grossKm, totalKm, totalMin, o.priceRon)
+        val kmLine = if (totalMin > 0) "%.1f km · %d min".format(totalKm, totalMin)
+                     else "%.1f km".format(totalKm)
+        val text = "[%s]\n%.2f RON/km\n%s\n%.2f RON (net)".format(label, grossPerKm, kmLine, o.priceRon)
         val speech = when (level) {
-            2 -> "Profitabil. %.1f lei pe km.".format(grossKm)
+            2 -> "Profitabil. %.1f lei pe km.".format(grossPerKm)
             1 -> "Mediu."
             else -> "Neprofitabil."
         }
-        return Result(text, color, label, level, grossKm, grossH, net, exp, comCut, fuelCost, extraCost, totalKm, totalMin, o.priceRon, speech, isLong, o.platform)
+        return Result(text, color, label, level, grossPerKm, grossPerHour,
+            netProfit, o.priceRon, com, fuelCost, wearCost, expPersonal, totalExp,
+            totalKm, totalMin, o.priceRon, grossRon, speech, isLong, o.platform, o.paymentType)
     }
 }
 ''')
 
+# ========== TRIPS ==========
 w('app/src/main/java/ro/profitride/Trips.kt', r'''
 package ro.profitride
 import android.content.Context
 import java.util.Calendar
 
 object Trips {
-    data class Trip(val line: Int, val ts: Long, val price: Float, val pk: Float, val tk: Float, val gross: Float,
-                    val min: Float, val exp: Float, val net: Float, val com: Float, val fuel: Float, val wear: Float,
-                    val platform: String = "BOLT")
+    // Statusuri
+    const val ST_COMPLETED = "COMPLETED"
+    const val ST_IN_PROGRESS = "IN_PROGRESS"
+    const val ST_UNCERTAIN = "UNCERTAIN"
+    const val ST_NOT_DONE = "NOT_DONE"
+    const val ST_CANCELLED = "CANCELLED"
+
+    // Tipuri de plată
+    const val PAY_CASH = "cash"
+    const val PAY_CARD = "card"
+    const val PAY_UNKNOWN = "unknown"
+
+    data class Trip(
+        val line: Int,
+        val ts: Long,
+        val price: Float,          // NET după comision (afișat peste tot)
+        val pk: Float, val tk: Float,
+        val gross: Float,          // RON/km net (price / (pk+tk))
+        val min: Float, val exp: Float, val net: Float,  // net = profit real după fuel+wear
+        val com: Float, val fuel: Float, val wear: Float,
+        val platform: String = "BOLT", val offerTs: Long = 0L,
+        val paymentType: String = PAY_CARD,
+        val status: String = ST_COMPLETED,
+        val offerPrice: Float = 0f,
+        val routeFrom: String = "",
+        val routeTo: String = "",
+        val isPriority: Boolean = false
+    ) {
+        val grossRon: Float get() = price + com
+        val totalKm: Float get() = pk + tk
+        val completed: Boolean get() = status == ST_COMPLETED
+        val cash: Boolean get() = paymentType == PAY_CASH
+        val inProgress: Boolean get() = status == ST_IN_PROGRESS
+        val uncertain: Boolean get() = status == ST_UNCERTAIN
+        val dead: Boolean get() = status == ST_NOT_DONE || status == ST_CANCELLED
+    }
+
+    data class Stats(
+        val count: Int, val rev: Float, val net: Float, val fixed: Float,
+        val netAfterFixed: Float, val km: Float, val min: Float,
+        val revH: Float, val days: Int,
+        val cashGross: Float, val appBalance: Float,
+        val cashNet: Float, val cardNet: Float, val cashCom: Float
+    )
+    data class PlatformStats(val count: Int, val rev: Float, val net: Float, val km: Float)
     data class Rej(val ts: Long, val price: Float, val km: Float, val net: Float, val good: Boolean)
-    data class Stats(val count: Int, val rev: Float, val net: Float, val fixed: Float, val netAfterFixed: Float,
-                     val km: Float, val min: Float, val revH: Float, val days: Int)
-    data class PlatformStats(val count: Int, val rev: Float, val net: Float, val km: Float, val cash: Float, val card: Float)
+
+    // Schema CSV v2 (19 coloane):
+    // 0 ts, 1 price(net), 2 pk, 3 tk, 4 gross/km, 5 min, 6 exp, 7 net_profit,
+    // 8 com, 9 fuel, 10 wear, 11 platform, 12 offer_ts,
+    // 13 payment_type, 14 status, 15 offer_price, 16 route_from, 17 route_to, 18 is_priority
 
     fun readAll(ctx: Context): Pair<List<Trip>, Int> {
         val out = ArrayList<Trip>()
@@ -469,13 +970,174 @@ object Trips {
                     val p = t.split(",")
                     val ts = p.getOrNull(0)?.toLongOrNull()
                     if (p.size < 8 || ts == null) { bad++; return@forEachIndexed }
-                    fun f(k: Int): Float = p.getOrNull(k)?.toFloatOrNull() ?: 0f
-                    val plat = p.getOrNull(11)?.takeIf { it.isNotBlank() } ?: "BOLT"
-                    out.add(Trip(i, ts, f(1), f(2), f(3), f(4), f(5), f(6), f(7), f(8), f(9), f(10), plat))
+
+                    fun f(k: Int, def: Float = 0f): Float =
+                        p.getOrNull(k)?.toFloatOrNull() ?: def
+
+                    val platform = p.getOrNull(11)?.takeIf { it.isNotBlank() } ?: "BOLT"
+                    val offerTs = p.getOrNull(12)?.toLongOrNull() ?: ts
+
+                    // v1 compat (13 coloane): price era ofertă (gross-ish), net = ofertă - com - fuel - wear
+                    // v2 (19 coloane): price = net după comision
+                    val isV2 = p.size >= 19
+                    val priceNet: Float
+                    val offerPrice: Float
+                    val paymentType: String
+                    val status: String
+                    val routeFrom: String
+                    val routeTo: String
+                    val isPriority: Boolean
+
+                    if (isV2) {
+                        priceNet = f(1)
+                        paymentType = p[13].ifBlank { PAY_CARD }
+                        status = p[14].ifBlank { ST_COMPLETED }
+                        offerPrice = f(15, priceNet)
+                        routeFrom = p[16]
+                        routeTo = p[17]
+                        isPriority = p[18] == "1"
+                    } else {
+                        // v1: col 1 = offer (before commission)
+                        val offer = f(1)
+                        val comOld = f(8)
+                        priceNet = offer - comOld
+                        offerPrice = offer
+                        paymentType = PAY_CARD
+                        status = ST_COMPLETED
+                        routeFrom = ""
+                        routeTo = ""
+                        isPriority = false
+                    }
+
+                    out.add(Trip(
+                        i, ts, priceNet, f(2), f(3), f(4), f(5), f(6), f(7),
+                        f(8), f(9), f(10), platform, offerTs,
+                        paymentType, status, offerPrice, routeFrom, routeTo, isPriority
+                    ))
                 }
             }
         } catch (_: Exception) {}
         return Pair(out, bad)
+    }
+
+    fun append(ctx: Context, t: Trip): Boolean {
+        return try {
+            val line = buildString {
+                append(t.ts).append(',')
+                append(t.price).append(',')
+                append(t.pk).append(',')
+                append(t.tk).append(',')
+                append(t.gross).append(',')
+                append(t.min).append(',')
+                append(t.exp).append(',')
+                append(t.net).append(',')
+                append(t.com).append(',')
+                append(t.fuel).append(',')
+                append(t.wear).append(',')
+                append(t.platform).append(',')
+                append(t.offerTs).append(',')
+                append(t.paymentType).append(',')
+                append(t.status).append(',')
+                append(t.offerPrice).append(',')
+                append(t.routeFrom.replace(",", " ")).append(',')
+                append(t.routeTo.replace(",", " ")).append(',')
+                append(if (t.isPriority) "1" else "0")
+            }
+            ctx.openFileOutput("offers.csv", Context.MODE_APPEND).bufferedWriter().use { it.appendLine(line) }
+            true
+        } catch (_: Exception) { false }
+    }
+
+    private fun findLine(ctx: Context, matchTs: Long, tolerance: Long = 5000L): Pair<MutableList<String>, Int>? {
+        return try {
+            val lines = ctx.openFileInput("offers.csv").bufferedReader().use { it.readLines() }.toMutableList()
+            var matched = -1
+            var bestDiff = Long.MAX_VALUE
+            for (i in lines.indices) {
+                val parts = lines[i].split(",")
+                if (parts.size < 8) continue
+                val ts = parts[0].toLongOrNull() ?: continue
+                val diff = Math.abs(ts - matchTs)
+                if (diff < bestDiff && diff < tolerance) { bestDiff = diff; matched = i }
+            }
+            if (matched < 0) null else Pair(lines, matched)
+        } catch (_: Exception) { null }
+    }
+
+    fun updatePrice(ctx: Context, matchTs: Long, newNet: Float): Boolean {
+        if (newNet <= 0f) return false
+        val found = findLine(ctx, matchTs) ?: return false
+        return try {
+            val (lines, idx) = found
+            val parts = lines[idx].split(",").toMutableList()
+            while (parts.size < 19) parts.add("")
+
+            val pk = parts[2].toFloatOrNull() ?: 0f
+            val tk = parts[3].toFloatOrNull() ?: 0f
+            val totalKm = pk + tk
+            val com = parts[8].toFloatOrNull() ?: 0f
+            val fuel = parts[9].toFloatOrNull() ?: 0f
+            val wear = parts[10].toFloatOrNull() ?: 0f
+            val exp = fuel + wear
+            val net = newNet - exp
+            val gpk = if (totalKm > 0f) newNet / totalKm else 0f
+
+            parts[1] = newNet.toString()
+            parts[4] = gpk.toString()
+            parts[6] = exp.toString()
+            parts[7] = net.toString()
+            // păstrăm com/fuel/wear neschimbate
+            lines[idx] = parts.joinToString(",")
+            ctx.openFileOutput("offers.csv", Context.MODE_PRIVATE).bufferedWriter().use { w ->
+                lines.forEach { w.appendLine(it) }
+            }
+            true
+        } catch (_: Exception) { false }
+    }
+
+    fun updateStatus(ctx: Context, matchTs: Long, newStatus: String): Boolean {
+        val found = findLine(ctx, matchTs) ?: return false
+        return try {
+            val (lines, idx) = found
+            val parts = lines[idx].split(",").toMutableList()
+            while (parts.size < 19) parts.add("")
+            parts[14] = newStatus
+            lines[idx] = parts.joinToString(",")
+            ctx.openFileOutput("offers.csv", Context.MODE_PRIVATE).bufferedWriter().use { w ->
+                lines.forEach { w.appendLine(it) }
+            }
+            true
+        } catch (_: Exception) { false }
+    }
+
+    fun updatePaymentType(ctx: Context, matchTs: Long, payType: String): Boolean {
+        val found = findLine(ctx, matchTs) ?: return false
+        return try {
+            val (lines, idx) = found
+            val parts = lines[idx].split(",").toMutableList()
+            while (parts.size < 19) parts.add("")
+            parts[13] = payType
+            lines[idx] = parts.joinToString(",")
+            ctx.openFileOutput("offers.csv", Context.MODE_PRIVATE).bufferedWriter().use { w ->
+                lines.forEach { w.appendLine(it) }
+            }
+            true
+        } catch (_: Exception) { false }
+    }
+
+    fun updateCom(ctx: Context, matchTs: Long, newCom: Float): Boolean {
+        val found = findLine(ctx, matchTs) ?: return false
+        return try {
+            val (lines, idx) = found
+            val parts = lines[idx].split(",").toMutableList()
+            while (parts.size < 19) parts.add("")
+            parts[8] = newCom.toString()
+            lines[idx] = parts.joinToString(",")
+            ctx.openFileOutput("offers.csv", Context.MODE_PRIVATE).bufferedWriter().use { w ->
+                lines.forEach { w.appendLine(it) }
+            }
+            true
+        } catch (_: Exception) { false }
     }
 
     fun deleteLine(ctx: Context, line: Int): Boolean {
@@ -483,9 +1145,16 @@ object Trips {
             val lines = ctx.openFileInput("offers.csv").bufferedReader().use { it.readLines() }.toMutableList()
             if (line !in lines.indices) return false
             lines.removeAt(line)
-            ctx.openFileOutput("offers.csv", Context.MODE_PRIVATE).bufferedWriter().use { w -> lines.forEach { w.appendLine(it) } }
+            ctx.openFileOutput("offers.csv", Context.MODE_PRIVATE).bufferedWriter().use { w ->
+                lines.forEach { w.appendLine(it) }
+            }
             true
         } catch (_: Exception) { false }
+    }
+
+    fun deleteByTs(ctx: Context, matchTs: Long): Boolean {
+        val found = findLine(ctx, matchTs) ?: return false
+        return deleteLine(ctx, found.second)
     }
 
     fun readRejected(ctx: Context, since: Long): List<Rej> {
@@ -496,7 +1165,11 @@ object Trips {
                     val p = raw.trim().split(",")
                     val ts = p.getOrNull(0)?.toLongOrNull() ?: return@forEach
                     if (p.size < 8 || ts < since) return@forEach
-                    out.add(Rej(ts, p[1].toFloatOrNull() ?: 0f, (p[2].toFloatOrNull() ?: 0f) + (p[3].toFloatOrNull() ?: 0f), p[6].toFloatOrNull() ?: 0f, p[7] == "1"))
+                    out.add(Rej(ts,
+                        p[1].toFloatOrNull() ?: 0f,
+                        (p[2].toFloatOrNull() ?: 0f) + (p[3].toFloatOrNull() ?: 0f),
+                        p[6].toFloatOrNull() ?: 0f,
+                        p[7] == "1"))
                 }
             }
         } catch (_: Exception) {}
@@ -505,7 +1178,8 @@ object Trips {
 
     fun startOf(period: String): Long {
         val c = Calendar.getInstance()
-        c.set(Calendar.HOUR_OF_DAY, 0); c.set(Calendar.MINUTE, 0); c.set(Calendar.SECOND, 0); c.set(Calendar.MILLISECOND, 0)
+        c.set(Calendar.HOUR_OF_DAY, 0); c.set(Calendar.MINUTE, 0)
+        c.set(Calendar.SECOND, 0); c.set(Calendar.MILLISECOND, 0)
         when (period) {
             "WEEK" -> c.set(Calendar.DAY_OF_WEEK, c.firstDayOfWeek)
             "MONTH" -> c.set(Calendar.DAY_OF_MONTH, 1)
@@ -518,43 +1192,119 @@ object Trips {
         maxOf(startOf(period), ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE).getLong("reset_$period", 0L))
 
     fun dayKey(ts: Long): Int {
-        val c = Calendar.getInstance()
-        c.timeInMillis = ts
+        val c = Calendar.getInstance(); c.timeInMillis = ts
         return c.get(Calendar.YEAR) * 1000 + c.get(Calendar.DAY_OF_YEAR)
     }
 
     fun stats(ctx: Context, period: String): Stats {
         val eff = effStart(ctx, period)
-        val list = readAll(ctx).first.filter { it.ts >= eff }
+        val all = readAll(ctx).first.filter { it.ts >= eff && it.completed }
         val fixedDay = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE).getFloat("fixedDaily", 0f)
+
         var rev = 0f; var net = 0f; var km = 0f; var min = 0f; var revH = 0f
-        for (t in list) {
-            rev += t.price; net += t.net; km += t.pk + t.tk
+        var cashGross = 0f; var cashNet = 0f; var cardNet = 0f; var cashCom = 0f
+
+        for (t in all) {
+            rev += t.price
+            net += t.net
+            km += t.pk + t.tk
             if (t.min > 0f) { min += t.min; revH += t.price }
+            if (t.cash) {
+                cashGross += (t.price + t.com)
+                cashNet += t.price
+                cashCom += t.com
+            } else {
+                cardNet += t.price
+            }
         }
-        val days = list.map { dayKey(it.ts) }.toSet().size
+        val appBalance = cardNet - cashCom
+        val days = all.map { dayKey(it.ts) }.toSet().size
         val fixed = fixedDay * days
-        return Stats(list.size, rev, net, fixed, net - fixed, km, min, revH, days)
+        return Stats(all.size, rev, net, fixed, net - fixed, km, min, revH, days,
+            cashGross, appBalance, cashNet, cardNet, cashCom)
     }
 
-    /** Statistici separate pe platforma (BOLT / UBER), pentru cardurile din Sumar. "cash"/"card" nu sunt
-     * detectate momentan din citirea ofertei (Bolt/Uber nu expun clar metoda de plata in text), deci apar 0 -
-     * se pot adauga ulterior daca identificam un marcaj text sigur. */
     fun platformStats(ctx: Context, period: String): Map<String, PlatformStats> {
         val eff = effStart(ctx, period)
-        val list = readAll(ctx).first.filter { it.ts >= eff }
+        val all = readAll(ctx).first.filter { it.ts >= eff && it.completed }
         fun agg(pl: String): PlatformStats {
-            val f = list.filter { it.platform.equals(pl, ignoreCase = true) }
-            val rev = f.sumOf { it.price.toDouble() }.toFloat()
-            val net = f.sumOf { it.net.toDouble() }.toFloat()
-            val km = f.sumOf { (it.pk + it.tk).toDouble() }.toFloat()
-            return PlatformStats(f.size, rev, net, km, 0f, 0f)
+            val f = all.filter { it.platform.equals(pl, ignoreCase = true) }
+            return PlatformStats(
+                f.size,
+                f.sumOf { it.price.toDouble() }.toFloat(),
+                f.sumOf { it.net.toDouble() }.toFloat(),
+                f.sumOf { (it.pk + it.tk).toDouble() }.toFloat()
+            )
         }
         return mapOf("BOLT" to agg("BOLT"), "UBER" to agg("UBER"))
+    }
+
+    fun hourlyToday(ctx: Context): FloatArray {
+        val eff = startOf("DAY")
+        val all = readAll(ctx).first.filter { it.ts >= eff && it.completed }
+        val out = FloatArray(24)
+        val c = Calendar.getInstance()
+        for (t in all) { c.timeInMillis = t.ts; out[c.get(Calendar.HOUR_OF_DAY)] += t.price }
+        return out
+    }
+
+    data class TimeSplit(val cuClientMin: Float, val faraClientMin: Float, val elapsedMin: Float, val firstTs: Long?)
+
+    fun timeSplitToday(ctx: Context): TimeSplit {
+        val eff = startOf("DAY")
+        val all = readAll(ctx).first.filter { it.ts >= eff && it.completed }.sortedBy { it.ts }
+        if (all.isEmpty()) return TimeSplit(0f, 0f, 0f, null)
+        val firstTs = all.first().offerTs.takeIf { it > 0 } ?: all.first().ts
+        val elapsed = ((System.currentTimeMillis() - firstTs) / 60000f).coerceAtLeast(0f)
+        val cuClient = all.sumOf { it.min.toDouble() }.toFloat()
+        val faraClient = (elapsed - cuClient).coerceAtLeast(0f)
+        return TimeSplit(cuClient, faraClient, elapsed, firstTs)
+    }
+
+    fun dailyNetForMonth(ctx: Context, monthStart: Long, monthEnd: Long): Map<Int, Float> {
+        val all = readAll(ctx).first.filter { it.ts >= monthStart && it.ts < monthEnd && it.completed }
+        val c = Calendar.getInstance()
+        val out = HashMap<Int, Float>()
+        for (t in all) { c.timeInMillis = t.ts; val d = c.get(Calendar.DAY_OF_MONTH); out[d] = (out[d] ?: 0f) + t.price }
+        return out
+    }
+
+    fun dailyCountForMonth(ctx: Context, monthStart: Long, monthEnd: Long): Map<Int, Set<Long>> {
+        val all = readAll(ctx).first.filter { it.ts >= monthStart && it.ts < monthEnd && it.completed }
+        val c = Calendar.getInstance()
+        val out = HashMap<Int, MutableSet<Long>>()
+        for (t in all) {
+            c.timeInMillis = t.ts
+            val d = c.get(Calendar.DAY_OF_MONTH)
+            out.getOrPut(d) { HashSet() }.add(t.ts)
+        }
+        return out
+    }
+
+    fun daysWorkedInPeriod(ctx: Context, period: String): Set<Int> {
+        val eff = effStart(ctx, period)
+        return readAll(ctx).first.filter { it.ts >= eff && it.completed }.map { dayKey(it.ts) }.toSet()
+    }
+
+    fun bestTripToday(ctx: Context): Trip? {
+        val eff = startOf("DAY")
+        return readAll(ctx).first.filter { it.ts >= eff && it.completed && it.price > 0f }
+            .maxByOrNull { it.price }
+    }
+
+    fun lastTripToday(ctx: Context): Trip? {
+        val eff = startOf("DAY")
+        return readAll(ctx).first.filter { it.ts >= eff && !it.dead }.maxByOrNull { it.ts }
+    }
+
+    fun cashTripsToday(ctx: Context): List<Trip> {
+        val eff = startOf("DAY")
+        return readAll(ctx).first.filter { it.ts >= eff && it.cash && it.completed }
     }
 }
 ''')
 
+# ========== GOAL GAUGE VIEW (2 inele: bani + timp) ==========
 w('app/src/main/java/ro/profitride/GoalGaugeView.kt', r'''
 package ro.profitride
 import android.content.Context
@@ -565,23 +1315,23 @@ import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
 
-/** Cerc dublu de progres: inel verde = bani castigati azi fata de tinta, inel galben = timp lucrat fata de tinta.
- * Aproximeaza gauge-ul din ecranul principal Bolt ("TI-AU INTRAT AZI"). */
 class GoalGaugeView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
-    var moneyAmount: Float = 0f
+    var money: Float = 0f
     var moneyGoal: Float = 1f
-    var timeMinutes: Float = 0f
-    var timeGoalMinutes: Float = 1f
-    var centerLabel: String = "ȚI-AU INTRAT AZI"
+    var minutes: Float = 0f
+    var minutesGoal: Float = 1f
 
-    private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
-    private val arc = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
-    private val txt = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; color = Color.WHITE }
+    private val outerTrack = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.BUTT }
+    private val outerArc = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; color = Calc.GREEN }
+    private val innerTrack = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.BUTT }
+    private val innerArc = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; color = Calc.AMBER }
+    private val tick = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val txt = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val rect = RectF()
 
-    fun setData(money: Float, moneyGoalV: Float, minutes: Float, timeGoalMinutesV: Float) {
-        moneyAmount = money; moneyGoal = if (moneyGoalV > 0f) moneyGoalV else 1f
-        timeMinutes = minutes; timeGoalMinutes = if (timeGoalMinutesV > 0f) timeGoalMinutesV else 1f
+    fun setData(m: Float, mGoal: Float, min: Float, minGoal: Float) {
+        money = m; moneyGoal = if (mGoal > 0f) mGoal else 1f
+        minutes = min; minutesGoal = if (minGoal > 0f) minGoal else 1f
         invalidate()
     }
 
@@ -591,45 +1341,134 @@ class GoalGaugeView @JvmOverloads constructor(context: Context, attrs: Attribute
             val d = resources.displayMetrics.density
             val w = width.toFloat(); val h = height.toFloat()
             val cx = w / 2f; val cy = h / 2f
-            val outerStroke = 14f * d; val innerStroke = 10f * d; val gap = 10f * d
-            val outerR = minOf(w, h) / 2f - outerStroke / 2f - 2f * d
+            val outerStroke = 14f * d
+            val innerStroke = 8f * d
+            val gap = 10f * d
+            val outerR = minOf(w, h) / 2f - outerStroke / 2f - 4f * d
             val innerR = outerR - outerStroke / 2f - gap - innerStroke / 2f
 
-            track.strokeWidth = outerStroke; track.color = Color.parseColor("#1F2ED9875C")
+            // tracks
+            outerTrack.strokeWidth = outerStroke
+            outerTrack.color = Color.parseColor("#1F00E676")
             rect.set(cx - outerR, cy - outerR, cx + outerR, cy + outerR)
-            canvas.drawArc(rect, -90f, 360f, false, track)
-            arc.strokeWidth = outerStroke; arc.color = Calc.GREEN
-            val moneyFrac = (moneyAmount / moneyGoal).coerceIn(0f, 1f)
-            canvas.drawArc(rect, -90f, 360f * moneyFrac, false, arc)
+            canvas.drawArc(rect, -90f, 360f, false, outerTrack)
 
-            track.strokeWidth = innerStroke
+            innerTrack.strokeWidth = innerStroke
+            innerTrack.color = Color.parseColor("#22FFC107")
             rect.set(cx - innerR, cy - innerR, cx + innerR, cy + innerR)
-            canvas.drawArc(rect, -90f, 360f, false, track)
-            arc.strokeWidth = innerStroke; arc.color = Calc.YELLOW
-            val timeFrac = (timeMinutes / timeGoalMinutes).coerceIn(0f, 1f)
-            canvas.drawArc(rect, -90f, 360f * timeFrac, false, arc)
+            canvas.drawArc(rect, -90f, 360f, false, innerTrack)
 
-            txt.textSize = 11f * d; txt.color = Color.parseColor("#8FA399")
-            canvas.drawText(centerLabel, cx, cy - 26f * d, txt)
-            txt.textSize = 30f * d; txt.color = Calc.GREEN
-            canvas.drawText("%.2f".format(moneyAmount).replace('.', ','), cx, cy + 10f * d, txt)
-            txt.textSize = 11f * d; txt.color = Color.parseColor("#8FA399")
-            canvas.drawText("din ținta de %.0f lei".format(moneyGoal), cx, cy + 32f * d, txt)
-            val hh = (timeMinutes / 60f).toInt(); val mm = (timeMinutes % 60f).toInt()
-            val goalH = (timeGoalMinutes / 60f).toInt()
-            txt.textSize = 12f * d; txt.color = Color.parseColor("#FFC107")
-            canvas.drawText("%dh %02dmin din %dh".format(hh, mm, goalH), cx, cy + 52f * d, txt)
+            // ticks at cardinal points
+            tick.strokeWidth = 1.5f * d
+            tick.color = Color.parseColor("#55FFFFFF")
+            val tickLen = 6f * d
+            for (a in intArrayOf(-90, 0, 90, 180)) {
+                val rad = Math.toRadians(a.toDouble())
+                val sx = cx + (outerR + tickLen / 2) * Math.cos(rad).toFloat()
+                val sy = cy + (outerR + tickLen / 2) * Math.sin(rad).toFloat()
+                val ex = cx + (outerR - tickLen / 2) * Math.cos(rad).toFloat()
+                val ey = cy + (outerR - tickLen / 2) * Math.sin(rad).toFloat()
+                canvas.drawLine(sx, sy, ex, ey, tick)
+            }
+
+            // outer arc (money)
+            val moneyFrac = (money / moneyGoal).coerceIn(0f, 1f)
+            outerArc.strokeWidth = outerStroke
+            rect.set(cx - outerR, cy - outerR, cx + outerR, cy + outerR)
+            canvas.drawArc(rect, -90f, 360f * moneyFrac, false, outerArc)
+
+            // inner arc (time)
+            val timeFrac = (minutes / minutesGoal).coerceIn(0f, 1f)
+            innerArc.strokeWidth = innerStroke
+            rect.set(cx - innerR, cy - innerR, cx + innerR, cy + innerR)
+            canvas.drawArc(rect, -90f, 360f * timeFrac, false, innerArc)
+
+            // text
+            txt.textSize = 10f * d
+            txt.color = Color.parseColor("#8FA399")
+            canvas.drawText("ȚI-AU INTRAT AZI", cx, cy - 55f * d, txt)
+
+            txt.textSize = 42f * d
+            txt.color = Calc.GREEN
+            canvas.drawText("%.2f".format(money).replace('.', ','), cx, cy + 4f * d, txt)
+
+            txt.textSize = 12f * d
+            txt.color = Color.parseColor("#C8D2CC")
+            canvas.drawText("din ținta de %.0f lei".format(moneyGoal), cx, cy + 30f * d, txt)
+
+            val hh = (minutes / 60f).toInt()
+            val mm = (minutes % 60f).toInt()
+            val goalH = (minutesGoal / 60f).toInt()
+            txt.textSize = 12f * d
+            txt.color = Calc.AMBER
+            canvas.drawText("%d h %02d min din %d ore".format(hh, mm, goalH), cx, cy + 55f * d, txt)
         } catch (_: Throwable) {}
     }
 }
 ''')
 
+# ========== MINI GAUGE VIEW ==========
+w('app/src/main/java/ro/profitride/MiniGaugeView.kt', r'''
+package ro.profitride
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
+import android.util.AttributeSet
+import android.view.View
+
+class MiniGaugeView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
+    private var valueText = "-"
+    private var labelText = ""
+    private var fraction = 0f
+
+    private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; color = Color.parseColor("#1F00E676") }
+    private val arc = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; color = Calc.GREEN }
+    private val txt = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+    private val rect = RectF()
+
+    fun setData(value: String, label: String, frac: Float) {
+        valueText = value; labelText = label; fraction = frac.coerceIn(0f, 1f); invalidate()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        try {
+            val d = resources.displayMetrics.density
+            val w = width.toFloat(); val h = height.toFloat()
+            val cx = w / 2f; val cy = h / 2f
+            val stroke = 7f * d
+            val r = minOf(w, h) / 2f - stroke / 2f - 4f * d
+
+            track.strokeWidth = stroke
+            rect.set(cx - r, cy - r, cx + r, cy + r)
+            canvas.drawArc(rect, -90f, 360f, false, track)
+
+            arc.strokeWidth = stroke
+            rect.set(cx - r, cy - r, cx + r, cy + r)
+            canvas.drawArc(rect, -90f, 360f * fraction, false, arc)
+
+            txt.textSize = 22f * d
+            txt.color = Color.parseColor("#F2F5F3")
+            canvas.drawText(valueText, cx, cy + 4f * d, txt)
+
+            txt.textSize = 11f * d
+            txt.color = Color.parseColor("#8FA399")
+            canvas.drawText(labelText, cx, cy + 22f * d, txt)
+        } catch (_: Throwable) {}
+    }
+}
+''')
+
+# ========== BAR CHART (cu glow pe bară evidențiată) ==========
 w('app/src/main/java/ro/profitride/BarChartView.kt', r'''
 package ro.profitride
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.View
@@ -637,12 +1476,19 @@ import android.view.View
 class BarChartView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
     private var values: FloatArray = FloatArray(0)
     private var labels: Array<String> = emptyArray()
-    private val barP = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val txtP = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
-    private val lineP = Paint().apply { strokeWidth = 2f }
+    private var targetLine: Float? = null
+    private var highlightIndex: Int = -1
 
-    fun setData(v: FloatArray, l: Array<String>) {
-        values = v; labels = l; invalidate()
+    private val barP = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val glowP = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val txtP = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+    private val lineP = Paint().apply { strokeWidth = 1.5f }
+    private val targetP = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE; strokeWidth = 2f; color = Color.parseColor("#AAAAAA")
+    }
+
+    fun setData(v: FloatArray, l: Array<String>, target: Float? = null, highlight: Int = -1) {
+        values = v; labels = l; targetLine = target; highlightIndex = highlight; invalidate()
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -652,31 +1498,53 @@ class BarChartView @JvmOverloads constructor(context: Context, attrs: AttributeS
             if (n == 0) return
             val d = resources.displayMetrics.density
             val w = width.toFloat(); val h = height.toFloat()
-            val top = 18f * d; val bottom = h - 20f * d
-            val maxV = maxOf(values.maxOrNull() ?: 0f, 1f)
+            val top = 18f * d; val bottom = h - 22f * d
+            val maxV = maxOf(values.maxOrNull() ?: 0f, targetLine ?: 0f, 1f)
             val minV = minOf(values.minOrNull() ?: 0f, 0f)
-            val range = maxV - minV
+            val range = maxOf(maxV - minV, 1f)
             val zeroY = bottom - (0f - minV) / range * (bottom - top)
             val slot = w / n
-            val bw = slot * 0.6f
+            val bw = slot * 0.62f
             val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-            val fg = if (night) Color.parseColor("#DDDDDD") else Color.parseColor("#444444")
+            val fg = if (night) Color.parseColor("#8FA399") else Color.parseColor("#666666")
             txtP.color = fg; lineP.color = fg
+
             canvas.drawLine(0f, zeroY, w, zeroY, lineP)
+
+            targetLine?.let { tgt ->
+                if (tgt > 0f) {
+                    val ty = bottom - (tgt - minV) / range * (bottom - top)
+                    targetP.pathEffect = DashPathEffect(floatArrayOf(10f, 8f), 0f)
+                    canvas.drawLine(0f, ty, w, ty, targetP)
+                }
+            }
+
             for (i in 0 until n) {
                 val v = values[i]
                 val cx = slot * i + slot / 2
                 val y = bottom - (v - minV) / range * (bottom - top)
-                barP.color = if (v >= 0f) Calc.GREEN else Calc.RED
                 val t = minOf(y, zeroY)
                 val b = maxOf(maxOf(y, zeroY), t + 1f)
-                canvas.drawRect(cx - bw / 2, t, cx + bw / 2, b, barP)
+
+                if (i == highlightIndex && v > 0f) {
+                    glowP.color = Color.parseColor("#5500E676")
+                    canvas.drawRoundRect(cx - bw / 2 - 4 * d, t - 4 * d, cx + bw / 2 + 4 * d, b + 4 * d, 8f * d, 8f * d, glowP)
+                    barP.color = Color.parseColor("#6BFFB0")
+                } else {
+                    barP.color = if (v >= 0f) Calc.GREEN else Calc.RED
+                }
+                canvas.drawRoundRect(cx - bw / 2, t, cx + bw / 2, b, 6f * d, 6f * d, barP)
+
                 txtP.textSize = 10f * d
                 val lb = labels.getOrNull(i) ?: ""
                 if (lb.isNotEmpty()) canvas.drawText(lb, cx, h - 4f * d, txtP)
-                if (n <= 12 && v != 0f) {
-                    txtP.textSize = 9f * d
-                    canvas.drawText("%.0f".format(v), cx, t - 3f * d, txtP)
+
+                if (n <= 24 && v > 0f) {
+                    txtP.textSize = 10f * d
+                    txtP.color = if (i == highlightIndex) Calc.GREEN else fg
+                    val valTxt = if (v >= 100) "%.0f".format(v) else "%.0f".format(v)
+                    canvas.drawText(valTxt, cx, t - 4f * d, txtP)
+                    txtP.color = fg
                 }
             }
         } catch (_: Throwable) {}
@@ -684,26 +1552,118 @@ class BarChartView @JvmOverloads constructor(context: Context, attrs: AttributeS
 }
 ''')
 
+# ========== CALENDAR GRID ==========
+w('app/src/main/java/ro/profitride/CalendarGridView.kt', r'''
+package ro.profitride
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
+import android.util.AttributeSet
+import android.view.View
+import java.util.Calendar
+
+class CalendarGridView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
+    private var year = 0; private var month = 0
+    private var dailyNet: Map<Int, Float> = emptyMap()
+    private var goalDaily: Float = 1f
+    private val txt = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+    private val ringTrack = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 3f; color = Color.parseColor("#1F00E676") }
+    private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; color = Calc.GREEN }
+    private val todayRing = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.parseColor("#8FA399") }
+    private val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Calc.GREEN }
+    private val rect = RectF()
+
+    private val DAY_LABELS = arrayOf("Lu","Ma","Mi","Jo","Vi","Sâ","Du")
+
+    fun setMonth(y: Int, m: Int, net: Map<Int, Float>, goal: Float) {
+        year = y; month = m; dailyNet = net; goalDaily = if (goal > 0f) goal else 1f; invalidate()
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val w = MeasureSpec.getSize(widthMeasureSpec)
+        val cell = w / 7f
+        val rows = 6 + 1 // header + 6 rows max
+        setMeasuredDimension(w, (cell * rows + 8f).toInt())
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        try {
+            if (year == 0) return
+            val d = resources.displayMetrics.density
+            val w = width.toFloat()
+            val cell = w / 7f
+
+            // header row
+            txt.textSize = 11f * d
+            txt.color = Color.parseColor("#8FA399")
+            for (i in 0..6) {
+                canvas.drawText(DAY_LABELS[i], cell * i + cell / 2f, cell * 0.6f, txt)
+            }
+
+            val cal = Calendar.getInstance()
+            cal.set(year, month, 1)
+            var firstDow = cal.get(Calendar.DAY_OF_WEEK) - 2
+            if (firstDow < 0) firstDow += 7
+            val daysInMonth = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
+            val today = Calendar.getInstance()
+            val isCurrentMonth = today.get(Calendar.YEAR) == year && today.get(Calendar.MONTH) == month
+            val todayDay = today.get(Calendar.DAY_OF_MONTH)
+
+            for (day in 1..daysInMonth) {
+                val idx = firstDow + day - 1
+                val col = idx % 7; val row = idx / 7
+                val cx = cell * col + cell / 2f
+                val cy = cell * (row + 1) + cell / 2f
+                val r = cell * 0.32f
+
+                val net = dailyNet[day] ?: 0f
+                val worked = dailyNet.containsKey(day)
+                val isToday = isCurrentMonth && day == todayDay
+
+                if (worked && net > 0f) {
+                    val frac = (net / goalDaily).coerceIn(0f, 1f)
+                    ringTrack.strokeWidth = 3f * d
+                    rect.set(cx - r, cy - r, cx + r, cy + r)
+                    canvas.drawArc(rect, -90f, 360f, false, ringTrack)
+
+                    ring.strokeWidth = 3f * d
+                    canvas.drawArc(rect, -90f, 360f * frac, false, ring)
+                } else if (isToday) {
+                    todayRing.strokeWidth = 1.5f * d
+                    rect.set(cx - r, cy - r, cx + r, cy + r)
+                    canvas.drawArc(rect, -90f, 360f, false, todayRing)
+                    // green dot at top
+                    canvas.drawCircle(cx, cy - r - 4f * d, 2f * d, dot)
+                }
+
+                txt.textSize = 13f * d
+                txt.color = when {
+                    isToday -> Color.parseColor("#F2F5F3")
+                    worked -> Color.parseColor("#F2F5F3")
+                    else -> Color.parseColor("#4A5952")
+                }
+                canvas.drawText(day.toString(), cx, cy + 5f * d, txt)
+            }
+        } catch (_: Throwable) {}
+    }
+}
+''')   # ========== MAIN ACTIVITY ==========
 w('app/src/main/java/ro/profitride/MainActivity.kt', r'''
 package ro.profitride
 import android.Manifest
-import android.animation.ArgbEvaluator
-import android.animation.ValueAnimator
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
-import android.text.Editable
-import android.text.TextWatcher
-import android.view.MotionEvent
 import android.widget.Button
-import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -712,81 +1672,73 @@ import androidx.core.content.ContextCompat
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 class MainActivity : AppCompatActivity() {
-    private var etPickup: EditText? = null
-    private var etTrip: EditText? = null
-    private var etPrice: EditText? = null
-    private var tvResult: TextView? = null
     private val handler = Handler(Looper.getMainLooper())
-    private val calcRunnable = Runnable { safeCalculate() }
-
-    private val watcher = object : TextWatcher {
-        override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-            handler.removeCallbacks(calcRunnable)
-            handler.postDelayed(calcRunnable, 250L)
+    private val ticker = object : Runnable {
+        override fun run() {
+            try { refreshGoal() } catch (_: Exception) {}
+            handler.postDelayed(this, 60_000L)
         }
-        override fun afterTextChanged(s: Editable?) {}
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         try { setContentView(R.layout.activity_main) } catch (e: Throwable) {
-            try { Toast.makeText(this, "Eroare: ${e.message}", Toast.LENGTH_LONG).show() } catch (_: Throwable) {}
             finish(); return
         }
-        try { initViews() } catch (e: Throwable) { logD("initViews: ${e.message}") }
-        try { initListeners() } catch (e: Throwable) { logD("initListeners: ${e.message}") }
-        handler.postDelayed({ try { requestNotifPermission() } catch (e: Throwable) { logD("notif: ${e.message}") } }, 500L)
-        handler.postDelayed({ Thread { try { initWorkManager() } catch (e: Throwable) { logD("wm: ${e.message}") } }.start() }, 1500L)
+        try { initListeners() } catch (e: Throwable) { logD("listeners: ${e.message}") }
+        handler.postDelayed({ try { requestNotifPermission() } catch (_: Throwable) {} }, 500L)
+        handler.postDelayed({ Thread { try { initWorkManager() } catch (_: Throwable) {} }.start() }, 1500L)
     }
 
     private fun logD(msg: String) {
-        try { openFileOutput("debug.txt", MODE_APPEND).bufferedWriter().use { it.appendLine("${System.currentTimeMillis()}: INIT $msg") } } catch (_: Throwable) {}
+        try { openFileOutput("debug.txt", MODE_APPEND).bufferedWriter().use {
+            it.appendLine("${System.currentTimeMillis()}: MAIN $msg") } } catch (_: Throwable) {}
     }
 
     private fun requestNotifPermission() {
-        if (Build.VERSION.SDK_INT >= 33) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 101)
-            }
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 101)
         }
     }
 
     private fun initWorkManager() {
-        val wr = PeriodicWorkRequestBuilder<ExpiryWorker>(1, TimeUnit.DAYS).build()
-        WorkManager.getInstance(this).enqueueUniquePeriodicWork("ExpiryCheck", ExistingPeriodicWorkPolicy.KEEP, wr)
+        try {
+            val wr = PeriodicWorkRequestBuilder<ExpiryWorker>(1, TimeUnit.DAYS).build()
+            WorkManager.getInstance(this).enqueueUniquePeriodicWork("ExpiryCheck", ExistingPeriodicWorkPolicy.KEEP, wr)
+        } catch (_: Throwable) {}
     }
 
-    private fun initViews() {
-        etPickup = findViewById(R.id.etPickup)
-        etTrip = findViewById(R.id.etTrip)
-        etPrice = findViewById(R.id.etPrice)
-        tvResult = findViewById(R.id.tvResult)
-        etPickup?.addTextChangedListener(watcher)
-        etTrip?.addTextChangedListener(watcher)
-        etPrice?.addTextChangedListener(watcher)
+    private fun ensureSessionStart() {
+        val p = getSharedPreferences("cfg", MODE_PRIVATE)
+        val today = Trips.startOf("DAY")
+        val saved = p.getLong("session_start_ts", 0L)
+        if (saved < today) p.edit().putLong("session_start_ts", System.currentTimeMillis()).apply()
     }
 
-    private fun open(c: Class<*>) { try { startActivity(Intent(this, c)) } catch (_: Exception) {} }
+    private fun sessionStart(): Long {
+        val p = getSharedPreferences("cfg", MODE_PRIVATE)
+        val today = Trips.startOf("DAY")
+        val saved = p.getLong("session_start_ts", 0L).takeIf { it >= today }
+        val firstOffer = Trips.readAll(this).first
+            .filter { it.ts >= today && !it.dead }
+            .map { it.offerTs.takeIf { t -> t > 0 } ?: it.ts }
+            .minOrNull()
+        return listOfNotNull(saved, firstOffer).minOrNull() ?: System.currentTimeMillis()
+    }
 
     private fun initListeners() {
-        findViewById<Button>(R.id.btnCalc)?.setOnClickListener { safeCalculate() }
-        findViewById<Button>(R.id.btnSumarZilnic)?.setOnClickListener { sum("DAY") }
-        findViewById<Button>(R.id.btnSumarSaptamanal)?.setOnClickListener { sum("WEEK") }
-        findViewById<Button>(R.id.btnSumarLunar)?.setOnClickListener { sum("MONTH") }
-        findViewById<Button>(R.id.btnSumarAnual)?.setOnClickListener { sum("YEAR") }
-        findViewById<Button>(R.id.btnTrips)?.setOnClickListener {
-            try { startActivity(Intent(this, TripsActivity::class.java).putExtra("PERIOADA", "DAY")) } catch (_: Exception) {}
-        }
-        findViewById<Button>(R.id.btnFuel)?.setOnClickListener { open(FuelActivity::class.java) }
-        findViewById<Button>(R.id.btnVehicle)?.setOnClickListener { open(VehicleActivity::class.java) }
-        findViewById<Button>(R.id.btnSettings)?.setOnClickListener { open(SettingsActivity::class.java) }
+        findViewById<Button>(R.id.btnCalc)?.setOnClickListener { open(SummaryActivity::class.java).let {} }
         findViewById<Button>(R.id.btnAccessibility)?.setOnClickListener {
             try {
-                if (!Settings.canDrawOverlays(this)) Toast.makeText(this, "Acorda intai overlay", Toast.LENGTH_LONG).show()
+                if (!Settings.canDrawOverlays(this)) Toast.makeText(this, "Acordă întâi overlay", Toast.LENGTH_LONG).show()
                 startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             } catch (_: Exception) {}
         }
@@ -795,33 +1747,36 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<Button>(R.id.btnDebug)?.setOnClickListener {
             try {
-                val d = try { openFileInput("debug.txt").bufferedReader().use { it.readText() } } catch (e: Exception) { "Nu exista date." }
-                AlertDialog.Builder(this).setTitle("Log:").setMessage(d.takeLast(5000)).setPositiveButton("OK", null).show()
+                val d = try { openFileInput("debug.txt").bufferedReader().use { it.readText() } } catch (e: Exception) { "Nu există log." }
+                AlertDialog.Builder(this).setTitle("Log debug").setMessage(d.takeLast(5000)).setPositiveButton("OK", null).show()
             } catch (_: Exception) {}
         }
-        findViewById<Button>(R.id.btnStopAll)?.setOnClickListener {
-            try {
-                AlertDialog.Builder(this).setTitle("Oprire").setMessage("Opresti serviciul?")
-                    .setPositiveButton("Da") { _, _ -> OfferReader.isStopped = true; finish() }
-                    .setNegativeButton("Nu", null).show()
-            } catch (_: Exception) {}
-        }
-        listOf(R.id.btnCalc, R.id.btnSumarZilnic, R.id.btnSumarSaptamanal, R.id.btnSumarLunar, R.id.btnSumarAnual,
-            R.id.btnTrips, R.id.btnFuel, R.id.btnVehicle, R.id.btnSettings, R.id.btnAccessibility,
-            R.id.btnOverlay, R.id.btnDebug, R.id.btnStopAll).forEach { id ->
-            findViewById<Button>(id)?.let { b ->
-                b.setOnTouchListener { v, e ->
-                    when (e.action) {
-                        MotionEvent.ACTION_DOWN -> v.animate().scaleX(0.96f).scaleY(0.96f).setDuration(100).start()
-                        MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> v.animate().scaleX(1f).scaleY(1f).setDuration(100).start()
-                    }
-                    false
+        findViewById<TextView>(R.id.btnMenu)?.setOnClickListener { open(SettingsActivity::class.java) }
+        findViewById<Button>(R.id.btnStop)?.setOnClickListener {
+            AlertDialog.Builder(this).setTitle("Oprești urmărirea?")
+                .setMessage("Citește ofertele automat. Poți reporni din Setări > Accesibilitate.")
+                .setPositiveButton("Da") { _, _ ->
+                    OfferReader.isStopped = true
+                    Toast.makeText(this, "Urmărire oprită", Toast.LENGTH_SHORT).show()
+                    finish()
                 }
-            }
+                .setNegativeButton("Nu", null).show()
         }
+        findViewById<TextView>(R.id.tvLastLabel)?.setOnClickListener { open(TripsActivity::class.java) }
+        findViewById<TextView>(R.id.tvLastPlatform)?.setOnClickListener { open(TripsActivity::class.java) }
+        findViewById<TextView>(R.id.tvLastPrice)?.setOnClickListener { open(TripsActivity::class.java) }
+        findViewById<MiniGaugeView>(R.id.miniTrips)?.setOnClickListener { open(TripsActivity::class.java) }
+        findViewById<MiniGaugeView>(R.id.miniPerHour)?.setOnClickListener { open(HoursActivity::class.java) }
+        findViewById<MiniGaugeView>(R.id.miniCash)?.setOnClickListener { open(CashActivity::class.java) }
     }
 
-    private fun sum(p: String) { try { startActivity(Intent(this, SummaryActivity::class.java).putExtra("PERIOADA", p)) } catch (_: Exception) {} }
+    private fun open(c: Class<*>) {
+        try {
+            val i = Intent(this, c)
+            if (c == TripsActivity::class.java || c == SummaryActivity::class.java) i.putExtra("PERIOADA", "DAY")
+            startActivity(i)
+        } catch (_: Exception) {}
+    }
 
     override fun onResume() {
         super.onResume()
@@ -830,276 +1785,1238 @@ class MainActivity : AppCompatActivity() {
             OfferReader.isStopped = false
             if (wasStopped) OfferReader.instance?.showSideBar()
         } catch (_: Exception) {}
+        ensureSessionStart()
         refreshGoal()
+        refreshLastTrip()
+        handler.removeCallbacks(ticker)
+        handler.postDelayed(ticker, 60_000L)
     }
+
+    override fun onPause() { handler.removeCallbacks(ticker); super.onPause() }
 
     private fun refreshGoal() {
         try {
             val p = getSharedPreferences("cfg", MODE_PRIVATE)
             val goal = p.getFloat("goalDaily", 500f)
             val goalHours = p.getFloat("goalHours", 8f)
-            val s = Trips.stats(this, "DAY")
-            // aproximare pt "timp lucrat azi": minutele cu client insumate din cursele de azi
-            // (nu avem inca o pornire/oprire explicita de sesiune, ca in Bolt)
-            val gauge = findViewById<GoalGaugeView>(R.id.goalGauge)
-            gauge?.setData(s.netAfterFixed, goal, s.min, goalHours * 60f)
-            findViewById<TextView>(R.id.tvGaugeInfo)?.text =
-                if (goal <= 0f) "Setează un obiectiv zilnic în Setări"
-                else "%d curse azi · %.0f%% din ținta de %.0f RON".format(s.count, (s.netAfterFixed / goal * 100f).coerceAtLeast(0f), goal)
+            val st = Trips.stats(this, "DAY")
+            val start = sessionStart()
+            val now = System.currentTimeMillis()
+            val elapsedMin = ((now - start) / 60000f).coerceAtLeast(0f)
+
+            findViewById<GoalGaugeView>(R.id.goalGauge)?.setData(
+                st.netAfterFixed, goal, elapsedMin, goalHours * 60f
+            )
+
+            val remaining = (goal - st.netAfterFixed).coerceAtLeast(0f)
+            val rate = if (elapsedMin > 0f) st.netAfterFixed / elapsedMin else 0f
+            val timeNeeded = if (rate > 0f) remaining / rate else 0f
+            val hh = (timeNeeded / 60f).toInt()
+            val mm = (timeNeeded % 60f).toInt()
+
+            findViewById<TextView>(R.id.tvGaugeInfo)?.text = when {
+                goal <= 0f -> "Setează un obiectiv din Setări"
+                remaining <= 0f -> "🎉 Ținta atinsă! +%.2f lei peste".format(st.netAfterFixed - goal).replace('.', ',')
+                rate > 0f -> "Până la ținta: %.2f lei · cam %d h %02d min în ritmul acesta".format(remaining, hh, mm).replace('.', ',')
+                else -> "Ținta: %.0f lei".format(goal)
+            }
+
+            val cal = Calendar.getInstance().apply { timeInMillis = start }
+            val dayFmt = SimpleDateFormat("EEE, d MMM", Locale("ro", "RO"))
+            findViewById<TextView>(R.id.tvSessionPill)?.text =
+                "La drum din %02d:%02d  ·  %s".format(
+                    cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE),
+                    dayFmt.format(cal.time).replaceFirstChar { it.uppercase() }
+                )
+
+            val targetRate = if (goalHours > 0f) goal / goalHours else 0f
+            val rateNow = if (elapsedMin > 0f) st.netAfterFixed / (elapsedMin / 60f) else 0f
+            val tripsFrac = (st.count / 10f).coerceIn(0f, 1f)
+            val rateFrac = if (targetRate > 0f) (rateNow / targetRate).coerceIn(0f, 1f) else 0f
+            val cashFrac = if (st.net > 0f) (st.cashNet / st.net).coerceIn(0f, 1f) else 0f
+
+            findViewById<MiniGaugeView>(R.id.miniTrips)?.setData(st.count.toString(), "curse ›", tripsFrac)
+            findViewById<MiniGaugeView>(R.id.miniPerHour)?.setData("%.0f".format(rateNow), "lei/oră ›", rateFrac)
+            findViewById<MiniGaugeView>(R.id.miniCash)?.setData("%.0f".format(st.cashNet), "lei cash ›", cashFrac)
         } catch (_: Exception) {}
     }
 
-    private fun safeCalculate() {
+    private fun refreshLastTrip() {
         try {
-            val pp = etPickup?.text?.toString()?.toFloatOrNull() ?: 0f
-            val t = etTrip?.text?.toString()?.toFloatOrNull() ?: 0f
-            val pr = etPrice?.text?.toString()?.toFloatOrNull() ?: 0f
-            if (pp == 0f && t == 0f && pr == 0f) {
-                tvResult?.text = ""
+            val t = Trips.lastTripToday(this)
+            val card = findViewById<android.view.View>(R.id.lastTripCard)
+            if (t == null) { card?.visibility = android.view.View.GONE; return }
+            card?.visibility = android.view.View.VISIBLE
+
+            val dfTime = SimpleDateFormat("HH:mm", Locale.getDefault())
+            val dfDay = SimpleDateFormat("d MMM", Locale("ro", "RO"))
+            val whenTxt = if (Trips.dayKey(t.ts) == Trips.dayKey(System.currentTimeMillis())) {
+                dfTime.format(Date(t.offerTs.takeIf { it > 0 } ?: t.ts))
+            } else dfDay.format(Date(t.ts))
+
+            findViewById<TextView>(R.id.tvLastLabel)?.text = "ULTIMA CURSĂ  ·  $whenTxt"
+            findViewById<TextView>(R.id.tvLastPlatform)?.text = "${t.platform} · ${t.paymentType}"
+
+            if (t.inProgress) {
+                findViewById<TextView>(R.id.tvLastPrice)?.text = "în curs…"
+                findViewById<TextView>(R.id.tvLastRemain)?.text = ""
+                findViewById<TextView>(R.id.tvLastDetails)?.text = "Ofertă %.2f lei".format(t.offerPrice.takeIf { it > 0 } ?: t.price).replace('.', ',')
                 return
             }
-            val r = Calc.compute(this, OfferParser.Offer(pr, pp, t, 0, 0))
-            tvResult?.text = r.label + "\n" + r.text
-            tvResult?.setTextColor(r.color)
+
+            findViewById<TextView>(R.id.tvLastPrice)?.text = "%.2f lei".format(t.price).replace('.', ',')
+            val remain = (t.price - t.fuel).coerceAtLeast(0f)
+            findViewById<TextView>(R.id.tvLastRemain)?.text = "îți rămân %.2f lei după combustibil".format(remain).replace('.', ',')
+
+            val perKm = if (t.totalKm > 0f) t.price / t.totalKm else 0f
+            val perHour = if (t.min > 0f) t.price / (t.min / 60f) else 0f
+            val parts = ArrayList<String>()
+            parts.add("%.0f km".format(t.totalKm).replace('.', ','))
+            if (t.min > 0f) parts.add("%.0f min".format(t.min))
+            parts.add("%.2f lei/km".format(perKm).replace('.', ','))
+            if (perHour > 0f) parts.add("%.0f lei/oră".format(perHour))
+            findViewById<TextView>(R.id.tvLastDetails)?.text = parts.joinToString("  ·  ")
         } catch (_: Exception) {}
-    }
-
-    override fun onDestroy() { handler.removeCallbacks(calcRunnable); super.onDestroy() }
-}
-''')
-# ---------- PARTEA 3 ----------
-w('app/src/main/java/ro/profitride/SummaryActivity.kt', r'''
-package ro.profitride
-import android.app.AlertDialog
-import android.content.Intent
-import android.content.SharedPreferences
-import android.content.res.ColorStateList
-import android.graphics.Color
-import android.os.Bundle
-import android.widget.Button
-import android.widget.ProgressBar
-import android.widget.TextView
-import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Locale
-
-class SummaryActivity : AppCompatActivity() {
-    private lateinit var period: String
-    private lateinit var prefs: SharedPreferences
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        try {
-            setContentView(R.layout.activity_summary)
-            period = intent.getStringExtra("PERIOADA") ?: "WEEK"
-            prefs = getSharedPreferences("cfg", MODE_PRIVATE)
-            findViewById<TextView>(R.id.tvSummaryTitle).text = when (period) {
-                "DAY" -> "Sumar zilnic"; "WEEK" -> "Sumar săptămânal"; "MONTH" -> "Sumar lunar"; "YEAR" -> "Sumar anual"; else -> "Sumar"
-            }
-            findViewById<Button>(R.id.btnTrips).setOnClickListener {
-                startActivity(Intent(this, TripsActivity::class.java).putExtra("PERIOADA", period))
-            }
-            findViewById<Button>(R.id.btnExport).setOnClickListener { export() }
-            findViewById<Button>(R.id.btnDeleteLast).setOnClickListener { deleteLast() }
-            findViewById<Button>(R.id.btnResetSummary).setOnClickListener {
-                AlertDialog.Builder(this).setTitle("Reset").setMessage("Ștergi datele din sumar?")
-                    .setPositiveButton("Da") { _, _ -> prefs.edit().putLong("reset_$period", System.currentTimeMillis()).apply(); load() }
-                    .setNegativeButton("Nu", null).show()
-            }
-        } catch (e: Exception) { finish() }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        try { load() } catch (_: Exception) {}
-    }
-
-    private fun load() {
-        val st = Trips.stats(this, period)
-        val (all, corrupt) = Trips.readAll(this)
-        val eff = Trips.effStart(this, period)
-        val list = all.filter { it.ts >= eff }
-        var com = 0f; var fuel = 0f; var wear = 0f; var exp = 0f
-        for (t in list) { com += t.com; fuel += t.fuel; wear += t.wear; exp += t.exp }
-        val avg = if (st.km > 0f) st.rev / st.km else 0f
-        val goal = prefs.getFloat("goalDaily", 500f)
-        val perDay = if (period == "DAY") st.netAfterFixed else if (st.days > 0) st.netAfterFixed / st.days else 0f
-        val pct = if (goal > 0f) perDay / goal * 100f else 0f
-
-        findViewById<TextView>(R.id.tvSumGoal).text =
-            if (period == "DAY") "Obiectiv azi: %.0f / %.0f RON".format(perDay, goal)
-            else "Medie pe zi lucrată: %.0f / %.0f RON".format(perDay, goal)
-        findViewById<ProgressBar>(R.id.pbSumGoal).let {
-            it.progress = pct.toInt().coerceIn(0, 100)
-            it.progressTintList = ColorStateList.valueOf(if (pct >= 100f) Calc.GREEN else Color.parseColor("#2196F3"))
-        }
-        findViewById<TextView>(R.id.tvSumGoalInfo).text = if (goal <= 0f) "Setează un obiectiv în Setări" else "%.0f%% din obiectiv".format(pct)
-
-        findViewById<TextView>(R.id.tvStatRev).text = "%.0f".format(st.rev)
-        findViewById<TextView>(R.id.tvStatNet).text = "%.0f".format(st.netAfterFixed)
-        findViewById<TextView>(R.id.tvStatHour).text = if (st.min > 0f) "%.0f".format(st.revH / (st.min / 60f)) else "-"
-
-        // card-uri separate Bolt / Uber (ca in aplicatia Bolt)
-        val plat = Trips.platformStats(this, period)
-        val bolt = plat["BOLT"]; val uber = plat["UBER"]
-        findViewById<TextView>(R.id.tvBoltTotal).text = "%.2f lei".format(bolt?.rev ?: 0f)
-        findViewById<TextView>(R.id.tvBoltDetail).text = if ((bolt?.count ?: 0) > 0)
-            "%d curse · %.2f lei/km".format(bolt!!.count, if (bolt.km > 0f) bolt.rev / bolt.km else 0f) else "fără curse"
-        findViewById<TextView>(R.id.tvUberTotal).text = "%.2f lei".format(uber?.rev ?: 0f)
-        findViewById<TextView>(R.id.tvUberDetail).text = if ((uber?.count ?: 0) > 0)
-            "%d curse · %.2f lei/km".format(uber!!.count, if (uber.km > 0f) uber.rev / uber.km else 0f) else "fără curse"
-
-        val rej = Trips.readRejected(this, eff)
-        val rejGood = rej.filter { it.good }
-        val missed = rejGood.sumOf { it.net.toDouble() }.toFloat()
-
-        val sb = StringBuilder()
-        sb.append("CURSE: ${list.size}   ZILE: ${st.days}\n")
-        sb.append("KM: ${"%.1f".format(st.km)}\n")
-        sb.append("Tarif mediu: ${"%.2f".format(avg)} RON/km\n")
-        if (st.min > 0f) sb.append("RON/oră: ${"%.2f".format(st.revH / (st.min / 60f))}\n")
-        sb.append("----------\nCHELTUIELI\n")
-        sb.append("Comision: ${"%.2f".format(com)}\n")
-        sb.append("Combustibil: ${"%.2f".format(fuel)}\n")
-        sb.append("Uzură: ${"%.2f".format(wear)}\n")
-        sb.append("Fixe: ${"%.2f".format(st.fixed)}\n")
-        sb.append("Total: ${"%.2f".format(exp + st.fixed)} RON\n")
-        sb.append("----------\n")
-        sb.append("PROFIT NET: ${"%.2f".format(st.netAfterFixed)} RON\n")
-        sb.append("----------\n")
-        sb.append("OFERTE REFUZATE: ${rej.size}\n")
-        sb.append("Bune ratate: ${rejGood.size} (~${"%.0f".format(missed)} RON net)")
-        if (corrupt > 0) sb.append("\n⚠ $corrupt linii corupte")
-        findViewById<TextView>(R.id.tvSummaryContent).text = sb.toString()
-
-        buildChart()
-    }
-
-    private fun buildChart() {
-        val chart = findViewById<BarChartView>(R.id.chart) ?: return
-        val trips = Trips.readAll(this).first
-        val fixed = prefs.getFloat("fixedDaily", 0f)
-        val n = if (period == "YEAR") 12 else if (period == "MONTH") 30 else 7
-        val vals = FloatArray(n)
-        val daySets = Array(n) { HashSet<Int>() }
-        val labels = Array(n) { "" }
-        val title: String
-        if (period == "YEAR") {
-            title = "Profit net pe luni (anul acesta)"
-            for (i in 0 until n) labels[i] = (i + 1).toString()
-            val y = Calendar.getInstance().get(Calendar.YEAR)
-            for (t in trips) {
-                val c = Calendar.getInstance()
-                c.timeInMillis = t.ts
-                if (c.get(Calendar.YEAR) == y) {
-                    val i = c.get(Calendar.MONTH)
-                    vals[i] += t.net
-                    daySets[i].add(Trips.dayKey(t.ts))
-                }
-            }
-        } else {
-            title = if (n == 7) "Profit net pe zile (ultimele 7 zile)" else "Profit net pe zile (ultimele 30 de zile)"
-            val starts = LongArray(n)
-            val fmt = SimpleDateFormat(if (n == 7) "EE" else "d", Locale.getDefault())
-            for (i in 0 until n) {
-                val c = Calendar.getInstance()
-                c.set(Calendar.HOUR_OF_DAY, 0); c.set(Calendar.MINUTE, 0); c.set(Calendar.SECOND, 0); c.set(Calendar.MILLISECOND, 0)
-                c.add(Calendar.DAY_OF_YEAR, -(n - 1 - i))
-                starts[i] = c.timeInMillis
-                labels[i] = if (n == 7 || i % 5 == 4 || i == n - 1) fmt.format(c.time) else ""
-            }
-            for (t in trips) {
-                var idx = -1
-                for (i in n - 1 downTo 0) { if (t.ts >= starts[i]) { idx = i; break } }
-                if (idx >= 0) {
-                    vals[idx] += t.net
-                    daySets[idx].add(Trips.dayKey(t.ts))
-                }
-            }
-        }
-        for (i in 0 until n) vals[i] -= fixed * daySets[i].size
-        findViewById<TextView>(R.id.tvChartTitle).text = title
-        chart.setData(vals, labels)
-    }
-
-    private fun export() {
-        try {
-            val txt = try { openFileInput("offers.csv").bufferedReader().use { it.readText() } } catch (_: Exception) { "" }
-            if (txt.isBlank()) { Toast.makeText(this, "Nu există curse de exportat", Toast.LENGTH_SHORT).show(); return }
-            val header = "timestamp,tarif,km_preluare,km_cursa,ron_per_km,minute,cheltuieli,profit_net,comision,combustibil,uzura,platforma\n"
-            val i = Intent(Intent.ACTION_SEND)
-            i.type = "text/plain"
-            i.putExtra(Intent.EXTRA_SUBJECT, "ProfitRide - export curse")
-            i.putExtra(Intent.EXTRA_TEXT, header + txt)
-            startActivity(Intent.createChooser(i, "Export curse"))
-        } catch (_: Exception) {}
-    }
-
-    private fun deleteLast() {
-        val last = Trips.readAll(this).first.maxByOrNull { it.ts }
-        if (last == null) { Toast.makeText(this, "Nu există curse", Toast.LENGTH_SHORT).show(); return }
-        AlertDialog.Builder(this).setTitle("Șterge ultima cursă")
-            .setMessage("Ștergi cursa de %.2f RON (%.1f km)?".format(last.price, last.pk + last.tk))
-            .setPositiveButton("Da") { _, _ -> Trips.deleteLine(this, last.line); load() }
-            .setNegativeButton("Nu", null).show()
     }
 }
 ''')
+
+# ========== TRIPS ACTIVITY ==========
 w('app/src/main/java/ro/profitride/TripsActivity.kt', r'''
 package ro.profitride
-import android.app.AlertDialog
+import android.content.Context
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.view.Gravity
 import android.view.View
-import android.widget.ArrayAdapter
+import android.view.ViewGroup
+import android.widget.BaseAdapter
+import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
 class TripsActivity : AppCompatActivity() {
-    private lateinit var period: String
-    private var items: List<Trips.Trip> = emptyList()
-    private val df = SimpleDateFormat("dd.MM HH:mm", Locale.getDefault())
+    private var period: String = "DAY"
+    private var filter: String = "all"  // all / cash / card
+    private lateinit var currentRows: List<Row>
+    private lateinit var listView: ListView
+
+    sealed class Row {
+        data class Summary(val label: String, val amount: Float, val subtext: String) : Row()
+        data class Group(val title: String, val count: Int, val total: Float, val items: List<Trips.Trip>, val expanded: Boolean) : Row()
+        data class TripItem(val trip: Trips.Trip, val isBest: Boolean) : Row()
+        data class More(val text: String, val groupKey: String) : Row()
+    }
+
+    private val expandedGroups = HashMap<String, Boolean>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         try {
             setContentView(R.layout.activity_trips)
             period = intent.getStringExtra("PERIOADA") ?: "DAY"
-            val name = when (period) { "DAY" -> "azi"; "WEEK" -> "săptămâna aceasta"; "MONTH" -> "luna aceasta"; else -> "anul acesta" }
-            findViewById<TextView>(R.id.tvTripsTitle).text = "Curse – $name"
-            findViewById<ListView>(R.id.lvTrips).setOnItemClickListener { _, _, pos, _ ->
-                items.getOrNull(pos)?.let { confirmDelete(it) }
+            filter = intent.getStringExtra("FILTER") ?: "all"
+            listView = findViewById(R.id.lvTrips)
+            findViewById<TextView>(R.id.btnBack)?.setOnClickListener { finish() }
+            findViewById<TextView>(R.id.btnInfo)?.setOnClickListener {
+                android.app.AlertDialog.Builder(this).setTitle("Cursele")
+                    .setMessage("Atinge o cursă ca s-o vezi. Grupele se deschid pe segmente orare.\n\nSimboluri:\n★ cea mai bună cursă\n— nu s-a făcut\n• în curs").setPositiveButton("OK", null).show()
             }
             refresh()
         } catch (e: Exception) { finish() }
     }
 
-    private fun refresh() {
-        val eff = Trips.effStart(this, period)
-        items = Trips.readAll(this).first.filter { it.ts >= eff }.sortedByDescending { it.ts }
-        val rows = items.map { t ->
-            val h = if (t.min > 0f) "  ·  %.0f RON/oră".format(t.price / (t.min / 60f)) else ""
-            "[${t.platform}]  " + df.format(Date(t.ts)) + "   " + "%.2f".format(t.price) + " RON\n" +
-                "%.1f km  ·  %.2f RON/km  ·  net %.2f".format(t.pk + t.tk, t.gross, t.net) + h
+    override fun onResume() { super.onResume(); try { refresh() } catch (_: Exception) {} }
+
+    private fun dfHeader(period: String): String {
+        val now = Date()
+        val ro = Locale("ro", "RO")
+        return when (period) {
+            "DAY" -> SimpleDateFormat("EEEE, d MMM", ro).format(now).replaceFirstChar { it.uppercase() }
+            "WEEK" -> "Săptămâna aceasta"
+            "MONTH" -> SimpleDateFormat("MMMM yyyy", ro).format(now).replaceFirstChar { it.uppercase() }
+            else -> SimpleDateFormat("yyyy", ro).format(now)
         }
-        findViewById<ListView>(R.id.lvTrips).adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, rows)
-        findViewById<TextView>(R.id.tvTripsEmpty).visibility = if (rows.isEmpty()) View.VISIBLE else View.GONE
     }
 
-    private fun confirmDelete(t: Trips.Trip) {
+    private fun segmentFor(ts: Long): String {
+        val h = Calendar.getInstance().apply { timeInMillis = ts }.get(Calendar.HOUR_OF_DAY)
+        return when {
+            h in 4..6 -> "Devreme 04–07"
+            h in 7..10 -> "Dimineața 07–11"
+            h in 11..13 -> "La prânz 11–14"
+            h in 14..17 -> "După-amiaza 14–18"
+            h in 18..21 -> "Seara 18–22"
+            else -> "Noaptea 22–04"
+        }
+    }
+
+    private fun refresh() {
+        val eff = Trips.effStart(this, period)
+        var items = Trips.readAll(this).first.filter { it.ts >= eff }
+        if (filter == "cash") items = items.filter { it.cash }
+        else if (filter == "card") items = items.filter { !it.cash }
+        items = items.sortedByDescending { it.ts }
+
+        findViewById<TextView>(R.id.tvTripsTitle)?.text = "Cursele"
+        findViewById<TextView>(R.id.tvTripsDate)?.text = dfHeader(period)
+
+        val st = Trips.stats(this, period)
+        val rows = ArrayList<Row>()
+
+        // summary card (AZI)
+        val totalNet = items.filter { it.completed }.sumOf { it.price.toDouble() }.toFloat()
+        val cashGross = items.filter { it.cash && it.completed }.sumOf { (it.price + it.com).toDouble() }.toFloat()
+        val subLine = buildString {
+            val rateH = if (st.min > 0f) st.netAfterFixed / (st.min / 60f) else 0f
+            if (rateH > 0f) append("%.0f lei/oră".format(rateH)).append("  ·  ")
+            if (cashGross > 0f) {
+                append("cash %.0f".format(cashGross)).append(" · se ia din contul aplicației")
+            }
+        }.trimEnd(' ', '·', ' ')
+        rows.add(Row.Summary("AZI", totalNet, subLine))
+
+        val best = items.filter { it.completed && it.price > 0f }.maxByOrNull { it.price }
+
+        if (items.isEmpty()) {
+            findViewById<TextView>(R.id.tvTripsTitle)?.let {
+                android.widget.Toast.makeText(this, "Nicio cursă în această perioadă", android.widget.Toast.LENGTH_SHORT).show()
+            }
+        } else {
+            val groups = if (period == "DAY") items.groupBy { segmentFor(it.ts) }
+            else {
+                val dfDay = SimpleDateFormat("EEEE d MMM", Locale("ro", "RO"))
+                items.groupBy { dfDay.format(Date(it.ts)).replaceFirstChar { c -> c.uppercase() } }
+            }
+            val order = if (period == "DAY")
+                listOf("Noaptea 22–04", "Seara 18–22", "După-amiaza 14–18", "La prânz 11–14", "Dimineața 07–11", "Devreme 04–07")
+            else groups.keys.sortedByDescending { k -> groups[k]!!.maxOf { it.ts } }
+
+            for (key in order) {
+                val g = groups[key] ?: continue
+                if (g.isEmpty()) continue
+                val completedCount = g.count { it.completed }
+                val total = g.filter { it.completed }.sumOf { it.price.toDouble() }.toFloat()
+                val defaultExpanded = period != "DAY" || key == "La prânz 11–14" || key == "Dimineața 07–11" || key == "Devreme 04–07"
+                val expanded = expandedGroups[key] ?: defaultExpanded
+                rows.add(Row.Group(key, completedCount, total, g, expanded))
+
+                if (expanded) {
+                    val sorted = g.sortedByDescending { it.ts }
+                    val visible = sorted.take(3)
+                    for (t in visible) rows.add(Row.TripItem(t, best?.ts == t.ts && t.completed && t.price > 0f))
+                    if (sorted.size > 3) rows.add(Row.More("Încă ${sorted.size - 3} ${if (sorted.size - 3 == 1) "cursă" else "curse"}", key))
+                }
+            }
+        }
+
+        currentRows = rows
+        listView.adapter = TripsAdapter(this, rows)
+        listView.setOnItemClickListener { _, _, position, _ ->
+            when (val r = rows[position]) {
+                is Row.Group -> { expandedGroups[r.title] = !r.expanded; refresh() }
+                is Row.TripItem -> startActivity(Intent(this, TripDetailActivity::class.java).putExtra("LINE", r.trip.line))
+                is Row.More -> { expandedGroups[r.groupKey] = !(expandedGroups[r.groupKey] ?: true); refresh() }
+                else -> {}
+            }
+        }
+    }
+
+    private inner class TripsAdapter(val ctx: Context, val rows: List<Row>) : BaseAdapter() {
+        override fun getCount() = rows.size
+        override fun getItem(position: Int) = rows[position]
+        override fun getItemId(position: Int) = position.toLong()
+        override fun getItemViewType(position: Int) = when (rows[position]) {
+            is Row.Summary -> 0; is Row.Group -> 1; is Row.TripItem -> 2; is Row.More -> 3
+        }
+        override fun getViewTypeCount() = 4
+        override fun isEnabled(position: Int) = rows[position] !is Row.Summary
+
+        override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
+            val d = resources.displayMetrics.density
+            return when (val r = rows[position]) {
+                is Row.Summary -> buildSummary(r, d)
+                is Row.Group -> buildGroupHeader(r, d)
+                is Row.TripItem -> buildTripRow(r, d)
+                is Row.More -> buildMoreRow(r, d)
+            }
+        }
+
+        private fun buildSummary(r: Row.Summary, d: Float): View {
+            val ll = LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                background = resources.getDrawable(R.drawable.card_bg, theme)
+                setPadding((14 * d).toInt(), (14 * d).toInt(), (14 * d).toInt(), (14 * d).toInt())
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            }
+            val top = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            top.addView(TextView(ctx).apply {
+                text = r.label
+                setTextColor(Color.parseColor("#8FA399"))
+                textSize = 13f
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            top.addView(TextView(ctx).apply {
+                text = "%.2f lei".format(r.amount).replace('.', ',')
+                setTextColor(Color.parseColor("#00E676"))
+                textSize = 22f
+                typeface = Typeface.DEFAULT_BOLD
+            })
+            ll.addView(top)
+            if (r.subtext.isNotEmpty()) {
+                ll.addView(TextView(ctx).apply {
+                    text = r.subtext
+                    setTextColor(Color.parseColor("#8FA399"))
+                    textSize = 11f
+                    setPadding(0, (4 * d).toInt(), 0, 0)
+                })
+            }
+            return ll
+        }
+
+        private fun buildGroupHeader(r: Row.Group, d: Float): View {
+            val ll = LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                background = resources.getDrawable(R.drawable.card_bg, theme)
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            }
+            val header = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setBackgroundColor(Color.parseColor("#2200E676"))
+                setPadding((14 * d).toInt(), (12 * d).toInt(), (14 * d).toInt(), (12 * d).toInt())
+            }
+            header.addView(TextView(ctx).apply {
+                text = r.title
+                setTextColor(Color.parseColor("#F2F5F3"))
+                textSize = 15f
+                typeface = Typeface.DEFAULT_BOLD
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = (10 * d).toInt() }
+            })
+            header.addView(TextView(ctx).apply {
+                text = "${r.count} ${if (r.count == 1) "cursă" else "curse"}"
+                setTextColor(Color.parseColor("#8FA399"))
+                textSize = 12f
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            header.addView(TextView(ctx).apply {
+                text = "%.2f lei".format(r.total).replace('.', ',')
+                setTextColor(Color.parseColor("#F2F5F3"))
+                textSize = 15f
+                typeface = Typeface.DEFAULT_BOLD
+            })
+            header.addView(TextView(ctx).apply {
+                text = if (r.expanded) "  ▲" else "  ▼"
+                setTextColor(Color.parseColor("#8FA399"))
+                textSize = 12f
+            })
+            ll.addView(header)
+            return ll
+        }
+
+        private fun buildTripRow(r: Row.TripItem, d: Float): View {
+            val t = r.trip
+            val ll = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                background = resources.getDrawable(R.drawable.card_bg, theme)
+                setPadding((14 * d).toInt(), (10 * d).toInt(), (14 * d).toInt(), (10 * d).toInt())
+            }
+            // left: dot + time
+            val left = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            }
+            val dot = View(ctx).apply {
+                background = resources.getDrawable(R.drawable.dot_green, theme)
+                layoutParams = LinearLayout.LayoutParams((10 * d).toInt(), (10 * d).toInt()).apply { marginEnd = (8 * d).toInt() }
+            }
+            left.addView(dot)
+            val df = SimpleDateFormat("HH:mm", Locale.getDefault())
+            left.addView(TextView(ctx).apply {
+                text = df.format(Date(t.ts))
+                setTextColor(Color.parseColor("#F2F5F3"))
+                textSize = 14f
+                typeface = Typeface.DEFAULT_BOLD
+                layoutParams = LinearLayout.LayoutParams((48 * d).toInt(), LinearLayout.LayoutParams.WRAP_CONTENT)
+            })
+            ll.addView(left)
+
+            // middle: chips + route
+            val mid = LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            val chipRow = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            if (t.isPriority) chipRow.addView(makeChip("Priority", d))
+            val payLabel = when {
+                t.cash -> "cash"
+                t.paymentType == Trips.PAY_CARD -> "card"
+                else -> "?"
+            }
+            chipRow.addView(makeChip(payLabel, d))
+            val kmTxt = if (t.totalKm > 0f) "%.1f km".format(t.totalKm).replace('.', ',') else ""
+            chipRow.addView(TextView(ctx).apply {
+                text = kmTxt
+                setTextColor(Color.parseColor("#8FA399"))
+                textSize = 11f
+                setPadding((6 * d).toInt(), 0, 0, 0)
+            })
+            mid.addView(chipRow)
+            val routeTxt = when {
+                t.routeFrom.isNotEmpty() && t.routeTo.isNotEmpty() -> "${t.routeFrom} → ${t.routeTo}"
+                t.routeFrom.isNotEmpty() -> "din ${t.routeFrom}"
+                t.routeTo.isNotEmpty() -> "spre ${t.routeTo}"
+                else -> ""
+            }
+            if (routeTxt.isNotEmpty()) {
+                mid.addView(TextView(ctx).apply {
+                    text = routeTxt
+                    setTextColor(Color.parseColor("#F2F5F3"))
+                    textSize = 13f
+                    setPadding(0, (2 * d).toInt(), 0, 0)
+                    maxLines = 1
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                })
+            }
+            ll.addView(mid)
+
+            // right: price + detail
+            val right = LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.END
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            }
+            when {
+                t.dead -> {
+                    right.addView(TextView(ctx).apply {
+                        text = "—"
+                        setTextColor(Color.parseColor("#8FA399"))
+                        textSize = 16f
+                        gravity = Gravity.END
+                    })
+                    right.addView(TextView(ctx).apply {
+                        text = "nu s-a făcut"
+                        setTextColor(Color.parseColor("#8FA399"))
+                        textSize = 10f
+                        gravity = Gravity.END
+                    })
+                }
+                t.inProgress -> {
+                    right.addView(TextView(ctx).apply {
+                        text = "%.2f".format(t.price).replace('.', ',')
+                        setTextColor(Color.parseColor("#F2F5F3"))
+                        textSize = 16f
+                        typeface = Typeface.DEFAULT_BOLD
+                        gravity = Gravity.END
+                    })
+                    right.addView(TextView(ctx).apply {
+                        text = "în curs"
+                        setTextColor(Color.parseColor("#8FA399"))
+                        textSize = 10f
+                        gravity = Gravity.END
+                    })
+                }
+                else -> {
+                    val priceRow = LinearLayout(ctx).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER_VERTICAL
+                    }
+                    priceRow.addView(TextView(ctx).apply {
+                        text = "%.2f".format(t.price).replace('.', ',')
+                        setTextColor(Color.parseColor("#F2F5F3"))
+                        textSize = 17f
+                        typeface = Typeface.DEFAULT_BOLD
+                    })
+                    if (r.isBest) {
+                        priceRow.addView(TextView(ctx).apply {
+                            text = " ★"
+                            setTextColor(Color.parseColor("#00E676"))
+                            textSize = 15f
+                        })
+                    }
+                    right.addView(priceRow)
+                    if (t.totalKm > 0f) {
+                        val perKm = t.price / t.totalKm
+                        val col = if (perKm >= 3f) Color.parseColor("#00E676") else Color.parseColor("#FF5252")
+                        right.addView(TextView(ctx).apply {
+                            text = "%.2f lei/km".format(perKm).replace('.', ',')
+                            setTextColor(col)
+                            textSize = 11f
+                            gravity = Gravity.END
+                        })
+                    }
+                }
+            }
+            ll.addView(right)
+            return ll
+        }
+
+        private fun makeChip(text: String, d: Float): TextView {
+            return TextView(ctx).apply {
+                this.text = text
+                setTextColor(Color.parseColor("#C8D2CC"))
+                textSize = 10f
+                setPadding((7 * d).toInt(), (2 * d).toInt(), (7 * d).toInt(), (2 * d).toInt())
+                background = GradientDrawable().apply {
+                    setColor(Color.parseColor("#33FFFFFF"))
+                    cornerRadius = 10f * d
+                }
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                    marginEnd = (6 * d).toInt()
+                }
+            }
+        }
+
+        private fun buildMoreRow(r: Row.More, d: Float): View {
+            return LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                background = resources.getDrawable(R.drawable.card_bg, theme)
+                setPadding((14 * d).toInt(), (10 * d).toInt(), (14 * d).toInt(), (10 * d).toInt())
+                addView(TextView(ctx).apply {
+                    text = r.text
+                    setTextColor(Color.parseColor("#8FA399"))
+                    textSize = 13f
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                })
+                addView(TextView(ctx).apply {
+                    text = "›"
+                    setTextColor(Color.parseColor("#8FA399"))
+                    textSize = 16f
+                })
+            }
+        }
+    }
+}
+''')
+
+# ========== TRIP DETAIL ACTIVITY ==========
+w('app/src/main/java/ro/profitride/TripDetailActivity.kt', r'''
+package ro.profitride
+import android.app.AlertDialog
+import android.graphics.Color
+import android.os.Bundle
+import android.text.InputType
+import android.view.View
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+class TripDetailActivity : AppCompatActivity() {
+    private val dfTime = SimpleDateFormat("HH:mm", Locale.getDefault())
+    private val dfDate = SimpleDateFormat("EEEE, d MMM", Locale("ro", "RO"))
+    private var line: Int = -1
+    private var trip: Trips.Trip? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        try {
+            setContentView(R.layout.activity_trip_detail)
+            line = intent.getIntExtra("LINE", -1)
+            findViewById<TextView>(R.id.btnBack)?.setOnClickListener { finish() }
+            load()
+        } catch (e: Exception) { finish() }
+    }
+
+    override fun onResume() { super.onResume(); try { load() } catch (_: Exception) {} }
+
+    private fun load() {
+        val t = Trips.readAll(this).first.find { it.line == line }
+        if (t == null) { finish(); return }
+        trip = t
+        bind(t)
+    }
+
+    private fun bind(t: Trips.Trip) {
+        val whenTxt = if (Trips.dayKey(t.ts) == Trips.dayKey(System.currentTimeMillis()))
+            dfTime.format(Date(t.offerTs.takeIf { it > 0 } ?: t.ts))
+        else dfTime.format(Date(t.ts))
+        findViewById<TextView>(R.id.tvDetailTitle)?.text = "Cursa de la $whenTxt"
+        findViewById<TextView>(R.id.tvDetailDate)?.text = dfDate.format(Date(t.ts)).replaceFirstChar { it.uppercase() }
+
+        // badge
+        val badge = findViewById<TextView>(R.id.tvDetailBadge)
+        badge?.text = t.platform
+        badge?.setBackgroundResource(if (t.platform.equals("UBER", true)) R.drawable.badge_uber else R.drawable.chip_green)
+        findViewById<TextView>(R.id.tvDetailPlatform)?.text = "${t.platform} · ${t.paymentType}"
+
+        // price
+        findViewById<TextView>(R.id.tvDetailPrice)?.text = "%.2f".format(t.price).replace('.', ',')
+
+        // route
+        val route = when {
+            t.routeFrom.isNotEmpty() && t.routeTo.isNotEmpty() -> "${t.routeFrom} → ${t.routeTo}"
+            t.routeFrom.isNotEmpty() -> "din ${t.routeFrom}"
+            t.routeTo.isNotEmpty() -> "spre ${t.routeTo}"
+            else -> "Cursă"
+        }
+        findViewById<TextView>(R.id.tvDetailRoute)?.text = route
+
+        // confirmation status
+        val confirm = findViewById<TextView>(R.id.tvDetailConfirm)
+        when {
+            t.uncertain -> confirm?.text = "sumă din ofertă"
+            t.inProgress -> confirm?.text = "în curs"
+            t.dead -> confirm?.text = "nu s-a făcut"
+            else -> confirm?.text = "sumă confirmată ✓"
+        }
+        confirm?.setTextColor(when {
+            t.uncertain -> Color.parseColor("#8FA399")
+            t.inProgress -> Color.parseColor("#8FA399")
+            t.dead -> Color.parseColor("#FF5252")
+            else -> Color.parseColor("#00E676")
+        })
+
+        // km
+        val parts = ArrayList<String>()
+        if (t.pk > 0f) parts.add("%.1f km până la client".format(t.pk).replace('.', ','))
+        if (t.tk > 0f) parts.add("%.1f km cu client".format(t.tk).replace('.', ','))
+        if (t.min > 0f) parts.add("%.0f min".format(t.min))
+        findViewById<TextView>(R.id.tvDetailKm)?.text = parts.joinToString("  ·  ")
+        findViewById<TextView>(R.id.tvDetailArea)?.text = "cartiere aproximative"
+
+        // ron/km + ron/h chips
+        val ronKmChip = findViewById<TextView>(R.id.tvDetailRonKm)
+        val ronHChip = findViewById<TextView>(R.id.tvDetailRonH)
+        if (t.totalKm > 0f) {
+            val perKm = t.price / t.totalKm
+            ronKmChip?.text = "%.2f lei/km".format(perKm).replace('.', ',')
+            ronKmChip?.visibility = View.VISIBLE
+            if (perKm < 3f) {
+                ronKmChip?.setTextColor(Color.parseColor("#FF5252"))
+                ronKmChip?.setBackgroundResource(R.drawable.pill_dark)
+            } else {
+                ronKmChip?.setTextColor(Color.parseColor("#00E676"))
+                ronKmChip?.setBackgroundResource(R.drawable.pill_outline)
+            }
+        } else ronKmChip?.visibility = View.GONE
+
+        if (t.min > 0f) {
+            val perHour = t.price / (t.min / 60f)
+            ronHChip?.text = "%.0f lei/oră".format(perHour)
+            ronHChip?.visibility = View.VISIBLE
+        } else ronHChip?.visibility = View.GONE
+
+        // uncertain card
+        val unc = findViewById<View>(R.id.uncertainCard)
+        if (t.uncertain) {
+            unc?.visibility = View.VISIBLE
+            findViewById<Button>(R.id.btnYes)?.setOnClickListener { confirmTrip(t, true) }
+            findViewById<Button>(R.id.btnNo)?.setOnClickListener { confirmTrip(t, false) }
+        } else unc?.visibility = View.GONE
+
+        // timeline
+        val offerTs = t.offerTs.takeIf { it > 0 } ?: t.ts
+        val offerPrice = t.offerPrice.takeIf { it > 0 } ?: t.price
+        findViewById<TextView>(R.id.tvTimelineOffer)?.text =
+            "${dfTime.format(Date(offerTs))}    ofertă · %.2f lei".format(offerPrice).replace('.', ',')
+
+        // arrival line if in progress or completed with travel time
+        val arrivalTv = findViewById<TextView>(R.id.tvTimelineArrival)
+        if (t.inProgress && t.min > 0f) {
+            arrivalTv?.visibility = View.VISIBLE
+            arrivalTv?.text = "${dfTime.format(Date(t.ts + (t.min * 60000).toLong()))}    ai ajuns · %.0f min".format(t.min)
+        } else arrivalTv?.visibility = View.GONE
+
+        val finalTv = findViewById<TextView>(R.id.tvTimelineFinal)
+        when {
+            t.inProgress -> { finalTv?.text = "?    finalul nu s-a văzut"; finalTv?.setTextColor(Color.parseColor("#8FA399")) }
+            t.uncertain -> { finalTv?.text = "?    finalul nu s-a văzut"; finalTv?.setTextColor(Color.parseColor("#8FA399")) }
+            t.dead -> { finalTv?.text = "✕    nu s-a făcut"; finalTv?.setTextColor(Color.parseColor("#FF5252")) }
+            else -> { finalTv?.text = "${dfTime.format(Date(t.ts))}    final"; finalTv?.setTextColor(Color.parseColor("#F2F5F3")) }
+        }
+
+        // breakdown
+        val paidLabel = findViewById<TextView>(R.id.tvDetailPaidLabel)
+        val paidVal = findViewById<TextView>(R.id.tvDetailPaidValue)
+        val comVal = findViewById<TextView>(R.id.tvDetailCom)
+        val netVal = findViewById<TextView>(R.id.tvDetailNet)
+        val vsOffer = findViewById<TextView>(R.id.tvDetailVsOffer)
+
+        if (t.cash) {
+            paidLabel?.text = "Pasagerul plătește cash"
+            paidVal?.text = "%.2f lei".format(t.price + t.com).replace('.', ',')
+        } else {
+            paidLabel?.text = "Pasagerul plătește cu cardul"
+            paidVal?.text = "%.2f lei".format(t.price).replace('.', ',')
+        }
+        comVal?.text = "−%.2f lei".format(t.com).replace('.', ',')
+        if (t.uncertain) {
+            netVal?.text = "%.2f lei".format(t.price).replace('.', ',')
+            vsOffer?.text = "până confirmi"
+            vsOffer?.setTextColor(Color.parseColor("#8FA399"))
+        } else {
+            netVal?.text = "%.2f lei".format(t.price).replace('.', ',')
+            val diff = t.price - offerPrice
+            vsOffer?.text = when {
+                Math.abs(diff) < 0.05f -> "la fel"
+                diff > 0f -> "+%.2f lei".format(diff).replace('.', ',')
+                else -> "−%.2f lei".format(-diff).replace('.', ',')
+            }
+            vsOffer?.setTextColor(if (diff > 0.05f) Color.parseColor("#00E676") else if (diff < -0.05f) Color.parseColor("#FF5252") else Color.parseColor("#8FA399"))
+        }
+
+        // buttons
+        findViewById<Button>(R.id.btnEditSum)?.setOnClickListener { editSum(t) }
+        findViewById<Button>(R.id.btnDeleteTrip)?.setOnClickListener { deleteTrip(t) }
+    }
+
+    private fun confirmTrip(t: Trips.Trip, done: Boolean) {
+        if (done) {
+            val ok = Trips.updateStatus(this, t.ts, Trips.ST_COMPLETED)
+            if (ok) Toast.makeText(this, "Confirmat: %.2f lei".format(t.price).replace('.', ','), Toast.LENGTH_SHORT).show()
+            else Toast.makeText(this, "Eroare", Toast.LENGTH_SHORT).show()
+        } else {
+            val ok = Trips.updateStatus(this, t.ts, Trips.ST_NOT_DONE)
+            if (ok) Toast.makeText(this, "Marcat ca nu s-a făcut", Toast.LENGTH_SHORT).show()
+            else Toast.makeText(this, "Eroare", Toast.LENGTH_SHORT).show()
+        }
+        load()
+    }
+
+    private fun editSum(t: Trips.Trip) {
+        val input = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+            setText("%.2f".format(t.price).replace('.', ','))
+            setSelection(text.length)
+        }
+        val container = LinearLayout(this).apply {
+            setPadding(40, 20, 40, 0)
+            addView(input)
+        }
+        AlertDialog.Builder(this).setTitle("Modifică suma (net după comision)")
+            .setView(container)
+            .setPositiveButton("Salvează") { _, _ ->
+                val newVal = input.text.toString().replace(',', '.').toFloatOrNull()
+                if (newVal != null && newVal > 0f) {
+                    val ok = Trips.updatePrice(this, t.ts, newVal)
+                    if (ok) {
+                        Toast.makeText(this, "Actualizat: %.2f lei".format(newVal).replace('.', ','), Toast.LENGTH_SHORT).show()
+                        load()
+                    } else Toast.makeText(this, "Eroare", Toast.LENGTH_SHORT).show()
+                } else Toast.makeText(this, "Sumă invalidă", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Anulează", null).show()
+    }
+
+    private fun deleteTrip(t: Trips.Trip) {
         AlertDialog.Builder(this).setTitle("Șterge cursa")
-            .setMessage("Ștergi cursa din " + df.format(Date(t.ts)) + " (" + "%.2f".format(t.price) + " RON)?")
-            .setPositiveButton("Da") { _, _ -> Trips.deleteLine(this, t.line); refresh() }
+            .setMessage("Ștergi cursa de %.2f lei?".format(t.price).replace('.', ','))
+            .setPositiveButton("Da") { _, _ ->
+                Trips.deleteLine(this, t.line)
+                Toast.makeText(this, "Ștearsă", Toast.LENGTH_SHORT).show()
+                finish()
+            }
             .setNegativeButton("Nu", null).show()
     }
 }
 ''')
 
+# ========== SUMMARY ACTIVITY ==========
+w('app/src/main/java/ro/profitride/SummaryActivity.kt', r'''
+package ro.profitride
+import android.app.AlertDialog
+import android.content.Context
+import android.content.Intent
+import android.content.SharedPreferences
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.view.Gravity
+import android.view.View
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ProgressBar
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+
+class SummaryActivity : AppCompatActivity() {
+    private lateinit var period: String
+    private lateinit var prefs: SharedPreferences
+    private val tabs = arrayOf("DAY", "WEEK", "MONTH", "YEAR")
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        try {
+            setContentView(R.layout.activity_summary)
+            period = intent.getStringExtra("PERIOADA") ?: "DAY"
+            prefs = getSharedPreferences("cfg", MODE_PRIVATE)
+            findViewById<TextView>(R.id.btnBack)?.setOnClickListener { finish() }
+            findViewById<TextView>(R.id.btnInfo)?.setOnClickListener {
+                AlertDialog.Builder(this).setTitle("Sumar").setMessage(
+                    "Sumele sunt net după comision. La cash, banii îi primești fizic, dar Bolt reține comisionul din cont.\n\n" +
+                    "Calendarul arată zilele lucrate cu inel verde — plin = ținta atinsă, parțial = progres.\n\n" +
+                    "Cea mai bună zi = ziua cu cel mai mare profit net."
+                ).setPositiveButton("OK", null).show()
+            }
+            for (i in tabs.indices) {
+                val id = when (tabs[i]) { "DAY" -> R.id.tabDay; "WEEK" -> R.id.tabWeek; "MONTH" -> R.id.tabMonth; else -> R.id.tabYear }
+                findViewById<TextView>(id)?.setOnClickListener { period = tabs[i]; updateTabs(); load() }
+            }
+            findViewById<TextView>(R.id.tvSumTripsMore)?.setOnClickListener {
+                startActivity(Intent(this, TripsActivity::class.java).putExtra("PERIOADA", period))
+            }
+        } catch (e: Exception) { finish(); return }
+        updateTabs()
+    }
+
+    override fun onResume() { super.onResume(); try { if (::prefs.isInitialized) load() } catch (_: Exception) {} }
+
+    private fun updateTabs() {
+        for (i in tabs.indices) {
+            val id = when (tabs[i]) { "DAY" -> R.id.tabDay; "WEEK" -> R.id.tabWeek; "MONTH" -> R.id.tabMonth; else -> R.id.tabYear }
+            val tv = findViewById<TextView>(id) ?: continue
+            val active = tabs[i] == period
+            tv.setTextColor(if (active) Color.parseColor("#00E676") else Color.parseColor("#8FA399"))
+            tv.setTypeface(null, if (active) Typeface.BOLD else Typeface.NORMAL)
+            tv.background = if (active) GradientDrawable().apply {
+                setColor(Color.parseColor("#2200E676"))
+                setStroke((1.5f * resources.displayMetrics.density).toInt(), Color.parseColor("#00E676"))
+                cornerRadius = 24f * resources.displayMetrics.density
+            } else null
+        }
+    }
+
+    private fun headerTitle(): String {
+        val now = Date()
+        val ro = Locale("ro", "RO")
+        return when (period) {
+            "DAY" -> SimpleDateFormat("EEEE, d MMM", ro).format(now).replaceFirstChar { it.uppercase() }
+            "WEEK" -> "Săptămâna aceasta"
+            "MONTH" -> SimpleDateFormat("MMMM yyyy", ro).format(now).replaceFirstChar { it.uppercase() }
+            else -> SimpleDateFormat("yyyy", ro).format(now)
+        }
+    }
+
+    private fun bigLabel(): String = when (period) {
+        "DAY" -> "AZI"
+        "WEEK" -> "SĂPTĂMÂNA"
+        "MONTH" -> SimpleDateFormat("MMMM", Locale("ro", "RO")).format(Date()).uppercase()
+        else -> "ANUL ACESTA"
+    }
+
+    private fun load() {
+        findViewById<TextView>(R.id.tvSummaryTitle)?.text = headerTitle()
+        val st = Trips.stats(this, period)
+        val goal = prefs.getFloat("goalDaily", 500f)
+        val goalHours = prefs.getFloat("goalHours", 8f)
+
+        // Section visibility
+        val isDay = period == "DAY"
+        val isMonth = period == "MONTH"
+        val isYear = period == "YEAR"
+
+        val calendarGrid = findViewById<CalendarGridView>(R.id.calendarGrid)
+        val yearChart = findViewById<BarChartView>(R.id.yearChart)
+        val statsCard = findViewById<View>(R.id.statsCard)
+        val cashSplitCard = findViewById<View>(R.id.cashSplitCard)
+        val tripsCard = findViewById<View>(R.id.tripsCard)
+        val bestRejRow = findViewById<View>(R.id.bestRejRow)
+        val kmCard = findViewById<View>(R.id.kmCard)
+
+        calendarGrid?.visibility = if (isMonth) View.VISIBLE else View.GONE
+        yearChart?.visibility = if (isYear) View.VISIBLE else View.GONE
+        statsCard?.visibility = if (isDay) View.GONE else View.VISIBLE
+        cashSplitCard?.visibility = if (isDay) View.VISIBLE else View.GONE
+        tripsCard?.visibility = if (isDay) View.VISIBLE else View.GONE
+        bestRejRow?.visibility = if (isDay) View.VISIBLE else View.GONE
+        kmCard?.visibility = if (isDay) View.VISIBLE else View.GONE
+
+        // Big amount
+        findViewById<TextView>(R.id.tvBigLabel)?.text = bigLabel()
+        findViewById<TextView>(R.id.tvBigAmount)?.text = "%.0f lei".format(st.netAfterFixed)
+
+        // Goal days
+        val workedDays = Trips.daysWorkedInPeriod(this, period)
+        val goalDaysAchieved = countGoalDaysAchieved(period, goal)
+        findViewById<TextView>(R.id.tvGoalDays)?.text = "$goalDaysAchieved din ${workedDays.size} ${if (workedDays.size == 1) "zi" else "zile"}"
+
+        // Calendar (month)
+        if (isMonth) {
+            val c = Calendar.getInstance()
+            val y = c.get(Calendar.YEAR); val m = c.get(Calendar.MONTH)
+            val monthStart = Calendar.getInstance().apply { set(y, m, 1, 0, 0, 0) }.timeInMillis
+            val monthEnd = Calendar.getInstance().apply { set(y, m, 1, 0, 0, 0); add(Calendar.MONTH, 1) }.timeInMillis
+            val daily = Trips.dailyNetForMonth(this, monthStart, monthEnd)
+            calendarGrid?.setMonth(y, m, daily, goal)
+        }
+
+        // Year chart
+        if (isYear) {
+            val months = FloatArray(12)
+            val y = Calendar.getInstance().get(Calendar.YEAR)
+            for (t in Trips.readAll(this).first) {
+                if (!t.completed) continue
+                val c = Calendar.getInstance().apply { timeInMillis = t.ts }
+                if (c.get(Calendar.YEAR) == y) months[c.get(Calendar.MONTH)] += t.price
+            }
+            val labels = arrayOf("ian","feb","mar","apr","mai","iun","iul","aug","sep","oct","noi","dec")
+            val currentMonth = Calendar.getInstance().get(Calendar.MONTH)
+            yearChart?.setData(months, labels, null, currentMonth)
+        }
+
+        // Stats card
+        if (!isDay) {
+            val bolt = Trips.platformStats(this, period)["BOLT"]
+            val uber = Trips.platformStats(this, period)["UBER"]
+            findViewById<TextView>(R.id.tvSumBolt)?.text =
+                if ((bolt?.count ?: 0) > 0) "%.0f lei · ${bolt!!.count} curse".format(bolt.rev) else "—"
+            findViewById<TextView>(R.id.tvSumUber)?.text =
+                if ((uber?.count ?: 0) > 0) "%.0f lei · ${uber!!.count} curse".format(uber.rev) else "—"
+
+            val timeTxt = formatDuration(st.min)
+            val rateTxt = if (st.min > 0f) " · %.0f lei/oră".format(st.revH / (st.min / 60f)) else ""
+            findViewById<TextView>(R.id.tvSumTime)?.text =
+                if (isYear) timeTxt else "$timeTxt$rateTxt"
+
+            findViewById<TextView>(R.id.tvSumKm)?.text = "%.0f km".format(st.km)
+
+            // Cea mai buna zi — visible only for WEEK / MONTH
+            val bestRow = findViewById<TextView>(R.id.tvSumBestDay)?.parent as? View
+            if (isYear) {
+                bestRow?.visibility = View.GONE
+            } else {
+                bestRow?.visibility = View.VISIBLE
+                val best = computeBestDay(period)
+                findViewById<TextView>(R.id.tvSumBestDay)?.text = best ?: "—"
+            }
+        }
+
+        // Day-only sections
+        if (isDay) {
+            // cash split
+            findViewById<TextView>(R.id.tvSumCash)?.text = "cash  %.2f lei".format(st.cashNet).replace('.', ',')
+            findViewById<TextView>(R.id.tvSumCard)?.text = "card  %.2f lei".format(st.cardNet).replace('.', ',')
+
+            // trips card
+            val trips = Trips.readAll(this).first.filter { it.ts >= Trips.startOf("DAY") }
+            val boltCount = trips.count { it.platform.equals("BOLT", true) && !it.dead }
+            findViewById<TextView>(R.id.tvSumTrips)?.text = "Cursele   ·   Bolt $boltCount"
+            findViewById<TextView>(R.id.tvSumTripsBody)?.text = buildDayTripsCompact(trips)
+            findViewById<TextView>(R.id.tvSumTripsMore)?.visibility =
+                if (trips.isNotEmpty()) View.VISIBLE else View.GONE
+
+            // best + rejected
+            val best = Trips.bestTripToday(this)
+            if (best != null) {
+                findViewById<TextView>(R.id.tvBestPrice)?.text = "%.2f lei".format(best.price).replace('.', ',')
+                val perKm = if (best.totalKm > 0f) best.price / best.totalKm else 0f
+                findViewById<TextView>(R.id.tvBestDetail)?.text = "${SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(best.ts))} · %.2f lei/km".format(perKm).replace('.', ',')
+            } else {
+                findViewById<TextView>(R.id.tvBestPrice)?.text = "—"
+                findViewById<TextView>(R.id.tvBestDetail)?.text = ""
+            }
+
+            val rej = Trips.readRejected(this, Trips.startOf("DAY"))
+            if (rej.isNotEmpty()) {
+                val avgKm = rej.map { if (it.km > 0f) it.price / it.km else 0f }.average().toFloat()
+                findViewById<TextView>(R.id.tvRejAvg)?.text = "%.2f lei/km".format(avgKm).replace('.', ',')
+                findViewById<TextView>(R.id.tvRejCount)?.text = "${rej.size} refuzate"
+            } else {
+                findViewById<TextView>(R.id.tvRejAvg)?.text = "—"
+                findViewById<TextView>(R.id.tvRejCount)?.text = "niciuna"
+            }
+
+            // km din oferte
+            val completed = trips.filter { it.completed }
+            val kmTotal = completed.sumOf { (it.pk + it.tk).toDouble() }.toFloat()
+            val kmWithClient = completed.sumOf { it.tk.toDouble() }.toFloat()
+            val kmPickup = completed.sumOf { it.pk.toDouble() }.toFloat()
+            findViewById<TextView>(R.id.tvKmTotal)?.text = "%.0f km".format(kmTotal)
+            val pb = findViewById<ProgressBar>(R.id.pbKm)
+            val frac = if (kmTotal > 0f) (kmWithClient / kmTotal * 100f) else 0f
+            pb?.progress = frac.toInt().coerceIn(0, 100)
+            pb?.progressTintList = ColorStateList.valueOf(Calc.GREEN)
+            pb?.progressBackgroundTintList = ColorStateList.valueOf(Color.parseColor("#DDFFFFFF"))
+            findViewById<TextView>(R.id.tvKmDetail)?.text =
+                "● %.1f km cu client      ● %.1f km până la client".format(kmWithClient, kmPickup).replace('.', ',')
+            val fuel = prefs.getFloat("fuelPrice", 7.5f)
+            val cons = prefs.getFloat("consumption", 7f)
+            val costPer100 = cons * fuel
+            val totalFuelCost = kmTotal / 100f * costPer100
+            findViewById<TextView>(R.id.tvKmFuel)?.text =
+                "Benzină · %.2f lei la 100 km".format(costPer100).replace('.', ',')
+            // add total on right
+            findViewById<TextView>(R.id.tvKmFuel)?.let { tv ->
+                val parent = tv.parent as? LinearLayout
+                if (parent != null && parent.childCount == 1) {
+                    parent.addView(TextView(this).apply {
+                        text = "%.0f lei".format(totalFuelCost)
+                        setTextColor(Color.parseColor("#F2F5F3"))
+                        textSize = 13f
+                        typeface = Typeface.DEFAULT_BOLD
+                        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                            gravity = Gravity.END
+                        }
+                    })
+                }
+            }
+        }
+    }
+
+    private fun formatDuration(min: Float): String {
+        val h = (min / 60f).toInt()
+        val m = (min % 60f).toInt()
+        return if (h > 0) "${h} h ${"%02d".format(m)} min" else "${m} min"
+    }
+
+    private fun countGoalDaysAchieved(period: String, goal: Float): Int {
+        if (goal <= 0f) return 0
+        val eff = Trips.effStart(this, period)
+        val trips = Trips.readAll(this).first.filter { it.ts >= eff && it.completed }
+        val byDay = HashMap<Int, Float>()
+        for (t in trips) {
+            val dk = Trips.dayKey(t.ts)
+            byDay[dk] = (byDay[dk] ?: 0f) + t.price
+        }
+        return byDay.count { it.value >= goal }
+    }
+
+    private fun computeBestDay(period: String): String? {
+        val eff = Trips.effStart(this, period)
+        val trips = Trips.readAll(this).first.filter { it.ts >= eff && it.completed }
+        if (trips.isEmpty()) return null
+        val byDay = HashMap<Int, Float>()
+        val sampleTs = HashMap<Int, Long>()
+        for (t in trips) {
+            val dk = Trips.dayKey(t.ts)
+            byDay[dk] = (byDay[dk] ?: 0f) + t.price
+            if (!sampleTs.containsKey(dk)) sampleTs[dk] = t.ts
+        }
+        val best = byDay.maxByOrNull { it.value } ?: return null
+        val ts = sampleTs[best.key] ?: System.currentTimeMillis()
+        val df = SimpleDateFormat("d MMM", Locale("ro", "RO"))
+        return "${df.format(Date(ts))} · %.2f lei".format(best.value).replace('.', ',')
+    }
+
+    private fun buildDayTripsCompact(trips: List<Trips.Trip>): String {
+        if (trips.isEmpty()) return "Nicio cursă azi."
+        val sorted = trips.sortedByDescending { it.ts }
+        val visible = sorted.take(4)
+        val sb = StringBuilder()
+        val df = SimpleDateFormat("HH:mm", Locale.getDefault())
+        for (t in visible) {
+            val time = df.format(Date(t.ts))
+            val pay = when { t.cash -> "cash"; t.paymentType == Trips.PAY_CARD -> "card"; else -> "?" }
+            val km = if (t.totalKm > 0f) "%.1f km".format(t.totalKm).replace('.', ',') else ""
+            val route = when {
+                t.routeFrom.isNotEmpty() && t.routeTo.isNotEmpty() -> "${t.routeFrom} → ${t.routeTo}"
+                t.routeFrom.isNotEmpty() -> "din ${t.routeFrom}"
+                t.routeTo.isNotEmpty() -> "spre ${t.routeTo}"
+                else -> ""
+            }
+            sb.append("$time   [$pay]  $km\n")
+            if (route.isNotEmpty()) sb.append("        $route\n")
+            when {
+                t.dead -> sb.append("        —  nu s-a făcut\n")
+                t.inProgress -> sb.append("        %.2f lei  ·  în curs\n".format(t.price).replace('.', ','))
+                else -> {
+                    val perKm = if (t.totalKm > 0f) t.price / t.totalKm else 0f
+                    sb.append("        %.2f lei  ·  %.2f lei/km\n".format(t.price, perKm).replace('.', ','))
+                }
+            }
+            sb.append("\n")
+        }
+        if (sorted.size > 4) sb.append("... și încă ${sorted.size - 4} curse\n")
+        return sb.toString().trimEnd()
+    }
+}
+''')
+
+# ========== HOURS ACTIVITY ==========
+w('app/src/main/java/ro/profitride/HoursActivity.kt', r'''
+package ro.profitride
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.os.Bundle
+import android.widget.ProgressBar
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+class HoursActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        try {
+            setContentView(R.layout.activity_hours)
+            findViewById<TextView>(R.id.btnBack)?.setOnClickListener { finish() }
+            load()
+        } catch (e: Exception) { finish() }
+    }
+
+    override fun onResume() { super.onResume(); try { load() } catch (_: Exception) {} }
+
+    private fun fmt(min: Float): String {
+        val h = (min / 60f).toInt(); val m = (min % 60f).toInt()
+        return "%d h %02d min".format(h, m)
+    }
+
+    private fun load() {
+        val p = getSharedPreferences("cfg", MODE_PRIVATE)
+        val goalDaily = p.getFloat("goalDaily", 500f)
+        val goalHours = p.getFloat("goalHours", 8f)
+        val targetRate = if (goalHours > 0f) goalDaily / goalHours else 0f
+
+        val df = SimpleDateFormat("EEEE, d MMM", Locale("ro", "RO"))
+        findViewById<TextView>(R.id.tvHoursDate)?.text = df.format(Date()).replaceFirstChar { it.uppercase() }
+
+        val split = Trips.timeSplitToday(this)
+        val st = Trips.stats(this, "DAY")
+
+        // KPI
+        val rateNow = if (split.elapsedMin > 0f) st.netAfterFixed / (split.elapsedMin / 60f) else 0f
+        findViewById<TextView>(R.id.tvRateBig)?.text = "%.0f".format(rateNow)
+
+        findViewById<TextView>(R.id.tvTotalLine)?.text =
+            "Ai făcut %.2f lei în %s la drum.".format(st.netAfterFixed, fmt(split.elapsedMin)).replace('.', ',')
+
+        // tips or extra over offer
+        val trips = Trips.readAll(this).first.filter { it.ts >= Trips.startOf("DAY") && it.completed }
+        val extra = trips.sumOf { t -> Math.max(0f, t.price - t.offerPrice).toDouble() }.toFloat()
+        if (extra > 0.01f) {
+            findViewById<TextView>(R.id.tvTipLine)?.text =
+                "Din ei, %.2f lei sunt bacșiș sau în plus față de curse.".format(extra).replace('.', ',')
+        } else {
+            findViewById<TextView>(R.id.tvTipLine)?.text = "Fără bacșiș sau plusuri față de ofertă."
+        }
+
+        findViewById<TextView>(R.id.tvTargetLine)?.text = "Ținta ta: %.0f lei/oră".format(targetRate)
+
+        // avg last 7 days
+        val sevenDaysAgo = System.currentTimeMillis() - 7L * 24 * 60 * 60 * 1000L
+        val week = Trips.readAll(this).first.filter { it.ts >= sevenDaysAgo && it.completed }
+        val weekNet = week.sumOf { it.price.toDouble() }.toFloat()
+        val weekMin = week.sumOf { it.min.toDouble() }.toFloat()
+        val avg7 = if (weekMin > 0f) weekNet / (weekMin / 60f) else 0f
+        findViewById<TextView>(R.id.tvAvg7Line)?.text =
+            if (avg7 > 0f) "↓ media ta pe 7 zile: %.0f".format(avg7) else ""
+
+        // time split
+        findViewById<TextView>(R.id.tvWithClient)?.text = "Cu client ${fmt(split.cuClientMin)}"
+        findViewById<TextView>(R.id.tvWithoutClient)?.text = "Fără client ${fmt(split.faraClientMin)}"
+        val pct = if (split.elapsedMin > 0f) (split.cuClientMin / split.elapsedMin * 100f) else 0f
+        findViewById<ProgressBar>(R.id.pbClient)?.let {
+            it.progress = pct.toInt().coerceIn(0, 100)
+            it.progressTintList = ColorStateList.valueOf(Calc.AMBER)
+            it.progressBackgroundTintList = ColorStateList.valueOf(Color.parseColor("#3A444E"))
+        }
+
+        // hourly chart
+        val hourly = Trips.hourlyToday(this)
+        val labels = Array(24) { i -> if (i in 6..22 && i % 2 == 0) i.toString() else "" }
+        val highlightIdx = hourly.indices.maxByOrNull { hourly[it] }?.takeIf { hourly[it] > 0f } ?: -1
+        findViewById<BarChartView>(R.id.chartHours)?.setData(hourly, labels, if (targetRate > 0f) targetRate else null, highlightIdx)
+        findViewById<TextView>(R.id.tvChartLegend)?.text =
+            if (targetRate > 0f) "--- %.0f lei pe oră: ținta de %.0f lei împărțită la %.0f ore".format(targetRate, goalDaily, goalHours)
+            else ""
+
+        // best hours placeholder (30 days)
+        val thirtyDaysAgo = System.currentTimeMillis() - 30L * 24 * 60 * 60 * 1000L
+        val monthTrips = Trips.readAll(this).first.filter { it.ts >= thirtyDaysAgo && it.completed }
+        if (monthTrips.size < 10) {
+            findViewById<TextView>(R.id.tvBestHoursBody)?.text =
+                "După câteva zile de lucru îți arătăm aici orele în care câștigi cel mai bine."
+        } else {
+            val byHour = FloatArray(24)
+            val c = java.util.Calendar.getInstance()
+            for (t in monthTrips) { c.timeInMillis = t.ts; byHour[c.get(java.util.Calendar.HOUR_OF_DAY)] += t.price }
+            val best = byHour.indices.sortedByDescending { byHour[it] }.take(3).filter { byHour[it] > 0f }
+            val sb = StringBuilder()
+            for (h in best) sb.append("%02d:00 → %.0f lei/oră\n".format(h, byHour[h]))
+            findViewById<TextView>(R.id.tvBestHoursBody)?.text = sb.toString().trimEnd()
+        }
+    }
+}
+''')
+
+# ========== CASH ACTIVITY ==========
+w('app/src/main/java/ro/profitride/CashActivity.kt', r'''
+package ro.profitride
+import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.os.Bundle
+import android.widget.ProgressBar
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+class CashActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        try {
+            setContentView(R.layout.activity_cash)
+            findViewById<TextView>(R.id.btnBack)?.setOnClickListener { finish() }
+            findViewById<TextView>(R.id.tvCashLink)?.setOnClickListener {
+                startActivity(Intent(this, TripsActivity::class.java)
+                    .putExtra("PERIOADA", "DAY")
+                    .putExtra("FILTER", "cash"))
+            }
+            load()
+        } catch (e: Exception) { finish() }
+    }
+
+    override fun onResume() { super.onResume(); try { load() } catch (_: Exception) {} }
+
+    private fun load() {
+        val df = SimpleDateFormat("EEEE, d MMM", Locale("ro", "RO"))
+        findViewById<TextView>(R.id.tvCashDate)?.text = df.format(Date()).replaceFirstChar { it.uppercase() }
+
+        val st = Trips.stats(this, "DAY")
+        findViewById<TextView>(R.id.tvCashInHand)?.text = "%.2f".format(st.cashNet).replace('.', ',')
+        findViewById<TextView>(R.id.tvCashInApp)?.text = "%.2f".format(st.cardNet).replace('.', ',')
+        findViewById<TextView>(R.id.tvCashTotal)?.text = "%.2f lei".format(st.net).replace('.', ',')
+
+        val total = st.net
+        val cashPct = if (total > 0f) (st.cashNet / total * 100f) else 0f
+        findViewById<ProgressBar>(R.id.pbCashSplit)?.let {
+            it.progress = cashPct.toInt().coerceIn(0, 100)
+            it.progressTintList = ColorStateList.valueOf(Calc.GREEN)
+            it.progressBackgroundTintList = ColorStateList.valueOf(Color.parseColor("#CCF2F5F3"))
+        }
+
+        val cashTrips = Trips.cashTripsToday(this)
+        findViewById<TextView>(R.id.tvCashRecon)?.text =
+            "Numără banii din mână: ar trebui să ai %.2f lei. Dacă nu se potrivește, vezi cursele cash (${cashTrips.size}).".format(st.cashNet).replace('.', ',')
+    }
+}
+''')
+
+# ========== FUEL ACTIVITY (unchanged) ==========
 w('app/src/main/java/ro/profitride/FuelActivity.kt', r'''
 package ro.profitride
 import android.app.AlertDialog
@@ -1208,6 +3125,7 @@ class FuelActivity : AppCompatActivity() {
 }
 ''')
 
+# ========== VEHICLE ACTIVITY ==========
 w('app/src/main/java/ro/profitride/VehicleActivity.kt', r'''
 package ro.profitride
 import android.app.DatePickerDialog
@@ -1223,6 +3141,7 @@ import java.util.Locale
 class VehicleActivity : AppCompatActivity() {
     private lateinit var prefs: android.content.SharedPreferences
     private val df = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         try {
@@ -1252,6 +3171,7 @@ class VehicleActivity : AppCompatActivity() {
             }
         } catch (e: Exception) { Toast.makeText(this, "Eroare: ${e.message}", Toast.LENGTH_LONG).show(); finish() }
     }
+
     private fun showDp(k: String, et: EditText) {
         val c = Calendar.getInstance()
         val cur = prefs.getLong(k, 0L)
@@ -1267,51 +3187,7 @@ class VehicleActivity : AppCompatActivity() {
 }
 ''')
 
-w('app/src/main/java/ro/profitride/ExpiryWorker.kt', r'''
-package ro.profitride
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.content.Context
-import android.os.Build
-import androidx.core.app.NotificationCompat
-import androidx.work.Worker
-import androidx.work.WorkerParameters
-import java.util.Calendar
-
-class ExpiryWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
-    override fun doWork(): Result {
-        try {
-            val p = applicationContext.getSharedPreferences("vehicle", Context.MODE_PRIVATE)
-            val items = mapOf("rca" to "RCA", "rcaPers" to "RCA Persoane", "rcaBag" to "RCA Bagaje", "itp" to "ITP",
-                "stingator" to "Stingător", "trusa" to "Trusă Medicală", "copie" to "Copie Conformă",
-                "ecusoane" to "Ecusoane", "fisa" to "Fișă Medicală")
-            val today = Calendar.getInstance().apply { set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0) }.timeInMillis
-            for ((k, l) in items) {
-                try {
-                    val e = p.getLong(k, 0L)
-                    if (e > 0) {
-                        val d = Math.round((e - today) / 86_400_000.0)
-                        if (d == 30L || d == 15L || d == 10L || d == 3L) send(l, d.toInt())
-                    }
-                } catch (_: Exception) {}
-            }
-        } catch (_: Exception) {}
-        return Result.success()
-    }
-    private fun send(l: String, d: Int) {
-        try {
-            val ch = "vehicle_alerts"
-            val nm = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) nm.createNotificationChannel(NotificationChannel(ch, "Alerte", NotificationManager.IMPORTANCE_HIGH))
-            val n = NotificationCompat.Builder(applicationContext, ch).setSmallIcon(android.R.drawable.ic_dialog_alert)
-                .setContentTitle("Atentie! $l expira curand!").setContentText("Mai ai $d zile: $l.")
-                .setPriority(NotificationCompat.PRIORITY_HIGH).setAutoCancel(true).build()
-            nm.notify(l.hashCode(), n)
-        } catch (_: Exception) {}
-    }
-}
-''')
-
+# ========== SETTINGS ACTIVITY ==========
 w('app/src/main/java/ro/profitride/SettingsActivity.kt', r'''
 package ro.profitride
 import android.os.Bundle
@@ -1382,16 +3258,54 @@ class SettingsActivity : AppCompatActivity() {
 }
 ''')
 
-w('app/src/main/java/ro/profitride/SetupActivity.kt', r'''
+# ========== EXPIRY WORKER ==========
+w('app/src/main/java/ro/profitride/ExpiryWorker.kt', r'''
 package ro.profitride
-import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
-class SetupActivity : AppCompatActivity() {
-    override fun onCreate(b: Bundle?) { super.onCreate(b); setContentView(R.layout.activity_setup) }
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.work.Worker
+import androidx.work.WorkerParameters
+import java.util.Calendar
+
+class ExpiryWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
+    override fun doWork(): Result {
+        try {
+            val p = applicationContext.getSharedPreferences("vehicle", Context.MODE_PRIVATE)
+            val items = mapOf("rca" to "RCA", "rcaPers" to "RCA Persoane", "rcaBag" to "RCA Bagaje", "itp" to "ITP",
+                "stingator" to "Stingător", "trusa" to "Trusă Medicală", "copie" to "Copie Conformă",
+                "ecusoane" to "Ecusoane", "fisa" to "Fișă Medicală")
+            val today = Calendar.getInstance().apply { set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0) }.timeInMillis
+            for ((k, l) in items) {
+                try {
+                    val e = p.getLong(k, 0L)
+                    if (e > 0) {
+                        val d = Math.round((e - today) / 86_400_000.0)
+                        if (d in longArrayOf(30L, 15L, 10L, 3L)) send(l, d.toInt())
+                    }
+                } catch (_: Exception) {}
+            }
+        } catch (_: Exception) {}
+        return Result.success()
+    }
+
+    private fun send(l: String, d: Int) {
+        try {
+            val ch = "vehicle_alerts"
+            val nm = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) nm.createNotificationChannel(
+                NotificationChannel(ch, "Alerte", NotificationManager.IMPORTANCE_HIGH))
+            val n = NotificationCompat.Builder(applicationContext, ch)
+                .setSmallIcon(android.R.drawable.ic_dialog_alert)
+                .setContentTitle("Atenție! $l expiră curând!").setContentText("Mai ai $d zile: $l.")
+                .setPriority(NotificationCompat.PRIORITY_HIGH).setAutoCancel(true).build()
+            nm.notify(l.hashCode(), n)
+        } catch (_: Exception) {}
+    }
 }
-''')
- ---------- PARTEA 4 ----------
-w('app/src/main/java/ro/profitride/OfferReader.kt', r'''
+''') w('app/src/main/java/ro/profitride/OfferReader.kt', r'''
 package ro.profitride
 
 import android.accessibilityservice.AccessibilityService
@@ -1416,7 +3330,6 @@ import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
-import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -1428,6 +3341,16 @@ class OfferReader : AccessibilityService() {
 
     companion object {
         @Volatile var isStopped = false
+            set(value) {
+                field = value
+                try {
+                    val inst = instance
+                    if (inst != null) {
+                        if (value) inst.hideAllForStop()
+                        else inst.showBadges()
+                    }
+                } catch (_: Throwable) {}
+            }
         @Volatile var instance: OfferReader? = null
         private val PKGS = listOf("ee.mtakso", "com.ubercab", "com.mytaxi", "com.clever")
         private const val DEDUP_MS = 60_000L
@@ -1435,27 +3358,73 @@ class OfferReader : AccessibilityService() {
         private const val MAX_LOG = 500_000L
         private const val STALE_PENDING_MS = 10 * 60 * 1000L
         private const val REOFFER_MS = 30_000L
-        private const val REJECT_MS = 40_000L
+        private const val COMPLETION_TIMEOUT = 3 * 60 * 60 * 1000L
+        private const val AUTO_UNCERTAIN_DELAY = 30 * 60 * 1000L
     }
 
     private var overlay: View? = null
-    private var sideBarView: View? = null
-    private var sidePanelView: View? = null
-    private lateinit var wm: WindowManager
+    private var boltBadge: View? = null
+    private var uberBadge: View? = null
+    private var sidePanel: View? = null
+    private var wm: WindowManager? = null
     private val handler = Handler(Looper.getMainLooper())
-    private val autoDismiss = Runnable { removeOverlay() }
     private var tts: TextToSpeech? = null
     private var vibrator: Vibrator? = null
-    private val sb = StringBuilder(2048)
-    private var lastTextHash = 0
-    private var lastTextTime = 0L
+
+    private var awaitingCompletion: Boolean = false
+    private var lastSavedTs: Long = 0L
+    private var lastOfferPrice: Float = 0f
+    private var lastPaymentType: String = "card"
+    private var pendingOffer: OfferParser.Offer? = null
+    private var pendingAt: Long = 0L
     private var lastOfferKey = ""
     private var lastOfferAt = 0L
-    private var pendingOffer: OfferParser.Offer? = null
-    private var pendingAt = 0L
-    private var lastSavedPrice = 0f
-    private var lastSavedKm = 0f
-    private var lastSavedAt = 0L
+    private var lastTextHash = 0
+    private var lastTextTime = 0L
+
+    private val completionTimeout = Runnable {
+        if (awaitingCompletion) {
+            try {
+                Trips.updateStatus(this, lastSavedTs, Trips.ST_UNCERTAIN)
+                log("TIMEOUT -> UNCERTAIN (offer=$lastOfferPrice)")
+            } catch (_: Throwable) {}
+            awaitingCompletion = false
+        }
+    }
+
+    private val autoDismiss = Runnable { removeOverlay() }
+
+    private val REGEX_RAMANE = Regex("""(?:rămâne|ramane)[^\d]{0,30}(\d+(?:[.,]\d{1,2})?)\s*(?:lei|ron)""", RegexOption.IGNORE_CASE)
+    private val REGEX_TOTAL = Regex("""\b(?:total|plătește|plateste|încasat|incasat|primit)\b[^\d]{0,20}(\d+(?:[.,]\d{1,2})?)\s*(?:lei|ron)""", RegexOption.IGNORE_CASE)
+    private val REGEX_COM = Regex("""comision[^\d]{0,30}[−\-]?(\d+(?:[.,]\d{1,2})?)""", RegexOption.IGNORE_CASE)
+    private val REGEX_ANY_RON = Regex("""(\d+(?:[.,]\d{1,2})?)\s*(?:lei|ron)""", RegexOption.IGNORE_CASE)
+    private val REGEX_COMP = Regex("""(?:compensa\w*|despăgub\w*|despagub\w*|primești|primesti)\b[^\d]{0,20}(\d+(?:[.,]\d{1,2})?)\s*(?:lei|ron)""", RegexOption.IGNORE_CASE)
+
+    private val COMPLETION_MARKERS = listOf(
+        "cursa s-a încheiat", "cursa s-a incheiat",
+        "cursă încheiată", "cursa incheiata",
+        "ai ajuns la destina",
+        "călătorie finalizată", "calatorie finalizata",
+        "sumar cursă", "sumar cursa",
+        "total de plată", "total de plata",
+        "încasat numerar", "incasat numerar",
+        "numerar primit",
+        "rămâne după comision", "ramane dupa comision",
+        "trip complete", "trip ended", "trip summary",
+        "cash collected"
+    )
+
+    private val CANCEL_MARKERS = listOf(
+        "cursa a fost anulată", "cursa a fost anulata",
+        "cursă anulată", "cursa anulata",
+        "pasagerul a anulat",
+        "călătoria a fost anulată", "calatoria a fost anulata",
+        "anulată de pasager", "anulata de pasager",
+        "anulată de client", "anulata de client",
+        "ride cancelled", "ride canceled",
+        "trip cancelled", "trip canceled",
+        "ride was cancelled", "trip was cancelled"
+    )
 
     private fun isOfficial(p: String) = PKGS.any { p.startsWith(it) }
 
@@ -1469,7 +3438,10 @@ class OfferReader : AccessibilityService() {
 
     private val screenOff = object : BroadcastReceiver() {
         override fun onReceive(c: Context?, i: Intent?) {
-            if (i?.action == Intent.ACTION_SCREEN_OFF) { removeOverlay(); removeSidePanel() }
+            if (i?.action == Intent.ACTION_SCREEN_OFF) {
+                removeOverlay()
+                removeSidePanel()
+            }
         }
     }
 
@@ -1482,77 +3454,296 @@ class OfferReader : AccessibilityService() {
                 (getSystemService(VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
             else @Suppress("DEPRECATION") getSystemService(VIBRATOR_SERVICE) as Vibrator
             tts = TextToSpeech(this) { if (it == TextToSpeech.SUCCESS) tts?.language = Locale("ro", "RO") }
-            try { ContextCompat.registerReceiver(this, screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED) } catch (_: Throwable) {}
-            if (!isStopped) showSideBar()
+            try {
+                ContextCompat.registerReceiver(this, screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED)
+            } catch (_: Throwable) {}
+            if (!isStopped) showBadges()
             log("SERVICE START")
         } catch (_: Throwable) {}
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        if (isStopped) return
-        if (event == null) return
+        if (isStopped || event == null) return
         try {
             val pkg = event.packageName?.toString()?.lowercase() ?: return
             if (!isOfficial(pkg)) return
             val platform = OfferParser.platformFor(pkg)
+            val now = System.currentTimeMillis()
 
-            // Salvare la apasarea Accept / Confirm
             if (event.eventType == AccessibilityEvent.TYPE_VIEW_CLICKED) {
-                val t = "${event.text?.joinToString(" ") ?: ""} ${event.source?.text ?: ""} ${event.source?.contentDescription ?: ""}".lowercase()
-                val now0 = System.currentTimeMillis()
-                val o = pendingOffer
-                if ((t.contains("accept") || t.contains("confirm")) && o != null && now0 - pendingAt < STALE_PENDING_MS) {
-                    log("ACCEPT CLICK")
-                    saveTrip(o.priceRon, o.pickupKm, o.tripKm, now0, o.platform)
-                    lastSavedPrice = o.priceRon; lastSavedKm = o.pickupKm + o.tripKm; lastSavedAt = now0
-                    pendingOffer = null; lastOfferKey = ""
-                }
+                handleClick(event, platform, now)
                 return
             }
 
-            sb.setLength(0)
-            val roots = ArrayList<AccessibilityNodeInfo>()
-            try { windows?.forEach { w -> w.root?.let { r -> if (r.packageName?.toString()?.lowercase()?.let { isOfficial(it) } == true) roots.add(r) } } } catch (_: Throwable) {}
-            if (roots.isEmpty()) { rootInActiveWindow?.let { roots.add(it) } }
-            if (roots.isEmpty()) return
-            for (r in roots) collect(r, sb, 0)
-            val raw = sb.toString().lowercase()
+            val raw = extractText()
             if (raw.isEmpty()) return
-            val h = raw.hashCode()
-            val now = System.currentTimeMillis()
-            if (h == lastTextHash && now - lastTextTime < HASH_MS) return
-            lastTextHash = h; lastTextTime = now
 
-            val navMarkers = raw.contains("navighează") || raw.contains("navigheaza") ||
-                raw.contains("recalculeaz") || raw.contains("ieșirea") || raw.contains("iesirea") ||
-                raw.contains("limita") || raw.contains("limită") || raw.contains("se caută curse") ||
-                raw.contains("se cauta curse")
-            val hasAcceptConfirm = raw.contains("accept") || raw.contains("confirm") || raw.contains("selecteaz")
-            val looksOffer = !navMarkers && (hasAcceptConfirm ||
-                (raw.contains("km") && raw.contains("min") && (raw.contains("ron") || raw.contains("lei")) && raw.length < 700))
-            if (!looksOffer && raw.contains("km")) log("SCREEN $pkg: " + raw.replace('\n', '|').take(300))
-            if (looksOffer) {
-                val parsed = OfferParser.parse(raw, avgSpeed())
-                if (parsed == null) log("NEPARSAT $pkg: " + raw.replace('\n', '|').take(300))
-                if (parsed != null) {
-                    val offer = parsed.copy(platform = platform)
-                    val key = "${offer.priceRon}|${offer.pickupKm}|${offer.tripKm}"
-                    val justSaved = Math.abs(offer.priceRon - lastSavedPrice) < 0.05f &&
-                        Math.abs(offer.pickupKm + offer.tripKm - lastSavedKm) < 0.05f && now - lastSavedAt < DEDUP_MS
-                    if (!justSaved && (key != lastOfferKey || now - lastOfferAt > REOFFER_MS)) {
-                        val old = pendingOffer
-                        if (old != null && key != lastOfferKey) saveRejected(old)
-                        lastOfferKey = key; lastOfferAt = now
-                        pendingOffer = offer; pendingAt = now
-                        log("OFERTA: $key [$platform]")
-                        showOverlay(Calc.compute(this, offer))
-                        handler.postDelayed({
-                            if (pendingOffer === offer) { saveRejected(offer); pendingOffer = null }
-                        }, REJECT_MS)
+            val h = raw.hashCode()
+            if (h == lastTextHash && now - lastTextTime < HASH_MS) return
+            lastTextHash = h
+            lastTextTime = now
+
+            if (awaitingCompletion && now - lastSavedTs < COMPLETION_TIMEOUT && isCancelScreen(raw)) {
+                handleCancel(raw, now)
+                return
+            }
+
+            if (awaitingCompletion && now - lastSavedTs < COMPLETION_TIMEOUT && isCompletionScreen(raw)) {
+                handleCompletion(raw, now)
+                return
+            }
+
+            if (isOfferScreen(raw)) {
+                val parsed = OfferParser.parse(raw, avgSpeed()) ?: return
+                val offer = parsed.copy(platform = platform)
+                handleOffer(offer, now, platform)
+            }
+        } catch (e: Throwable) {
+            log("EVT ERR: ${e.message?.take(60)}")
+        }
+    }
+
+    private fun extractText(): String {
+        val sb = StringBuilder(2048)
+        val roots = ArrayList<AccessibilityNodeInfo>()
+        try {
+            windows?.forEach { w ->
+                w.root?.let { r ->
+                    if (r.packageName?.toString()?.lowercase()?.let { isOfficial(it) } == true) {
+                        roots.add(r)
                     }
                 }
             }
-        } catch (e: Throwable) { log("EVT ERR: ${e.message?.take(60)}") }
+        } catch (_: Throwable) {}
+        if (roots.isEmpty()) rootInActiveWindow?.let { roots.add(it) }
+        if (roots.isEmpty()) return ""
+        for (r in roots) collect(r, sb, 0)
+        return sb.toString().lowercase()
+    }
+
+    private fun collect(n: AccessibilityNodeInfo?, b: StringBuilder, d: Int) {
+        if (n == null || d > 40 || b.length > 20000) return
+        n.text?.toString()?.trim()?.let { if (it.isNotEmpty()) b.append(it).append('\n') }
+        n.contentDescription?.toString()?.trim()?.let { if (it.isNotEmpty()) b.append(it).append('\n') }
+        for (i in 0 until n.childCount) collect(n.getChild(i), b, d + 1)
+    }
+
+    private fun handleClick(event: AccessibilityEvent, platform: String, now: Long) {
+        val text = buildString {
+            event.text?.forEach { append(it).append(' ') }
+            event.source?.text?.let { append(it).append(' ') }
+            event.source?.contentDescription?.let { append(it).append(' ') }
+        }.lowercase()
+
+        val isAccept = text.contains("accept") || text.contains("confirm") ||
+                       text.contains("selecteaz") || text.contains("ia cursa")
+
+        val o = pendingOffer
+        if (isAccept && o != null && now - pendingAt < STALE_PENDING_MS) {
+            log("ACCEPT CLICK $platform: ${o.priceRon}")
+            saveTrip(o, now)
+            lastSavedTs = now
+            lastOfferPrice = o.priceRon
+            lastPaymentType = o.paymentType
+            awaitingCompletion = true
+            pendingOffer = null
+            lastOfferKey = ""
+
+            handler.removeCallbacks(completionTimeout)
+            handler.postDelayed(completionTimeout, COMPLETION_TIMEOUT)
+
+            handler.post {
+                Toast.makeText(this@OfferReader, "Cursă pornită", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun saveTrip(o: OfferParser.Offer, now: Long) {
+        try {
+            val r = Calc.compute(this, o)
+            val trip = Trips.Trip(
+                0, now, o.priceRon, o.pickupKm, o.tripKm,
+                r.grossPerKm, r.totalMin.toFloat(), r.expPersonal, r.netProfit,
+                r.commission, r.fuelCost, r.wearCost,
+                o.platform, pendingAt,
+                o.paymentType, Trips.ST_IN_PROGRESS, o.priceRon,
+                o.routeFrom, o.routeTo, o.isPriority
+            )
+            Trips.append(this, trip)
+            log("SAVED IN_PROGRESS: ${o.priceRon} RON [${o.platform}]")
+        } catch (e: Throwable) {
+            log("SAVE ERR: ${e.message?.take(60)}")
+        }
+    }
+
+    private fun handleOffer(offer: OfferParser.Offer, now: Long, platform: String) {
+        val key = "${offer.priceRon}|${offer.pickupKm}|${offer.tripKm}"
+
+        if (key == lastOfferKey && now - lastOfferAt < REOFFER_MS) return
+        if (now - lastSavedTs < DEDUP_MS && Math.abs(offer.priceRon - lastOfferPrice) < 0.05f) return
+
+        if (awaitingCompletion && lastSavedTs > 0 && now - lastSavedTs > AUTO_UNCERTAIN_DELAY) {
+            try {
+                Trips.updateStatus(this, lastSavedTs, Trips.ST_UNCERTAIN)
+                log("AUTO UNCERTAIN previous")
+            } catch (_: Throwable) {}
+            awaitingCompletion = false
+        }
+
+        pendingOffer?.let { old ->
+            if (key != lastOfferKey) saveRejected(old)
+        }
+
+        lastOfferKey = key
+        lastOfferAt = now
+        pendingOffer = offer
+        pendingAt = now
+
+        val r = Calc.compute(this, offer)
+        log("OFERTA: $key [$platform] ${r.label}")
+        showOverlay(r)
+        speak(r)
+        vibrate(r.level)
+
+        handler.postDelayed({
+            if (pendingOffer === offer) {
+                saveRejected(offer)
+                pendingOffer = null
+            }
+        }, 40_000L)
+    }
+
+    private fun handleCompletion(raw: String, now: Long) {
+        val finalPrice = parseCompletionPrice(raw, lastOfferPrice, lastPaymentType)
+        if (finalPrice == null) {
+            log("COMPLETION: no price parsed")
+            return
+        }
+
+        try {
+            Trips.updateStatus(this, lastSavedTs, Trips.ST_COMPLETED)
+            if (Math.abs(finalPrice - lastOfferPrice) > 0.01f) {
+                Trips.updatePrice(this, lastSavedTs, finalPrice)
+                val finalCom = parseCompletionCom(raw)
+                if (finalCom != null) {
+                    Trips.updateCom(this, lastSavedTs, finalCom)
+                } else {
+                    val comRate = getSharedPreferences("cfg", MODE_PRIVATE).getFloat("commission", 20f)
+                    val newCom = if (comRate > 0f && comRate < 100f) finalPrice * comRate / (100f - comRate) else 0f
+                    Trips.updateCom(this, lastSavedTs, newCom)
+                }
+                log("COMPLETION: %.2f -> %.2f".format(lastOfferPrice, finalPrice))
+            } else {
+                log("COMPLETION: %.2f (unchanged)".format(finalPrice))
+            }
+
+            val detected = OfferParser.parse(raw, avgSpeed())?.paymentType
+            if (detected != null && detected != "unknown" && detected != lastPaymentType) {
+                Trips.updatePaymentType(this, lastSavedTs, detected)
+            }
+
+            handler.post {
+                Toast.makeText(this@OfferReader, "Finalizată: %.2f lei".format(finalPrice), Toast.LENGTH_SHORT).show()
+            }
+        } catch (e: Throwable) {
+            log("COMPLETION ERR: ${e.message?.take(60)}")
+        }
+
+        awaitingCompletion = false
+        handler.removeCallbacks(completionTimeout)
+        pendingOffer = null
+        lastOfferKey = ""
+    }
+
+    private fun handleCancel(raw: String, now: Long) {
+        val comp = parseCompensation(raw)
+        try {
+            if (comp != null && comp > 0f) {
+                Trips.updateStatus(this, lastSavedTs, Trips.ST_COMPLETED)
+                Trips.updatePrice(this, lastSavedTs, comp)
+                Trips.updateCom(this, lastSavedTs, 0f)
+                log("CANCEL COMP: %.2f".format(comp))
+                handler.post {
+                    Toast.makeText(this@OfferReader, "Anulată cu compensație: %.2f lei".format(comp), Toast.LENGTH_SHORT).show()
+                }
+            } else {
+                Trips.updateStatus(this, lastSavedTs, Trips.ST_CANCELLED)
+                log("CANCEL: %.2f".format(lastOfferPrice))
+                handler.post {
+                    Toast.makeText(this@OfferReader, "Cursă anulată", Toast.LENGTH_SHORT).show()
+                }
+            }
+        } catch (e: Throwable) {
+            log("CANCEL ERR: ${e.message?.take(60)}")
+        }
+
+        awaitingCompletion = false
+        handler.removeCallbacks(completionTimeout)
+        pendingOffer = null
+        lastOfferKey = ""
+    }
+
+    private fun isOfferScreen(raw: String): Boolean {
+        val exclude = raw.contains("navighează") || raw.contains("navigheaza") ||
+                      raw.contains("recalculeaz") || raw.contains("ieșirea") ||
+                      raw.contains("iesirea") || raw.contains("se caută curse") ||
+                      raw.contains("se cauta curse") ||
+                      raw.contains("rămâne după comision") ||
+                      raw.contains("ramane dupa comision") ||
+                      raw.contains("sumar cursă") || raw.contains("sumar cursa")
+
+        if (exclude) return false
+
+        val hasAccept = raw.contains("accept") || raw.contains("confirm") || raw.contains("selecteaz")
+        val hasTriple = raw.contains("km") && raw.contains("min") &&
+                        (raw.contains("ron") || raw.contains("lei"))
+
+        return hasAccept || (hasTriple && raw.length < 700)
+    }
+
+    private fun isCompletionScreen(raw: String): Boolean =
+        COMPLETION_MARKERS.any { raw.contains(it) }
+
+    private fun isCancelScreen(raw: String): Boolean =
+        CANCEL_MARKERS.any { raw.contains(it) }
+
+    private fun parseCompletionPrice(raw: String, offerPrice: Float, paymentType: String): Float? {
+        REGEX_RAMANE.find(raw)?.let { m ->
+            m.groupValues[1].replace(',', '.').toFloatOrNull()?.let {
+                if (it > 0f && it < 5000f) return it
+            }
+        }
+
+        val grossMatch = REGEX_TOTAL.find(raw)
+        if (grossMatch != null) {
+            val gross = grossMatch.groupValues[1].replace(',', '.').toFloatOrNull()
+            if (gross != null && gross > 0f && gross < 5000f) {
+                if (paymentType == "cash") {
+                    val com = parseCompletionCom(raw)
+                    if (com != null && com > 0f && com < gross) return gross - com
+                    if (offerPrice > 0f) return offerPrice
+                }
+                return gross
+            }
+        }
+
+        return REGEX_ANY_RON.findAll(raw).mapNotNull { m ->
+            m.groupValues[1].replace(',', '.').toFloatOrNull()?.takeIf { it in 3f..2000f }
+        }.maxOrNull()
+    }
+
+    private fun parseCompletionCom(raw: String): Float? {
+        REGEX_COM.find(raw)?.let { m ->
+            return m.groupValues[1].replace(',', '.').toFloatOrNull()?.takeIf { it > 0f && it < 1000f }
+        }
+        return null
+    }
+
+    private fun parseCompensation(raw: String): Float? {
+        REGEX_COMP.find(raw)?.let { m ->
+            return m.groupValues[1].replace(',', '.').toFloatOrNull()?.takeIf { it in 0.5f..200f }
+        }
+        return null
     }
 
     private fun saveRejected(o: OfferParser.Offer) {
@@ -1564,63 +3755,24 @@ class OfferReader : AccessibilityService() {
         } catch (_: Throwable) {}
     }
 
-    private fun saveTrip(price: Float, pk: Float, tk: Float, now: Long, platform: String) {
-        try {
-            if (Math.abs(price - lastSavedPrice) < 0.05f && Math.abs((pk + tk) - lastSavedKm) < 0.05f && now - lastSavedAt < 3000L) {
-                log("DUP SKIP ${price}RON")
-                return
-            }
-            val offer = OfferParser.Offer(price, pk, tk, pendingOffer?.pickupMinutes ?: 0, pendingOffer?.tripMinutes ?: 0, platform)
-            val r = Calc.compute(this, offer)
-            val line = "$now,$price,$pk,$tk,${r.grossPerKm},${r.totalMin},${r.totalExpenses},${r.netProfit},${r.commissionCut},${r.fuelCost},${r.extraCost},${platform}"
-            openFileOutput("offers.csv", MODE_APPEND).bufferedWriter().use { it.appendLine(line) }
-            log("SALVAT: $price RON, ${pk + tk} km [$platform]")
-            handler.post {
-                Toast.makeText(this@OfferReader, "Salvat: ${"%.2f".format(price)} RON", Toast.LENGTH_SHORT).show()
-                showSaveConfirm(r)
-            }
-        } catch (e: Throwable) { log("SAVE ERR: ${e.message?.take(60)}") }
-    }
-
-    private fun showSaveConfirm(r: Calc.Result) {
-        try {
-            removeOverlay()
-            val d = resources.displayMetrics.density
-            val c = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                background = GradientDrawable().apply { setColor(Color.parseColor("#EE111111")); cornerRadius = 20f * d; setStroke((4 * d).toInt(), Calc.GREEN) }
-                setPadding((14 * d).toInt(), (10 * d).toInt(), (14 * d).toInt(), (10 * d).toInt())
-            }
-            c.addView(TextView(this).apply { text = "Salvat"; setTextColor(Calc.GREEN); textSize = 15f; typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER })
-            c.addView(TextView(this).apply { text = "%.2f RON · %.1f km".format(r.priceRon, r.totalKm); setTextColor(Color.WHITE); textSize = 12f; gravity = Gravity.CENTER })
-            val t = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
-            val p = WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, t, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT)
-            p.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL; p.y = (150 * d).toInt()
-            wm.addView(c, p); overlay = c; handler.postDelayed({ removeOverlay() }, 3000L)
-        } catch (_: Throwable) {}
-    }
-
     private fun avgSpeed(): Float {
         val v = getSharedPreferences("cfg", MODE_PRIVATE).getFloat("avgSpeedKmh", 25f)
         return if (v >= 5f) v else 25f
     }
-    private fun collect(n: AccessibilityNodeInfo?, b: StringBuilder, d: Int) {
-        if (n == null || d > 40 || b.length > 20000) return
-        n.text?.toString()?.trim()?.let { if (it.isNotEmpty()) b.append(it).append('\n') }
-        n.contentDescription?.toString()?.trim()?.let { if (it.isNotEmpty()) b.append(it).append('\n') }
-        for (i in 0 until n.childCount) collect(n.getChild(i), b, d + 1)
-    }
+
     private fun speak(r: Calc.Result) {
         val mode = getSharedPreferences("cfg", MODE_PRIVATE).getInt("ttsMode", 1)
         val ok = when (mode) { 1 -> true; 2 -> r.level == 2; 3 -> r.level == 0; else -> false }
         if (!ok) return
         try { tts?.speak(r.speech, TextToSpeech.QUEUE_FLUSH, null, "o") } catch (_: Throwable) {}
     }
+
     private fun vibrate(level: Int) {
         try {
             val v = vibrator ?: return
             val ms = when (level) { 2 -> 120L; 1 -> 250L; else -> 500L }
-            if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE)) else @Suppress("DEPRECATION") v.vibrate(ms)
+            if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE))
+            else @Suppress("DEPRECATION") v.vibrate(ms)
         } catch (_: Throwable) {}
     }
 
@@ -1631,53 +3783,96 @@ class OfferReader : AccessibilityService() {
             fun dp(v: Int): Int = (v * d).toInt()
             val c = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                background = GradientDrawable().apply { setColor(Color.parseColor("#F2000000")); cornerRadius = 22f * d; setStroke(dp(5), r.color) }
+                background = GradientDrawable().apply {
+                    setColor(Color.parseColor("#F2000000"))
+                    cornerRadius = 22f * d
+                    setStroke(dp(5), r.color)
+                }
                 setPadding(dp(12), dp(10), dp(12), dp(10))
-                setOnTouchListener(dragListener()); elevation = 18f
+                setOnTouchListener(dragListener())
+                elevation = 18f
             }
-            val hr = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+
+            val hr = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
             hr.addView(TextView(this).apply {
-                text = "${r.platform} · ${r.label}"; setTextColor(Color.BLACK); textSize = 18f; typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER
+                text = "${r.platform} · ${r.label}"
+                setTextColor(Color.BLACK)
+                textSize = 16f
+                typeface = Typeface.DEFAULT_BOLD
+                gravity = Gravity.CENTER
                 setPadding(dp(10), dp(4), dp(10), dp(4))
-                background = GradientDrawable().apply { setColor(r.color); cornerRadius = 12f * d }
+                background = GradientDrawable().apply {
+                    setColor(r.color)
+                    cornerRadius = 12f * d
+                }
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             })
-            hr.addView(TextView(this).apply { text = "X"; setTextColor(Color.parseColor("#AAAAAA")); textSize = 18f; setPadding(dp(12), 0, dp(4), 0); setOnClickListener { removeOverlay() } })
+            hr.addView(TextView(this).apply {
+                text = "X"
+                setTextColor(Color.parseColor("#AAAAAA"))
+                textSize = 18f
+                setPadding(dp(12), 0, dp(4), 0)
+                setOnClickListener { removeOverlay() }
+            })
             c.addView(hr)
 
             fun col(big: String, small: String): LinearLayout {
-                val box = LinearLayout(this@OfferReader)
-                box.orientation = LinearLayout.VERTICAL
-                box.gravity = Gravity.CENTER
-                box.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-                val b = TextView(this@OfferReader)
-                b.text = big; b.setTextColor(r.color); b.textSize = 38f; b.typeface = Typeface.DEFAULT_BOLD; b.gravity = Gravity.CENTER
-                val s = TextView(this@OfferReader)
-                s.text = small; s.setTextColor(Color.parseColor("#BBBBBB")); s.textSize = 12f; s.gravity = Gravity.CENTER
-                box.addView(b); box.addView(s)
+                val box = LinearLayout(this@OfferReader).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                }
+                box.addView(TextView(this@OfferReader).apply {
+                    text = big
+                    setTextColor(r.color)
+                    textSize = 34f
+                    typeface = Typeface.DEFAULT_BOLD
+                    gravity = Gravity.CENTER
+                })
+                box.addView(TextView(this@OfferReader).apply {
+                    text = small
+                    setTextColor(Color.parseColor("#BBBBBB"))
+                    textSize = 11f
+                    gravity = Gravity.CENTER
+                })
                 return box
             }
-            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(0, dp(8), 0, dp(4)) }
-            row.addView(col("%.2f".format(r.grossPerKm), "RON/km"))
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+                setPadding(0, dp(8), 0, dp(4))
+            }
+            row.addView(col("%.2f".format(r.grossPerKm).replace('.', ','), "RON/km"))
             row.addView(col("%.0f".format(r.netProfit), "RĂMÂNE"))
             c.addView(row)
 
             val hour = if (r.grossPerHour > 0f) "RON/oră: %.0f  ·  ".format(r.grossPerHour) else ""
             c.addView(TextView(this).apply {
-                text = hour + "%.1f km · %d min · %.2f RON".format(r.totalKm, r.totalMin, r.priceRon)
-                setTextColor(Color.WHITE); textSize = 13f; gravity = Gravity.CENTER
+                text = hour + "%.1f km · %d min · %.2f RON".format(r.totalKm, r.totalMin, r.priceRon).replace('.', ',')
+                setTextColor(Color.WHITE)
+                textSize = 12f
+                gravity = Gravity.CENTER
             })
             c.addView(TextView(this).apply {
                 text = "Cheltuieli: %.0f RON".format(r.totalExpenses) + if (r.longPickup) "   ⚠ Preluare lungă" else ""
-                setTextColor(Color.parseColor(if (r.longPickup) "#FFB74D" else "#AAAAAA")); textSize = 12f; gravity = Gravity.CENTER
+                setTextColor(Color.parseColor(if (r.longPickup) "#FFB74D" else "#AAAAAA"))
+                textSize = 11f
+                gravity = Gravity.CENTER
             })
 
-            val t = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
-            val p = WindowManager.LayoutParams(dp(320), WindowManager.LayoutParams.WRAP_CONTENT, t, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT)
-            p.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL; p.y = dp(90)
-            wm.addView(c, p); overlay = c; c.tag = p
+            val t = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                    else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
+            val p = WindowManager.LayoutParams(dp(320), WindowManager.LayoutParams.WRAP_CONTENT, t,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT)
+            p.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            p.y = dp(90)
+            wm?.addView(c, p)
+            overlay = c
+            c.tag = p
             handler.postDelayed(autoDismiss, 25_000L)
-            speak(r); vibrate(r.level)
         } catch (_: Throwable) {}
     }
 
@@ -1688,9 +3883,13 @@ class OfferReader : AccessibilityService() {
             when (e.action) {
                 MotionEvent.ACTION_DOWN -> { sx = p.x; sy = p.y; tx = e.rawX; ty = e.rawY; mv = false; true }
                 MotionEvent.ACTION_MOVE -> {
-                    val dx = (e.rawX - tx).toInt(); val dy = (e.rawY - ty).toInt()
+                    val dx = (e.rawX - tx).toInt()
+                    val dy = (e.rawY - ty).toInt()
                     if (dx * dx + dy * dy > 100) mv = true
-                    if (mv) { p.x = sx + dx; p.y = sy + dy; try { wm.updateViewLayout(v, p) } catch (_: Exception) {} }
+                    if (mv) {
+                        p.x = sx + dx; p.y = sy + dy
+                        try { wm?.updateViewLayout(v, p) } catch (_: Exception) {}
+                    }
                     true
                 }
                 MotionEvent.ACTION_UP -> { if (!mv) removeOverlay(); true }
@@ -1698,2396 +3897,111 @@ class OfferReader : AccessibilityService() {
             }
         }
     }
+
     private fun removeOverlay() {
-        try { handler.removeCallbacks(autoDismiss); overlay?.let { try { wm.removeView(it) } catch (_: Exception) {} }; overlay = null } catch (_: Throwable) {}
-    }
-
-    fun showSideBar() {
-        if (sideBarView != null) return
         try {
-            val d = resources.displayMetrics.density
-            val bar = View(this).apply {
-                background = GradientDrawable().apply { shape = GradientDrawable.RECTANGLE; setColor(Color.parseColor("#80D32F2F")); cornerRadii = floatArrayOf(0f, 6f * d, 6f * d, 0f, 0f, 6f * d, 6f * d, 0f) }
-                setOnClickListener { toggleSidePanel() }; setOnTouchListener(barDrag())
-            }
-            val t = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
-            val p = WindowManager.LayoutParams((6 * d).toInt(), (180 * d).toInt(), t, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL, PixelFormat.TRANSLUCENT)
-            p.gravity = Gravity.START or Gravity.CENTER_VERTICAL
-            wm.addView(bar, p); sideBarView = bar; bar.tag = p
+            handler.removeCallbacks(autoDismiss)
+            overlay?.let { try { wm?.removeView(it) } catch (_: Exception) {} }
+            overlay = null
         } catch (_: Throwable) {}
     }
 
-    private fun barDrag(): View.OnTouchListener {
-        var sy = 0; var ty = 0f; var mv = false
-        return View.OnTouchListener { v, e ->
-            val p = v.tag as? WindowManager.LayoutParams ?: return@OnTouchListener false
-            when (e.action) {
-                MotionEvent.ACTION_DOWN -> { sy = p.y; ty = e.rawY; mv = false; true }
-                MotionEvent.ACTION_MOVE -> { val dy = (e.rawY - ty).toInt(); if (Math.abs(dy) > 15) mv = true; if (mv) { p.y = sy + dy; try { wm.updateViewLayout(v, p) } catch (_: Exception) {} }; true }
-                MotionEvent.ACTION_UP -> { if (!mv) v.performClick(); true }
-                else -> false
-            }
-        }
-    }
-
-    private fun toggleSidePanel() {
-        if (sidePanelView != null) { removeSidePanel(); return }
+    fun showBadges() {
+        if (boltBadge != null) return
         try {
             val d = resources.displayMetrics.density
-            val p = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                background = GradientDrawable().apply { setColor(Color.parseColor("#F0111111")); cornerRadius = 20f * d; setStroke((2 * d).toInt(), Calc.GREEN) }
-                setPadding((16 * d).toInt(), (16 * d).toInt(), (16 * d).toInt(), (16 * d).toInt())
+            val size = (58 * d).toInt()
+            val t = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                    else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
+
+            val bolt = TextView(this).apply {
+                text = "Bolt"
+                setTextColor(Color.WHITE)
+                textSize = 12f
+                typeface = Typeface.DEFAULT_BOLD
+                gravity = Gravity.CENTER
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(Color.parseColor("#1B5E3F"))
+                    setStroke((2 * d).toInt(), Color.parseColor("#00E676"))
+                }
+                setOnClickListener { openApp("ee.mtakso.driver", "ee.mtakso.client") }
             }
-            p.addView(TextView(this).apply { text = "ProfitRide Activ"; setTextColor(Calc.GREEN); textSize = 16f; typeface = Typeface.DEFAULT_BOLD; setPadding(0, 0, 0, (10 * d).toInt()) })
-            p.addView(TextView(this).apply { text = lastInfo(); setTextColor(Color.WHITE); textSize = 12f; typeface = Typeface.MONOSPACE; setPadding(0, 0, 0, (14 * d).toInt()) })
-            fun addBtn(txt: String, c: Int, a: () -> Unit) {
-                p.addView(Button(this).apply { text = txt; setTextColor(Color.WHITE); textSize = 13f; background = GradientDrawable().apply { setColor(c); cornerRadius = 30f * d }; setOnClickListener { a() } })
+            val p1 = WindowManager.LayoutParams(size, size, t,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT)
+            p1.gravity = Gravity.BOTTOM or Gravity.START
+            p1.x = (16 * d).toInt()
+            p1.y = (96 * d).toInt()
+            wm?.addView(bolt, p1)
+            boltBadge = bolt
+
+            val uber = TextView(this).apply {
+                text = "Uber\n→"
+                setTextColor(Color.parseColor("#DDDDDD"))
+                textSize = 10f
+                gravity = Gravity.CENTER
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(Color.parseColor("#1A1A1A"))
+                    setStroke((1.5f * d).toInt(), Color.parseColor("#33FFFFFF"))
+                }
+                setOnClickListener { openApp("com.ubercab.driver", "com.ubercab") }
             }
-            addBtn("Sumar", Color.parseColor("#9C27B0")) { removeSidePanel(); try { startActivity(Intent(this, SummaryActivity::class.java).putExtra("PERIOADA", "DAY").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }
-            addBtn("Curse azi", Color.parseColor("#009688")) { removeSidePanel(); try { startActivity(Intent(this, TripsActivity::class.java).putExtra("PERIOADA", "DAY").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }
-            addBtn("Setari", Color.parseColor("#2196F3")) { removeSidePanel(); try { startActivity(Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }
-            addBtn("Opreste", Color.parseColor("#B71C1C")) { isStopped = true; removeSidePanel(); removeSideBar() }
-            val t = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
-            val lp = WindowManager.LayoutParams((280 * d).toInt(), WindowManager.LayoutParams.WRAP_CONTENT, t, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT)
-            lp.gravity = Gravity.START or Gravity.CENTER_VERTICAL; lp.x = (20 * d).toInt()
-            wm.addView(p, lp); sidePanelView = p
-            handler.postDelayed({ removeSidePanel() }, 15000L)
+            val p2 = WindowManager.LayoutParams(size, size, t,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT)
+            p2.gravity = Gravity.BOTTOM or Gravity.END
+            p2.x = (16 * d).toInt()
+            p2.y = (96 * d).toInt()
+            wm?.addView(uber, p2)
+            uberBadge = uber
         } catch (_: Throwable) {}
     }
 
-    private fun lastInfo(): String {
-        return try {
-            val t = Trips.readAll(this).first.lastOrNull() ?: return "Nicio cursa."
-            val st = Trips.stats(this, "DAY")
-            "Ultima [${t.platform}]:\nTarif: ${"%.2f".format(t.price)} RON\nKm: ${"%.1f".format(t.pk + t.tk)}\nRON/km: ${"%.2f".format(t.gross)}\nNet: ${"%.2f".format(t.net)}\n--\nAzi: ${"%.0f".format(st.netAfterFixed)} RON (${st.count} curse)"
-        } catch (_: Exception) { "Nicio cursa." }
+    fun showSideBar() { showBadges() }
+
+    private fun openApp(pkg: String, altPkg: String? = null) {
+        try {
+            val intent = packageManager.getLaunchIntentForPackage(pkg)
+                ?: altPkg?.let { packageManager.getLaunchIntentForPackage(it) }
+            if (intent != null) {
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(intent)
+            }
+        } catch (_: Exception) {}
     }
 
-    private fun removeSidePanel() { try { sidePanelView?.let { wm.removeView(it) } } catch (_: Throwable) {}; sidePanelView = null }
-    private fun removeSideBar() { try { sideBarView?.let { wm.removeView(it) } } catch (_: Throwable) {}; sideBarView = null }
+    private fun removeBadges() {
+        try { boltBadge?.let { wm?.removeView(it) } } catch (_: Throwable) {}
+        try { uberBadge?.let { wm?.removeView(it) } } catch (_: Throwable) {}
+        boltBadge = null
+        uberBadge = null
+    }
 
-    override fun onInterrupt() { removeOverlay(); removeSideBar(); removeSidePanel() }
+    private fun hideAllForStop() {
+        removeOverlay()
+        removeBadges()
+        removeSidePanel()
+    }
+
+    private fun removeSidePanel() {
+        try { sidePanel?.let { wm?.removeView(it) } } catch (_: Throwable) {}
+        sidePanel = null
+    }
+
+    override fun onInterrupt() {
+        removeOverlay()
+        removeSidePanel()
+    }
+
     override fun onDestroy() {
         instance = null
-        removeOverlay(); removeSideBar(); removeSidePanel()
+        removeOverlay()
+        removeBadges()
+        removeSidePanel()
         try { unregisterReceiver(screenOff) } catch (_: Throwable) {}
         try { tts?.stop(); tts?.shutdown() } catch (_: Throwable) {}
-        tts = null; super.onDestroy()
+        tts = null
+        super.onDestroy()
     }
 }
 ''')
-# ---------- UPGRADE 2: Orele zilei, curse grupate + detaliu cursa, calendar lunar ----------
-# (urmatoarele w(...) suprascriu fisierele cu acelasi nume scrise mai sus, cu versiuni imbunatatite)
-
-w('app/src/main/java/ro/profitride/Trips.kt', r'''
-package ro.profitride
-import android.content.Context
-import java.util.Calendar
-
-object Trips {
-    // offerTs = momentul cand a aparut oferta (folosit pt linia temporala din ecranul de detaliu).
-    // Dacă lipsește (curse salvate inainte de update), cade pe ts (nu avem cum sa-l reconstituim).
-    data class Trip(val line: Int, val ts: Long, val price: Float, val pk: Float, val tk: Float, val gross: Float,
-                    val min: Float, val exp: Float, val net: Float, val com: Float, val fuel: Float, val wear: Float,
-                    val platform: String = "BOLT", val offerTs: Long = 0L)
-    data class Rej(val ts: Long, val price: Float, val km: Float, val net: Float, val good: Boolean)
-    data class Stats(val count: Int, val rev: Float, val net: Float, val fixed: Float, val netAfterFixed: Float,
-                     val km: Float, val min: Float, val revH: Float, val days: Int)
-    data class PlatformStats(val count: Int, val rev: Float, val net: Float, val km: Float, val cash: Float, val card: Float)
-
-    fun readAll(ctx: Context): Pair<List<Trip>, Int> {
-        val out = ArrayList<Trip>()
-        var bad = 0
-        try {
-            ctx.openFileInput("offers.csv").bufferedReader().useLines { lines ->
-                lines.forEachIndexed { i, raw ->
-                    val t = raw.trim()
-                    if (t.isEmpty()) return@forEachIndexed
-                    val p = t.split(",")
-                    val ts = p.getOrNull(0)?.toLongOrNull()
-                    if (p.size < 8 || ts == null) { bad++; return@forEachIndexed }
-                    fun f(k: Int): Float = p.getOrNull(k)?.toFloatOrNull() ?: 0f
-                    val plat = p.getOrNull(11)?.takeIf { it.isNotBlank() } ?: "BOLT"
-                    val offerTs = p.getOrNull(12)?.toLongOrNull() ?: ts
-                    out.add(Trip(i, ts, f(1), f(2), f(3), f(4), f(5), f(6), f(7), f(8), f(9), f(10), plat, offerTs))
-                }
-            }
-        } catch (_: Exception) {}
-        return Pair(out, bad)
-    }
-
-    fun deleteLine(ctx: Context, line: Int): Boolean {
-        return try {
-            val lines = ctx.openFileInput("offers.csv").bufferedReader().use { it.readLines() }.toMutableList()
-            if (line !in lines.indices) return false
-            lines.removeAt(line)
-            ctx.openFileOutput("offers.csv", Context.MODE_PRIVATE).bufferedWriter().use { w -> lines.forEach { w.appendLine(it) } }
-            true
-        } catch (_: Exception) { false }
-    }
-
-    fun readRejected(ctx: Context, since: Long): List<Rej> {
-        val out = ArrayList<Rej>()
-        try {
-            ctx.openFileInput("rejected.csv").bufferedReader().useLines { lines ->
-                lines.forEach { raw ->
-                    val p = raw.trim().split(",")
-                    val ts = p.getOrNull(0)?.toLongOrNull() ?: return@forEach
-                    if (p.size < 8 || ts < since) return@forEach
-                    out.add(Rej(ts, p[1].toFloatOrNull() ?: 0f, (p[2].toFloatOrNull() ?: 0f) + (p[3].toFloatOrNull() ?: 0f), p[6].toFloatOrNull() ?: 0f, p[7] == "1"))
-                }
-            }
-        } catch (_: Exception) {}
-        return out
-    }
-
-    fun startOf(period: String): Long {
-        val c = Calendar.getInstance()
-        c.set(Calendar.HOUR_OF_DAY, 0); c.set(Calendar.MINUTE, 0); c.set(Calendar.SECOND, 0); c.set(Calendar.MILLISECOND, 0)
-        when (period) {
-            "WEEK" -> c.set(Calendar.DAY_OF_WEEK, c.firstDayOfWeek)
-            "MONTH" -> c.set(Calendar.DAY_OF_MONTH, 1)
-            "YEAR" -> c.set(Calendar.DAY_OF_YEAR, 1)
-        }
-        return c.timeInMillis
-    }
-
-    fun effStart(ctx: Context, period: String): Long =
-        maxOf(startOf(period), ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE).getLong("reset_$period", 0L))
-
-    fun dayKey(ts: Long): Int {
-        val c = Calendar.getInstance()
-        c.timeInMillis = ts
-        return c.get(Calendar.YEAR) * 1000 + c.get(Calendar.DAY_OF_YEAR)
-    }
-
-    fun stats(ctx: Context, period: String): Stats {
-        val eff = effStart(ctx, period)
-        val list = readAll(ctx).first.filter { it.ts >= eff }
-        val fixedDay = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE).getFloat("fixedDaily", 0f)
-        var rev = 0f; var net = 0f; var km = 0f; var min = 0f; var revH = 0f
-        for (t in list) {
-            rev += t.price; net += t.net; km += t.pk + t.tk
-            if (t.min > 0f) { min += t.min; revH += t.price }
-        }
-        val days = list.map { dayKey(it.ts) }.toSet().size
-        val fixed = fixedDay * days
-        return Stats(list.size, rev, net, fixed, net - fixed, km, min, revH, days)
-    }
-
-    /** Statistici separate pe platforma (BOLT / UBER), pentru cardurile din Sumar. "cash"/"card" nu sunt
-     * detectate momentan din citirea ofertei (Bolt/Uber nu expun clar metoda de plata in text), deci apar 0 -
-     * se pot adauga ulterior daca identificam un marcaj text sigur. */
-    fun platformStats(ctx: Context, period: String): Map<String, PlatformStats> {
-        val eff = effStart(ctx, period)
-        val list = readAll(ctx).first.filter { it.ts >= eff }
-        fun agg(pl: String): PlatformStats {
-            val f = list.filter { it.platform.equals(pl, ignoreCase = true) }
-            val rev = f.sumOf { it.price.toDouble() }.toFloat()
-            val net = f.sumOf { it.net.toDouble() }.toFloat()
-            val km = f.sumOf { (it.pk + it.tk).toDouble() }.toFloat()
-            return PlatformStats(f.size, rev, net, km, 0f, 0f)
-        }
-        return mapOf("BOLT" to agg("BOLT"), "UBER" to agg("UBER"))
-    }
-
-    /** Lei neti pe fiecare ora (0-23) din cursele de azi, pt graficul orar din "Orele zilei". */
-    fun hourlyToday(ctx: Context): FloatArray {
-        val eff = startOf("DAY")
-        val list = readAll(ctx).first.filter { it.ts >= eff }
-        val out = FloatArray(24)
-        val c = Calendar.getInstance()
-        for (t in list) { c.timeInMillis = t.ts; out[c.get(Calendar.HOUR_OF_DAY)] += t.net }
-        return out
-    }
-
-    data class TimeSplit(val cuClientMin: Float, val faraClientMin: Float, val elapsedMin: Float, val firstTs: Long?)
-
-    /** Aproximare "cu client" (minutele curselor) vs "fara client" (restul timpului de la prima cursa pana acum).
-     * Nu avem o pornire/oprire explicita de sesiune ca in Bolt, asa ca e doar o estimare. */
-    fun timeSplitToday(ctx: Context): TimeSplit {
-        val eff = startOf("DAY")
-        val list = readAll(ctx).first.filter { it.ts >= eff }
-        val cuClient = list.sumOf { it.min.toDouble() }.toFloat()
-        val firstTs = list.minByOrNull { it.offerTs.takeIf { o -> o > 0 } ?: it.ts }?.let { it.offerTs.takeIf { o -> o > 0 } ?: it.ts }
-        val elapsed = if (firstTs != null) ((System.currentTimeMillis() - firstTs) / 60000f) else 0f
-        val faraClient = (elapsed - cuClient).coerceAtLeast(0f)
-        return TimeSplit(cuClient, faraClient, elapsed, firstTs)
-    }
-
-    /** Cele mai bune N zile dintr-o luna (ts in [monthStart, monthEnd)) dupa profit net - pt calendarul lunar. */
-    fun dailyNetForMonth(ctx: Context, monthStart: Long, monthEnd: Long): Map<Int, Float> {
-        val list = readAll(ctx).first.filter { it.ts >= monthStart && it.ts < monthEnd }
-        val c = Calendar.getInstance()
-        val out = HashMap<Int, Float>()
-        for (t in list) { c.timeInMillis = t.ts; val d = c.get(Calendar.DAY_OF_MONTH); out[d] = (out[d] ?: 0f) + t.net }
-        return out
-    }
-}
-''')
-
-w('app/src/main/java/ro/profitride/BarChartView.kt', r'''
-package ro.profitride
-import android.content.Context
-import android.content.res.Configuration
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.DashPathEffect
-import android.graphics.Paint
-import android.util.AttributeSet
-import android.view.View
-
-class BarChartView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
-    private var values: FloatArray = FloatArray(0)
-    private var labels: Array<String> = emptyArray()
-    private var targetLine: Float? = null
-    private val barP = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val txtP = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
-    private val lineP = Paint().apply { strokeWidth = 2f }
-    private val targetP = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2f; color = Color.parseColor("#AAAAAA") }
-
-    fun setData(v: FloatArray, l: Array<String>, target: Float? = null) {
-        values = v; labels = l; targetLine = target; invalidate()
-    }
-
-    override fun onDraw(canvas: Canvas) {
-        super.onDraw(canvas)
-        try {
-            val n = values.size
-            if (n == 0) return
-            val d = resources.displayMetrics.density
-            val w = width.toFloat(); val h = height.toFloat()
-            val top = 18f * d; val bottom = h - 20f * d
-            val maxV = maxOf(values.maxOrNull() ?: 0f, targetLine ?: 0f, 1f)
-            val minV = minOf(values.minOrNull() ?: 0f, 0f)
-            val range = maxV - minV
-            val zeroY = bottom - (0f - minV) / range * (bottom - top)
-            val slot = w / n
-            val bw = slot * 0.6f
-            val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-            val fg = if (night) Color.parseColor("#DDDDDD") else Color.parseColor("#444444")
-            txtP.color = fg; lineP.color = fg
-            canvas.drawLine(0f, zeroY, w, zeroY, lineP)
-            targetLine?.let { tgt ->
-                val ty = bottom - (tgt - minV) / range * (bottom - top)
-                targetP.pathEffect = DashPathEffect(floatArrayOf(10f, 8f), 0f)
-                canvas.drawLine(0f, ty, w, ty, targetP)
-            }
-            for (i in 0 until n) {
-                val v = values[i]
-                val cx = slot * i + slot / 2
-                val y = bottom - (v - minV) / range * (bottom - top)
-                barP.color = if (v >= 0f) Calc.GREEN else Calc.RED
-                val t = minOf(y, zeroY)
-                val b = maxOf(maxOf(y, zeroY), t + 1f)
-                canvas.drawRect(cx - bw / 2, t, cx + bw / 2, b, barP)
-                txtP.textSize = 10f * d
-                val lb = labels.getOrNull(i) ?: ""
-                if (lb.isNotEmpty()) canvas.drawText(lb, cx, h - 4f * d, txtP)
-                if (n <= 24 && v != 0f) {
-                    txtP.textSize = 9f * d
-                    canvas.drawText("%.0f".format(v), cx, t - 3f * d, txtP)
-                }
-            }
-        } catch (_: Throwable) {}
-    }
-}
-''')
-
-w('app/src/main/java/ro/profitride/CalendarGridView.kt', r'''
-package ro.profitride
-import android.content.Context
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
-import android.util.AttributeSet
-import android.view.View
-import java.util.Calendar
-
-/** Grila lunara: fiecare zi cu o cifra; zilele cu curse au un inel verde, ziua curenta un inel evidentiat. */
-class CalendarGridView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
-    private var year = 0; private var month = 0 // month 0-11
-    private var dailyNet: Map<Int, Float> = emptyMap()
-    private val txt = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
-    private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-
-    fun setMonth(y: Int, m: Int, net: Map<Int, Float>) { year = y; month = m; dailyNet = net; invalidate() }
-
-    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val w = MeasureSpec.getSize(widthMeasureSpec)
-        val rows = 6
-        setMeasuredDimension(w, (w / 7f * rows * 0.85f).toInt())
-    }
-
-    override fun onDraw(canvas: Canvas) {
-        super.onDraw(canvas)
-        try {
-            if (year == 0) return
-            val d = resources.displayMetrics.density
-            val cell = width / 7f
-            val cal = Calendar.getInstance()
-            cal.set(year, month, 1)
-            var firstDow = cal.get(Calendar.DAY_OF_WEEK) - 2 // Luni = 0
-            if (firstDow < 0) firstDow += 7
-            val daysInMonth = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
-            val today = Calendar.getInstance()
-            val isCurrentMonth = today.get(Calendar.YEAR) == year && today.get(Calendar.MONTH) == month
-            val todayDay = today.get(Calendar.DAY_OF_MONTH)
-            for (day in 1..daysInMonth) {
-                val idx = firstDow + day - 1
-                val col = idx % 7; val row = idx / 7
-                val cx = cell * col + cell / 2f; val cy = cell * row + cell / 2f
-                val worked = dailyNet.containsKey(day)
-                val isToday = isCurrentMonth && day == todayDay
-                if (worked) {
-                    ring.strokeWidth = 2.5f * d; ring.color = Calc.GREEN
-                    canvas.drawCircle(cx, cy, cell * 0.36f, ring)
-                } else if (isToday) {
-                    ring.strokeWidth = 1.5f * d; ring.color = Color.parseColor("#8FA399")
-                    canvas.drawCircle(cx, cy, cell * 0.36f, ring)
-                }
-                txt.textSize = 13f * d
-                txt.color = if (worked || isToday) Color.parseColor("#F2F5F3") else Color.parseColor("#55665F")
-                canvas.drawText(day.toString(), cx, cy + 5f * d, txt)
-            }
-        } catch (_: Throwable) {}
-    }
-}
-''')
-
-w('app/src/main/res/layout/activity_hours.xml',
-  '<?xml version="1.0" encoding="utf-8"?>\n<ScrollView ' + NS + ' android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_gradient">'
-  '<LinearLayout android:orientation="vertical" android:padding="16dp" ' + LP + '>'
-  + head('Orele de azi', 'tvHoursTitle')
-  + '<LinearLayout android:orientation="vertical" ' + LP + ' ' + CARD + ' android:padding="14dp" android:layout_marginBottom="10dp">'
-  + '<TextView android:id="@+id/tvCuClient" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" ' + LP + '/>'
-  + '<TextView android:id="@+id/tvFaraClient" android:textColor="@color/text_secondary" android:textSize="13sp" android:layout_marginTop="2dp" ' + LP + '/>'
-  + '<ProgressBar android:id="@+id/pbClient" style="?android:attr/progressBarStyleHorizontal" android:max="100" android:progress="0" android:layout_marginTop="8dp" android:layout_width="match_parent" android:layout_height="10dp"/>'
-  + '<TextView android:text="Fără client înseamnă timpul până la client și așteptarea între curse (estimat)." android:textColor="@color/text_secondary" android:textSize="11sp" android:layout_marginTop="8dp" ' + LP + '/>'
-  + '</LinearLayout>'
-  + '<LinearLayout android:orientation="vertical" ' + LP + ' ' + CARD + ' android:padding="12dp" android:layout_marginBottom="10dp">'
-  + '<TextView android:text="LEI PE FIECARE ORĂ" android:textColor="@color/text_secondary" android:textSize="11sp" android:layout_marginBottom="6dp" ' + LP + '/>'
-  + '<ro.profitride.BarChartView android:id="@+id/chartHours" android:layout_width="match_parent" android:layout_height="170dp"/>'
-  + '</LinearLayout>'
-  + '<LinearLayout android:orientation="vertical" ' + LP + ' ' + CARD + ' android:padding="14dp">'
-  + '<TextView android:id="@+id/tvSession" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" ' + LP + '/>'
-  + '<TextView android:id="@+id/tvSessionInfo" android:textColor="@color/text_secondary" android:textSize="12sp" android:layout_marginTop="4dp" ' + LP + '/>'
-  + '</LinearLayout>'
-  + '</LinearLayout></ScrollView>')
-
-w('app/src/main/java/ro/profitride/HoursActivity.kt', r'''
-package ro.profitride
-import android.content.res.ColorStateList
-import android.graphics.Color
-import android.os.Bundle
-import android.widget.ProgressBar
-import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
-
-class HoursActivity : AppCompatActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        try { setContentView(R.layout.activity_hours) } catch (e: Exception) { finish(); return }
-        try { load() } catch (_: Exception) {}
-    }
-
-    override fun onResume() { super.onResume(); try { load() } catch (_: Exception) {} }
-
-    private fun fmt(min: Float): String {
-        val h = (min / 60f).toInt(); val m = (min % 60f).toInt()
-        return "%dh %02dmin".format(h, m)
-    }
-
-    private fun load() {
-        val p = getSharedPreferences("cfg", MODE_PRIVATE)
-        val goalHours = p.getFloat("goalHours", 8f)
-        val split = Trips.timeSplitToday(this)
-        findViewById<TextView>(R.id.tvCuClient).text = "Cu client " + fmt(split.cuClientMin)
-        findViewById<TextView>(R.id.tvFaraClient).text = "Fără client " + fmt(split.faraClientMin)
-        val pct = if (split.elapsedMin > 0f) (split.cuClientMin / split.elapsedMin * 100f) else 0f
-        findViewById<ProgressBar>(R.id.pbClient).let {
-            it.progress = pct.toInt().coerceIn(0, 100)
-            it.progressTintList = ColorStateList.valueOf(Calc.GREEN)
-            it.progressBackgroundTintList = ColorStateList.valueOf(Color.parseColor("#FFC107"))
-        }
-
-        val hourly = Trips.hourlyToday(this)
-        val goalPerHour = if (goalHours > 0f) p.getFloat("goalDaily", 500f) / goalHours else 0f
-        val labels = Array(24) { if (it % 2 == 0) it.toString() else "" }
-        findViewById<BarChartView>(R.id.chartHours).setData(hourly, labels, if (goalPerHour > 0f) goalPerHour else null)
-
-        val st = Trips.stats(this, "DAY")
-        findViewById<TextView>(R.id.tvSession).text = "Drumul 1 · " + fmt(split.elapsedMin)
-        val ronPerOra = if (split.elapsedMin > 0f) st.netAfterFixed / (split.elapsedMin / 60f) else 0f
-        findViewById<TextView>(R.id.tvSessionInfo).text =
-            "%d curse · %.2f lei\n%.0f lei/oră · țintă %.0fh".format(st.count, st.netAfterFixed, ronPerOra, goalHours)
-    }
-}
-''')
-
-w('app/src/main/res/layout/activity_trip_detail.xml',
-  '<?xml version="1.0" encoding="utf-8"?>\n<ScrollView ' + NS + ' android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_gradient">'
-  '<LinearLayout android:orientation="vertical" android:padding="16dp" ' + LP + '>'
-  + head('Cursa', 'tvDetailTitle')
-  + '<TextView android:id="@+id/tvDetailDate" android:textColor="@color/text_secondary" android:textSize="12sp" android:layout_marginTop="-8dp" android:layout_marginBottom="10dp" ' + LP + '/>'
-  + '<LinearLayout android:orientation="vertical" ' + LP + ' ' + CARD + ' android:padding="14dp" android:layout_marginBottom="10dp">'
-  + '<LinearLayout android:orientation="horizontal" ' + LP + '>'
-  + '<TextView android:id="@+id/tvDetailBadge" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" android:paddingLeft="10dp" android:paddingRight="10dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:background="@drawable/badge_bolt" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
-  + '<TextView android:id="@+id/tvDetailPrice" android:textColor="@color/accent_green" android:textSize="28sp" android:textStyle="bold" android:gravity="end" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
-  + '</LinearLayout>'
-  + '<TextView android:id="@+id/tvDetailKm" android:textColor="@color/text_secondary" android:textSize="13sp" android:layout_marginTop="8dp" ' + LP + '/>'
-  + '<LinearLayout android:orientation="horizontal" android:layout_marginTop="10dp" ' + LP + '>'
-  + '<TextView android:id="@+id/tvDetailRonKm" android:textColor="@color/text_primary" android:textStyle="bold" android:textSize="13sp" android:paddingLeft="12dp" android:paddingRight="12dp" android:paddingTop="6dp" android:paddingBottom="6dp" android:background="@drawable/card_bg" android:layout_marginRight="8dp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
-  + '<TextView android:id="@+id/tvDetailRonH" android:textColor="@color/text_primary" android:textStyle="bold" android:textSize="13sp" android:paddingLeft="12dp" android:paddingRight="12dp" android:paddingTop="6dp" android:paddingBottom="6dp" android:background="@drawable/card_bg" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
-  + '</LinearLayout></LinearLayout>'
-  + '<LinearLayout android:orientation="vertical" ' + LP + ' ' + CARD + ' android:padding="14dp" android:layout_marginBottom="10dp">'
-  + '<TextView android:id="@+id/tvTimelineOferta" android:textColor="@color/text_primary" android:textSize="13sp" ' + LP + '/>'
-  + '<TextView android:id="@+id/tvTimelineFinal" android:textColor="@color/text_primary" android:textSize="13sp" android:layout_marginTop="6dp" ' + LP + '/>'
-  + '</LinearLayout>'
-  + '<LinearLayout android:orientation="vertical" ' + LP + ' ' + CARD + ' android:padding="14dp" android:layout_marginBottom="16dp">'
-  + '<LinearLayout android:orientation="horizontal" ' + LP + '><TextView android:text="Comision și cheltuieli estimate" android:textColor="@color/text_secondary" android:textSize="13sp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
-  + '<TextView android:id="@+id/tvDetailExp" android:textColor="@color/accent_red" android:textSize="13sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/></LinearLayout>'
-  + '<View android:background="@color/card_stroke" android:layout_marginTop="8dp" android:layout_marginBottom="8dp" android:layout_width="match_parent" android:layout_height="1px"/>'
-  + '<LinearLayout android:orientation="horizontal" ' + LP + '><TextView android:text="Rămâne după comision" android:textColor="@color/text_primary" android:textStyle="bold" android:textSize="14sp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
-  + '<TextView android:id="@+id/tvDetailNet" android:textColor="@color/accent_green" android:textSize="16sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/></LinearLayout>'
-  + '</LinearLayout>'
-  + btn('btnDeleteTrip', 'Șterge cursa', '#F44336')
-  + '</LinearLayout></ScrollView>')
-
-w('app/src/main/java/ro/profitride/TripDetailActivity.kt', r'''
-package ro.profitride
-import android.app.AlertDialog
-import android.os.Bundle
-import android.widget.Button
-import android.widget.ImageView
-import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-
-class TripDetailActivity : AppCompatActivity() {
-    private val df = SimpleDateFormat("HH:mm", Locale.getDefault())
-    private val dfDate = SimpleDateFormat("EEEE, d MMM", Locale("ro", "RO"))
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        try {
-            setContentView(R.layout.activity_trip_detail)
-            val line = intent.getIntExtra("LINE", -1)
-            val trip = Trips.readAll(this).first.find { it.line == line }
-            if (trip == null) { finish(); return }
-            bind(trip)
-            findViewById<Button>(R.id.btnDeleteTrip).setOnClickListener {
-                AlertDialog.Builder(this).setTitle("Șterge cursa")
-                    .setMessage("Ștergi cursa de %.2f RON?".format(trip.price))
-                    .setPositiveButton("Da") { _, _ -> Trips.deleteLine(this, trip.line); finish() }
-                    .setNegativeButton("Nu", null).show()
-            }
-        } catch (e: Exception) { finish() }
-    }
-
-    private fun bind(t: Trips.Trip) {
-        findViewById<TextView>(R.id.tvDetailTitle).text = "Cursa de la " + df.format(Date(t.offerTs.takeIf { it > 0 } ?: t.ts))
-        findViewById<TextView>(R.id.tvDetailDate).text = dfDate.format(Date(t.ts)).replaceFirstChar { it.uppercase() }
-        val badge = findViewById<TextView>(R.id.tvDetailBadge)
-        badge.text = t.platform
-        badge.setBackgroundResource(if (t.platform.equals("UBER", true)) R.drawable.badge_uber else R.drawable.badge_bolt)
-        findViewById<TextView>(R.id.tvDetailPrice).text = "%.2f lei".format(t.price)
-        findViewById<TextView>(R.id.tvDetailKm).text = "%.1f km până la client · %.1f km cu client".format(t.pk, t.tk)
-        val ronKm = findViewById<TextView>(R.id.tvDetailRonKm)
-        ronKm.text = "%.2f lei/km".format(t.gross)
-        ronKm.setTextColor(if (t.gross >= 3f) Calc.GREEN else Calc.RED)
-        val ronH = findViewById<TextView>(R.id.tvDetailRonH)
-        val perH = if (t.min > 0f) t.price / (t.min / 60f) else 0f
-        ronH.text = if (perH > 0f) "%.0f lei/oră".format(perH) else "-"
-
-        val oTs = t.offerTs.takeIf { it > 0 } ?: t.ts
-        findViewById<TextView>(R.id.tvTimelineOferta).text = df.format(Date(oTs)) + "   ofertă · %.2f lei".format(t.price)
-        findViewById<TextView>(R.id.tvTimelineFinal).text = df.format(Date(t.ts)) + "   final"
-
-        findViewById<TextView>(R.id.tvDetailExp).text = "-%.2f lei".format(t.exp)
-        findViewById<TextView>(R.id.tvDetailNet).text = "%.2f lei".format(t.net)
-    }
-}
-''')
-
-w('app/src/main/java/ro/profitride/TripsActivity.kt', r'''
-package ro.profitride
-import android.content.Context
-import android.content.Intent
-import android.graphics.Color
-import android.os.Bundle
-import android.view.Gravity
-import android.view.View
-import android.view.ViewGroup
-import android.widget.BaseAdapter
-import android.widget.LinearLayout
-import android.widget.ListView
-import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Date
-import java.util.Locale
-
-class TripsActivity : AppCompatActivity() {
-    private lateinit var period: String
-    private val df = SimpleDateFormat("HH:mm", Locale.getDefault())
-
-    // o intrare in lista e fie un header de grup (oras orar), fie o cursa
-    private sealed class Row {
-        data class Header(val label: String, val count: Int, val total: Float) : Row()
-        data class Item(val trip: Trips.Trip) : Row()
-    }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        try {
-            setContentView(R.layout.activity_trips)
-            period = intent.getStringExtra("PERIOADA") ?: "DAY"
-            val name = when (period) { "DAY" -> "azi"; "WEEK" -> "săptămâna aceasta"; "MONTH" -> "luna aceasta"; else -> "anul acesta" }
-            findViewById<TextView>(R.id.tvTripsTitle).text = "Curse – $name"
-            refresh()
-        } catch (e: Exception) { finish() }
-    }
-
-    override fun onResume() { super.onResume(); try { refresh() } catch (_: Exception) {} }
-
-    private fun segmentFor(ts: Long): String {
-        val h = Calendar.getInstance().apply { timeInMillis = ts }.get(Calendar.HOUR_OF_DAY)
-        return when {
-            h in 4..6 -> "Devreme 04–07"
-            h in 7..10 -> "Dimineața 07–11"
-            h in 11..13 -> "La prânz 11–14"
-            h in 14..17 -> "După-amiaza 14–18"
-            h in 18..21 -> "Seara 18–22"
-            else -> "Noaptea 22–04"
-        }
-    }
-
-    private fun refresh() {
-        val eff = Trips.effStart(this, period)
-        val items = Trips.readAll(this).first.filter { it.ts >= eff }.sortedByDescending { it.ts }
-        val rows = ArrayList<Row>()
-        if (items.isEmpty()) {
-            findViewById<TextView>(R.id.tvTripsEmpty).visibility = View.VISIBLE
-        } else {
-            findViewById<TextView>(R.id.tvTripsEmpty).visibility = View.GONE
-            // grupare: pt DAY pe interval orar; pt perioade mai lungi, pe zi calendaristica
-            val dfDay = SimpleDateFormat("EEEE d MMM", Locale("ro", "RO"))
-            val groups = if (period == "DAY") items.groupBy { segmentFor(it.ts) }
-            else items.groupBy { dfDay.format(Date(it.ts)).replaceFirstChar { c -> c.uppercase() } }
-            val order = if (period == "DAY") listOf("Seara 18–22", "După-amiaza 14–18", "La prânz 11–14", "Dimineața 07–11", "Devreme 04–07", "Noaptea 22–04")
-            else groups.keys.sortedByDescending { k -> groups[k]!!.maxOf { it.ts } }
-            for (key in order) {
-                val g = groups[key] ?: continue
-                if (g.isEmpty()) continue
-                rows.add(Row.Header(key, g.size, g.sumOf { it.price.toDouble() }.toFloat()))
-                g.forEach { rows.add(Row.Item(it)) }
-            }
-        }
-        findViewById<ListView>(R.id.lvTrips).adapter = TripsAdapter(this, rows)
-    }
-
-    private inner class TripsAdapter(val ctx: Context, val rows: List<Row>) : BaseAdapter() {
-        override fun getCount() = rows.size
-        override fun getItem(position: Int) = rows[position]
-        override fun getItemId(position: Int) = position.toLong()
-        override fun getViewTypeCount() = 2
-        override fun getItemViewType(position: Int) = if (rows[position] is Row.Header) 0 else 1
-        override fun isEnabled(position: Int) = rows[position] is Row.Item
-
-        override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
-            val d = resources.displayMetrics.density
-            return when (val r = rows[position]) {
-                is Row.Header -> {
-                    val l = LinearLayout(ctx).apply {
-                        orientation = LinearLayout.HORIZONTAL
-                        setPadding((8 * d).toInt(), (14 * d).toInt(), (8 * d).toInt(), (6 * d).toInt())
-                    }
-                    l.addView(TextView(ctx).apply {
-                        text = "${r.label}  ·  ${r.count} curse"
-                        setTextColor(Color.parseColor("#8FA399")); textSize = 12f
-                        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-                    })
-                    l.addView(TextView(ctx).apply {
-                        text = "%.2f lei".format(r.total)
-                        setTextColor(Calc.GREEN); textSize = 12f
-                    })
-                    l
-                }
-                is Row.Item -> {
-                    val t = r.trip
-                    val box = LinearLayout(ctx).apply {
-                        orientation = LinearLayout.VERTICAL
-                        background = resources.getDrawable(R.drawable.card_bg, theme)
-                        setPadding((12 * d).toInt(), (10 * d).toInt(), (12 * d).toInt(), (10 * d).toInt())
-                        val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-                        lp.setMargins(0, 0, 0, (6 * d).toInt()); layoutParams = lp
-                    }
-                    val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-                    top.addView(TextView(ctx).apply {
-                        text = df.format(Date(t.ts)) + "   [" + t.platform + "]"
-                        setTextColor(Color.parseColor("#F2F5F3")); textSize = 13f
-                        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-                    })
-                    top.addView(TextView(ctx).apply {
-                        text = "%.2f lei".format(t.price)
-                        setTextColor(Calc.GREEN); textSize = 15f
-                    })
-                    box.addView(top)
-                    val h = if (t.min > 0f) "  ·  %.0f lei/oră".format(t.price / (t.min / 60f)) else ""
-                    box.addView(TextView(ctx).apply {
-                        text = "%.1f km  ·  %.2f lei/km  ·  net %.2f".format(t.pk + t.tk, t.gross, t.net) + h
-                        setTextColor(Color.parseColor("#8FA399")); textSize = 12f
-                        setPadding(0, (4 * d).toInt(), 0, 0)
-                    })
-                    box.setOnClickListener {
-                        startActivity(Intent(ctx, TripDetailActivity::class.java).putExtra("LINE", t.line))
-                    }
-                    box
-                }
-            }
-        }
-    }
-}
-''')
-
-w('app/src/main/AndroidManifest.xml', '''
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
-    <uses-permission android:name="android.permission.VIBRATE"/>
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
-    <application android:name=".App" android:allowBackup="true" android:icon="@drawable/ic_car" android:label="ProfitRide"
-        android:theme="@style/Theme.AppCompat.DayNight.NoActionBar">
-        <activity android:name=".MainActivity" android:exported="true">
-            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
-        </activity>
-        <activity android:name=".SettingsActivity"/>
-        <activity android:name=".SetupActivity"/>
-        <activity android:name=".SummaryActivity"/>
-        <activity android:name=".TripsActivity"/>
-        <activity android:name=".TripDetailActivity"/>
-        <activity android:name=".HoursActivity"/>
-        <activity android:name=".FuelActivity"/>
-        <activity android:name=".VehicleActivity"/>
-        <service android:name=".OfferReader" android:exported="true" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter>
-            <meta-data android:name="android.accessibilityservice" android:resource="@xml/accessibility_service_config"/>
-        </service>
-    </application>
-</manifest>
-''')
-
-# activity_main.xml: adaugam butonul "Orele zilei" (pastram restul la fel ca in Upgrade 1)
-gauge_block = (
-    '<LinearLayout android:orientation="vertical" android:gravity="center" android:paddingTop="18dp" android:paddingBottom="10dp" ' + LP + '>'
-    + '<ro.profitride.GoalGaugeView android:id="@+id/goalGauge" android:layout_width="260dp" android:layout_height="260dp"/>'
-    + '<TextView android:id="@+id/tvGaugeInfo" android:textColor="@color/text_secondary" android:textSize="13sp" android:gravity="center" android:layout_marginTop="10dp" android:paddingLeft="24dp" android:paddingRight="24dp" ' + LP + '/>'
-    + '</LinearLayout>'
-)
-w('app/src/main/res/layout/activity_main.xml',
-  '<?xml version="1.0" encoding="utf-8"?>\n<ScrollView ' + NS + ' android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:background="@drawable/bg_gradient">'
-  '<LinearLayout android:orientation="vertical" ' + LP + '>'
-  + gauge_block
-  + '<LinearLayout android:orientation="vertical" android:paddingLeft="16dp" android:paddingRight="16dp" android:paddingBottom="24dp" ' + LP + '>'
-  + btn('btnHours', 'Orele zilei', '#009688', 0)
-  + '<TextView android:text="Calculează o cursă" android:textStyle="bold" android:textSize="16sp" android:layout_marginTop="16dp" android:layout_marginBottom="8dp" android:textColor="@color/text_primary" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
-  + card('etPickup', 'Km până la preluare') + card('etTrip', 'Km cursă') + card('etPrice', 'Tarif oferit (RON)')
-  + btn('btnCalc', 'CALCULEAZĂ', '#4CAF50', 4)
-  + '<TextView android:id="@+id/tvResult" android:layout_marginTop="12dp" android:background="@drawable/card_bg" android:padding="16dp" android:elevation="4dp" android:textSize="14sp" android:textColor="@color/text_primary" android:fontFamily="monospace" ' + LP + '/>'
-  + '<TextView android:text="Sumare" android:textStyle="bold" android:textSize="18sp" android:layout_marginTop="20dp" android:textColor="@color/text_primary" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
-  + sumrow
-  + btn('btnTrips', 'Curse de azi', '#009688', 12)
-  + btn('btnFuel', 'Alimentări și consum real', '#795548')
-  + btn('btnVehicle', 'Rubrică Autovehicul', '#E91E63')
-  + btn('btnSettings', 'Setări', '#2196F3')
-  + btn('btnAccessibility', 'Activează citirea', '#FF9800')
-  + btn('btnOverlay', 'Permite overlay', '#9C27B0')
-  + btn('btnDebug', 'Vezi log Debug', '#F44336')
-  + btn('btnStopAll', 'OPRIRE TOTALĂ', '#B71C1C', 20)
-  + '</LinearLayout></LinearLayout></ScrollView>')
-
-# MainActivity.kt: adaugam listener pt btnHours (restul neschimbat fata de Upgrade 1)
-w('app/src/main/java/ro/profitride/MainActivity.kt', r'''
-package ro.profitride
-import android.Manifest
-import android.app.AlertDialog
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.net.Uri
-import android.os.Build
-import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
-import android.provider.Settings
-import android.text.Editable
-import android.text.TextWatcher
-import android.view.MotionEvent
-import android.widget.Button
-import android.widget.EditText
-import android.widget.TextView
-import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.PeriodicWorkRequestBuilder
-import androidx.work.WorkManager
-import java.util.concurrent.TimeUnit
-
-class MainActivity : AppCompatActivity() {
-    private var etPickup: EditText? = null
-    private var etTrip: EditText? = null
-    private var etPrice: EditText? = null
-    private var tvResult: TextView? = null
-    private val handler = Handler(Looper.getMainLooper())
-    private val calcRunnable = Runnable { safeCalculate() }
-
-    private val watcher = object : TextWatcher {
-        override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-            handler.removeCallbacks(calcRunnable)
-            handler.postDelayed(calcRunnable, 250L)
-        }
-        override fun afterTextChanged(s: Editable?) {}
-    }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        try { setContentView(R.layout.activity_main) } catch (e: Throwable) {
-            try { Toast.makeText(this, "Eroare: ${e.message}", Toast.LENGTH_LONG).show() } catch (_: Throwable) {}
-            finish(); return
-        }
-        try { initViews() } catch (e: Throwable) { logD("initViews: ${e.message}") }
-        try { initListeners() } catch (e: Throwable) { logD("initListeners: ${e.message}") }
-        handler.postDelayed({ try { requestNotifPermission() } catch (e: Throwable) { logD("notif: ${e.message}") } }, 500L)
-        handler.postDelayed({ Thread { try { initWorkManager() } catch (e: Throwable) { logD("wm: ${e.message}") } }.start() }, 1500L)
-    }
-
-    private fun logD(msg: String) {
-        try { openFileOutput("debug.txt", MODE_APPEND).bufferedWriter().use { it.appendLine("${System.currentTimeMillis()}: INIT $msg") } } catch (_: Throwable) {}
-    }
-
-    private fun requestNotifPermission() {
-        if (Build.VERSION.SDK_INT >= 33) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 101)
-            }
-        }
-    }
-
-    private fun initWorkManager() {
-        val wr = PeriodicWorkRequestBuilder<ExpiryWorker>(1, TimeUnit.DAYS).build()
-        WorkManager.getInstance(this).enqueueUniquePeriodicWork("ExpiryCheck", ExistingPeriodicWorkPolicy.KEEP, wr)
-    }
-
-    private fun initViews() {
-        etPickup = findViewById(R.id.etPickup)
-        etTrip = findViewById(R.id.etTrip)
-        etPrice = findViewById(R.id.etPrice)
-        tvResult = findViewById(R.id.tvResult)
-        etPickup?.addTextChangedListener(watcher)
-        etTrip?.addTextChangedListener(watcher)
-        etPrice?.addTextChangedListener(watcher)
-    }
-
-    private fun open(c: Class<*>) { try { startActivity(Intent(this, c)) } catch (_: Exception) {} }
-
-    private fun initListeners() {
-        findViewById<Button>(R.id.btnCalc)?.setOnClickListener { safeCalculate() }
-        findViewById<Button>(R.id.btnHours)?.setOnClickListener { open(HoursActivity::class.java) }
-        findViewById<Button>(R.id.btnSumarZilnic)?.setOnClickListener { sum("DAY") }
-        findViewById<Button>(R.id.btnSumarSaptamanal)?.setOnClickListener { sum("WEEK") }
-        findViewById<Button>(R.id.btnSumarLunar)?.setOnClickListener { sum("MONTH") }
-        findViewById<Button>(R.id.btnSumarAnual)?.setOnClickListener { sum("YEAR") }
-        findViewById<Button>(R.id.btnTrips)?.setOnClickListener {
-            try { startActivity(Intent(this, TripsActivity::class.java).putExtra("PERIOADA", "DAY")) } catch (_: Exception) {}
-        }
-        findViewById<Button>(R.id.btnFuel)?.setOnClickListener { open(FuelActivity::class.java) }
-        findViewById<Button>(R.id.btnVehicle)?.setOnClickListener { open(VehicleActivity::class.java) }
-        findViewById<Button>(R.id.btnSettings)?.setOnClickListener { open(SettingsActivity::class.java) }
-        findViewById<Button>(R.id.btnAccessibility)?.setOnClickListener {
-            try {
-                if (!Settings.canDrawOverlays(this)) Toast.makeText(this, "Acorda intai overlay", Toast.LENGTH_LONG).show()
-                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-            } catch (_: Exception) {}
-        }
-        findViewById<Button>(R.id.btnOverlay)?.setOnClickListener {
-            try { startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))) } catch (_: Exception) {}
-        }
-        findViewById<Button>(R.id.btnDebug)?.setOnClickListener {
-            try {
-                val d = try { openFileInput("debug.txt").bufferedReader().use { it.readText() } } catch (e: Exception) { "Nu exista date." }
-                AlertDialog.Builder(this).setTitle("Log:").setMessage(d.takeLast(5000)).setPositiveButton("OK", null).show()
-            } catch (_: Exception) {}
-        }
-        findViewById<Button>(R.id.btnStopAll)?.setOnClickListener {
-            try {
-                AlertDialog.Builder(this).setTitle("Oprire").setMessage("Opresti serviciul?")
-                    .setPositiveButton("Da") { _, _ -> OfferReader.isStopped = true; finish() }
-                    .setNegativeButton("Nu", null).show()
-            } catch (_: Exception) {}
-        }
-        listOf(R.id.btnCalc, R.id.btnHours, R.id.btnSumarZilnic, R.id.btnSumarSaptamanal, R.id.btnSumarLunar, R.id.btnSumarAnual,
-            R.id.btnTrips, R.id.btnFuel, R.id.btnVehicle, R.id.btnSettings, R.id.btnAccessibility,
-            R.id.btnOverlay, R.id.btnDebug, R.id.btnStopAll).forEach { id ->
-            findViewById<Button>(id)?.let { b ->
-                b.setOnTouchListener { v, e ->
-                    when (e.action) {
-                        MotionEvent.ACTION_DOWN -> v.animate().scaleX(0.96f).scaleY(0.96f).setDuration(100).start()
-                        MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> v.animate().scaleX(1f).scaleY(1f).setDuration(100).start()
-                    }
-                    false
-                }
-            }
-        }
-    }
-
-    private fun sum(p: String) { try { startActivity(Intent(this, SummaryActivity::class.java).putExtra("PERIOADA", p)) } catch (_: Exception) {} }
-
-    override fun onResume() {
-        super.onResume()
-        try {
-            val wasStopped = OfferReader.isStopped
-            OfferReader.isStopped = false
-            if (wasStopped) OfferReader.instance?.showSideBar()
-        } catch (_: Exception) {}
-        refreshGoal()
-    }
-
-    private fun refreshGoal() {
-        try {
-            val p = getSharedPreferences("cfg", MODE_PRIVATE)
-            val goal = p.getFloat("goalDaily", 500f)
-            val goalHours = p.getFloat("goalHours", 8f)
-            val s = Trips.stats(this, "DAY")
-            val gauge = findViewById<GoalGaugeView>(R.id.goalGauge)
-            gauge?.setData(s.netAfterFixed, goal, s.min, goalHours * 60f)
-            findViewById<TextView>(R.id.tvGaugeInfo)?.text =
-                if (goal <= 0f) "Setează un obiectiv zilnic în Setări"
-                else "%d curse azi · %.0f%% din ținta de %.0f RON".format(s.count, (s.netAfterFixed / goal * 100f).coerceAtLeast(0f), goal)
-        } catch (_: Exception) {}
-    }
-
-    private fun safeCalculate() {
-        try {
-            val pp = etPickup?.text?.toString()?.toFloatOrNull() ?: 0f
-            val t = etTrip?.text?.toString()?.toFloatOrNull() ?: 0f
-            val pr = etPrice?.text?.toString()?.toFloatOrNull() ?: 0f
-            if (pp == 0f && t == 0f && pr == 0f) {
-                tvResult?.text = ""
-                return
-            }
-            val r = Calc.compute(this, OfferParser.Offer(pr, pp, t, 0, 0))
-            tvResult?.text = r.label + "\n" + r.text
-            tvResult?.setTextColor(r.color)
-        } catch (_: Exception) {}
-    }
-
-    override fun onDestroy() { handler.removeCallbacks(calcRunnable); super.onDestroy() }
-}
-''')
-
-# OfferReader.kt: saveTrip primeste acum si offerTs (momentul aparitiei ofertei) pt linia temporala din detaliu
-w('app/src/main/java/ro/profitride/OfferReader.kt', r'''
-package ro.profitride
-
-import android.accessibilityservice.AccessibilityService
-import android.content.BroadcastReceiver
-import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
-import android.graphics.Color
-import android.graphics.PixelFormat
-import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
-import android.os.Build
-import android.os.Handler
-import android.os.Looper
-import android.os.VibrationEffect
-import android.os.Vibrator
-import android.os.VibratorManager
-import android.speech.tts.TextToSpeech
-import android.view.Gravity
-import android.view.MotionEvent
-import android.view.View
-import android.view.WindowManager
-import android.view.accessibility.AccessibilityEvent
-import android.view.accessibility.AccessibilityNodeInfo
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.TextView
-import android.widget.Toast
-import androidx.core.content.ContextCompat
-import java.io.File
-import java.util.Locale
-
-class OfferReader : AccessibilityService() {
-
-    companion object {
-        @Volatile var isStopped = false
-        @Volatile var instance: OfferReader? = null
-        private val PKGS = listOf("ee.mtakso", "com.ubercab", "com.mytaxi", "com.clever")
-        private const val DEDUP_MS = 60_000L
-        private const val HASH_MS = 300L
-        private const val MAX_LOG = 500_000L
-        private const val STALE_PENDING_MS = 10 * 60 * 1000L
-        private const val REOFFER_MS = 30_000L
-        private const val REJECT_MS = 40_000L
-    }
-
-    private var overlay: View? = null
-    private var sideBarView: View? = null
-    private var sidePanelView: View? = null
-    private lateinit var wm: WindowManager
-    private val handler = Handler(Looper.getMainLooper())
-    private val autoDismiss = Runnable { removeOverlay() }
-    private var tts: TextToSpeech? = null
-    private var vibrator: Vibrator? = null
-    private val sb = StringBuilder(2048)
-    private var lastTextHash = 0
-    private var lastTextTime = 0L
-    private var lastOfferKey = ""
-    private var lastOfferAt = 0L
-    private var pendingOffer: OfferParser.Offer? = null
-    private var pendingAt = 0L
-    private var lastSavedPrice = 0f
-    private var lastSavedKm = 0f
-    private var lastSavedAt = 0L
-
-    private fun isOfficial(p: String) = PKGS.any { p.startsWith(it) }
-
-    private fun log(m: String) {
-        try {
-            val f = File(filesDir, "debug.txt")
-            if (f.exists() && f.length() > MAX_LOG) f.delete()
-            f.appendText("${System.currentTimeMillis()}: $m\n")
-        } catch (_: Throwable) {}
-    }
-
-    private val screenOff = object : BroadcastReceiver() {
-        override fun onReceive(c: Context?, i: Intent?) {
-            if (i?.action == Intent.ACTION_SCREEN_OFF) { removeOverlay(); removeSidePanel() }
-        }
-    }
-
-    override fun onServiceConnected() {
-        super.onServiceConnected()
-        try {
-            instance = this
-            wm = getSystemService(WINDOW_SERVICE) as WindowManager
-            vibrator = if (Build.VERSION.SDK_INT >= 31)
-                (getSystemService(VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
-            else @Suppress("DEPRECATION") getSystemService(VIBRATOR_SERVICE) as Vibrator
-            tts = TextToSpeech(this) { if (it == TextToSpeech.SUCCESS) tts?.language = Locale("ro", "RO") }
-            try { ContextCompat.registerReceiver(this, screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED) } catch (_: Throwable) {}
-            if (!isStopped) showSideBar()
-            log("SERVICE START")
-        } catch (_: Throwable) {}
-    }
-
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        if (isStopped) return
-        if (event == null) return
-        try {
-            val pkg = event.packageName?.toString()?.lowercase() ?: return
-            if (!isOfficial(pkg)) return
-            val platform = OfferParser.platformFor(pkg)
-
-            // Salvare la apasarea Accept / Confirm
-            if (event.eventType == AccessibilityEvent.TYPE_VIEW_CLICKED) {
-                val t = "${event.text?.joinToString(" ") ?: ""} ${event.source?.text ?: ""} ${event.source?.contentDescription ?: ""}".lowercase()
-                val now0 = System.currentTimeMillis()
-                val o = pendingOffer
-                if ((t.contains("accept") || t.contains("confirm")) && o != null && now0 - pendingAt < STALE_PENDING_MS) {
-                    log("ACCEPT CLICK")
-                    saveTrip(o.priceRon, o.pickupKm, o.tripKm, now0, o.platform, pendingAt)
-                    lastSavedPrice = o.priceRon; lastSavedKm = o.pickupKm + o.tripKm; lastSavedAt = now0
-                    pendingOffer = null; lastOfferKey = ""
-                }
-                return
-            }
-
-            sb.setLength(0)
-            val roots = ArrayList<AccessibilityNodeInfo>()
-            try { windows?.forEach { w -> w.root?.let { r -> if (r.packageName?.toString()?.lowercase()?.let { isOfficial(it) } == true) roots.add(r) } } } catch (_: Throwable) {}
-            if (roots.isEmpty()) { rootInActiveWindow?.let { roots.add(it) } }
-            if (roots.isEmpty()) return
-            for (r in roots) collect(r, sb, 0)
-            val raw = sb.toString().lowercase()
-            if (raw.isEmpty()) return
-            val h = raw.hashCode()
-            val now = System.currentTimeMillis()
-            if (h == lastTextHash && now - lastTextTime < HASH_MS) return
-            lastTextHash = h; lastTextTime = now
-
-            val navMarkers = raw.contains("navighează") || raw.contains("navigheaza") ||
-                raw.contains("recalculeaz") || raw.contains("ieșirea") || raw.contains("iesirea") ||
-                raw.contains("limita") || raw.contains("limită") || raw.contains("se caută curse") ||
-                raw.contains("se cauta curse")
-            val hasAcceptConfirm = raw.contains("accept") || raw.contains("confirm") || raw.contains("selecteaz")
-            val looksOffer = !navMarkers && (hasAcceptConfirm ||
-                (raw.contains("km") && raw.contains("min") && (raw.contains("ron") || raw.contains("lei")) && raw.length < 700))
-            if (!looksOffer && raw.contains("km")) log("SCREEN $pkg: " + raw.replace('\n', '|').take(300))
-            if (looksOffer) {
-                val parsed = OfferParser.parse(raw, avgSpeed())
-                if (parsed == null) log("NEPARSAT $pkg: " + raw.replace('\n', '|').take(300))
-                if (parsed != null) {
-                    val offer = parsed.copy(platform = platform)
-                    val key = "${offer.priceRon}|${offer.pickupKm}|${offer.tripKm}"
-                    val justSaved = Math.abs(offer.priceRon - lastSavedPrice) < 0.05f &&
-                        Math.abs(offer.pickupKm + offer.tripKm - lastSavedKm) < 0.05f && now - lastSavedAt < DEDUP_MS
-                    if (!justSaved && (key != lastOfferKey || now - lastOfferAt > REOFFER_MS)) {
-                        val old = pendingOffer
-                        if (old != null && key != lastOfferKey) saveRejected(old)
-                        lastOfferKey = key; lastOfferAt = now
-                        pendingOffer = offer; pendingAt = now
-                        log("OFERTA: $key [$platform]")
-                        showOverlay(Calc.compute(this, offer))
-                        handler.postDelayed({
-                            if (pendingOffer === offer) { saveRejected(offer); pendingOffer = null }
-                        }, REJECT_MS)
-                    }
-                }
-            }
-        } catch (e: Throwable) { log("EVT ERR: ${e.message?.take(60)}") }
-    }
-
-    private fun saveRejected(o: OfferParser.Offer) {
-        try {
-            val r = Calc.compute(this, o)
-            val line = "${System.currentTimeMillis()},${o.priceRon},${o.pickupKm},${o.tripKm},${r.grossPerKm},${r.totalMin},${r.netProfit},${if (r.level == 2) 1 else 0},${o.platform}"
-            openFileOutput("rejected.csv", MODE_APPEND).bufferedWriter().use { it.appendLine(line) }
-            log("REFUZAT: ${o.priceRon} RON [${o.platform}]")
-        } catch (_: Throwable) {}
-    }
-
-    private fun saveTrip(price: Float, pk: Float, tk: Float, now: Long, platform: String, offerTs: Long) {
-        try {
-            if (Math.abs(price - lastSavedPrice) < 0.05f && Math.abs((pk + tk) - lastSavedKm) < 0.05f && now - lastSavedAt < 3000L) {
-                log("DUP SKIP ${price}RON")
-                return
-            }
-            val offer = OfferParser.Offer(price, pk, tk, pendingOffer?.pickupMinutes ?: 0, pendingOffer?.tripMinutes ?: 0, platform)
-            val r = Calc.compute(this, offer)
-            val ot = if (offerTs > 0L) offerTs else now
-            val line = "$now,$price,$pk,$tk,${r.grossPerKm},${r.totalMin},${r.totalExpenses},${r.netProfit},${r.commissionCut},${r.fuelCost},${r.extraCost},${platform},${ot}"
-            openFileOutput("offers.csv", MODE_APPEND).bufferedWriter().use { it.appendLine(line) }
-            log("SALVAT: $price RON, ${pk + tk} km [$platform]")
-            handler.post {
-                Toast.makeText(this@OfferReader, "Salvat: ${"%.2f".format(price)} RON", Toast.LENGTH_SHORT).show()
-                showSaveConfirm(r)
-            }
-        } catch (e: Throwable) { log("SAVE ERR: ${e.message?.take(60)}") }
-    }
-
-    private fun showSaveConfirm(r: Calc.Result) {
-        try {
-            removeOverlay()
-            val d = resources.displayMetrics.density
-            val c = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                background = GradientDrawable().apply { setColor(Color.parseColor("#EE111111")); cornerRadius = 20f * d; setStroke((4 * d).toInt(), Calc.GREEN) }
-                setPadding((14 * d).toInt(), (10 * d).toInt(), (14 * d).toInt(), (10 * d).toInt())
-            }
-            c.addView(TextView(this).apply { text = "Salvat"; setTextColor(Calc.GREEN); textSize = 15f; typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER })
-            c.addView(TextView(this).apply { text = "%.2f RON · %.1f km".format(r.priceRon, r.totalKm); setTextColor(Color.WHITE); textSize = 12f; gravity = Gravity.CENTER })
-            val t = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
-            val p = WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, t, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT)
-            p.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL; p.y = (150 * d).toInt()
-            wm.addView(c, p); overlay = c; handler.postDelayed({ removeOverlay() }, 3000L)
-        } catch (_: Throwable) {}
-    }
-
-    private fun avgSpeed(): Float {
-        val v = getSharedPreferences("cfg", MODE_PRIVATE).getFloat("avgSpeedKmh", 25f)
-        return if (v >= 5f) v else 25f
-    }
-    private fun collect(n: AccessibilityNodeInfo?, b: StringBuilder, d: Int) {
-        if (n == null || d > 40 || b.length > 20000) return
-        n.text?.toString()?.trim()?.let { if (it.isNotEmpty()) b.append(it).append('\n') }
-        n.contentDescription?.toString()?.trim()?.let { if (it.isNotEmpty()) b.append(it).append('\n') }
-        for (i in 0 until n.childCount) collect(n.getChild(i), b, d + 1)
-    }
-    private fun speak(r: Calc.Result) {
-        val mode = getSharedPreferences("cfg", MODE_PRIVATE).getInt("ttsMode", 1)
-        val ok = when (mode) { 1 -> true; 2 -> r.level == 2; 3 -> r.level == 0; else -> false }
-        if (!ok) return
-        try { tts?.speak(r.speech, TextToSpeech.QUEUE_FLUSH, null, "o") } catch (_: Throwable) {}
-    }
-    private fun vibrate(level: Int) {
-        try {
-            val v = vibrator ?: return
-            val ms = when (level) { 2 -> 120L; 1 -> 250L; else -> 500L }
-            if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE)) else @Suppress("DEPRECATION") v.vibrate(ms)
-        } catch (_: Throwable) {}
-    }
-
-    private fun showOverlay(r: Calc.Result) {
-        try {
-            removeOverlay()
-            val d = resources.displayMetrics.density
-            fun dp(v: Int): Int = (v * d).toInt()
-            val c = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                background = GradientDrawable().apply { setColor(Color.parseColor("#F2000000")); cornerRadius = 22f * d; setStroke(dp(5), r.color) }
-                setPadding(dp(12), dp(10), dp(12), dp(10))
-                setOnTouchListener(dragListener()); elevation = 18f
-            }
-            val hr = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-            hr.addView(TextView(this).apply {
-                text = "${r.platform} · ${r.label}"; setTextColor(Color.BLACK); textSize = 18f; typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER
-                setPadding(dp(10), dp(4), dp(10), dp(4))
-                background = GradientDrawable().apply { setColor(r.color); cornerRadius = 12f * d }
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            })
-            hr.addView(TextView(this).apply { text = "X"; setTextColor(Color.parseColor("#AAAAAA")); textSize = 18f; setPadding(dp(12), 0, dp(4), 0); setOnClickListener { removeOverlay() } })
-            c.addView(hr)
-
-            fun col(big: String, small: String): LinearLayout {
-                val box = LinearLayout(this@OfferReader)
-                box.orientation = LinearLayout.VERTICAL
-                box.gravity = Gravity.CENTER
-                box.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-                val b = TextView(this@OfferReader)
-                b.text = big; b.setTextColor(r.color); b.textSize = 38f; b.typeface = Typeface.DEFAULT_BOLD; b.gravity = Gravity.CENTER
-                val s = TextView(this@OfferReader)
-                s.text = small; s.setTextColor(Color.parseColor("#BBBBBB")); s.textSize = 12f; s.gravity = Gravity.CENTER
-                box.addView(b); box.addView(s)
-                return box
-            }
-            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(0, dp(8), 0, dp(4)) }
-            row.addView(col("%.2f".format(r.grossPerKm), "RON/km"))
-            row.addView(col("%.0f".format(r.netProfit), "RĂMÂNE"))
-            c.addView(row)
-
-            val hour = if (r.grossPerHour > 0f) "RON/oră: %.0f  ·  ".format(r.grossPerHour) else ""
-            c.addView(TextView(this).apply {
-                text = hour + "%.1f km · %d min · %.2f RON".format(r.totalKm, r.totalMin, r.priceRon)
-                setTextColor(Color.WHITE); textSize = 13f; gravity = Gravity.CENTER
-            })
-            c.addView(TextView(this).apply {
-                text = "Cheltuieli: %.0f RON".format(r.totalExpenses) + if (r.longPickup) "   ⚠ Preluare lungă" else ""
-                setTextColor(Color.parseColor(if (r.longPickup) "#FFB74D" else "#AAAAAA")); textSize = 12f; gravity = Gravity.CENTER
-            })
-
-            val t = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
-            val p = WindowManager.LayoutParams(dp(320), WindowManager.LayoutParams.WRAP_CONTENT, t, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT)
-            p.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL; p.y = dp(90)
-            wm.addView(c, p); overlay = c; c.tag = p
-            handler.postDelayed(autoDismiss, 25_000L)
-            speak(r); vibrate(r.level)
-        } catch (_: Throwable) {}
-    }
-
-    private fun dragListener(): View.OnTouchListener {
-        var sx = 0; var sy = 0; var tx = 0f; var ty = 0f; var mv = false
-        return View.OnTouchListener { v, e ->
-            val p = v.tag as? WindowManager.LayoutParams ?: return@OnTouchListener false
-            when (e.action) {
-                MotionEvent.ACTION_DOWN -> { sx = p.x; sy = p.y; tx = e.rawX; ty = e.rawY; mv = false; true }
-                MotionEvent.ACTION_MOVE -> {
-                    val dx = (e.rawX - tx).toInt(); val dy = (e.rawY - ty).toInt()
-                    if (dx * dx + dy * dy > 100) mv = true
-                    if (mv) { p.x = sx + dx; p.y = sy + dy; try { wm.updateViewLayout(v, p) } catch (_: Exception) {} }
-                    true
-                }
-                MotionEvent.ACTION_UP -> { if (!mv) removeOverlay(); true }
-                else -> false
-            }
-        }
-    }
-    private fun removeOverlay() {
-        try { handler.removeCallbacks(autoDismiss); overlay?.let { try { wm.removeView(it) } catch (_: Exception) {} }; overlay = null } catch (_: Throwable) {}
-    }
-
-    fun showSideBar() {
-        if (sideBarView != null) return
-        try {
-            val d = resources.displayMetrics.density
-            val bar = View(this).apply {
-                background = GradientDrawable().apply { shape = GradientDrawable.RECTANGLE; setColor(Color.parseColor("#80D32F2F")); cornerRadii = floatArrayOf(0f, 6f * d, 6f * d, 0f, 0f, 6f * d, 6f * d, 0f) }
-                setOnClickListener { toggleSidePanel() }; setOnTouchListener(barDrag())
-            }
-            val t = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
-            val p = WindowManager.LayoutParams((6 * d).toInt(), (180 * d).toInt(), t, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL, PixelFormat.TRANSLUCENT)
-            p.gravity = Gravity.START or Gravity.CENTER_VERTICAL
-            wm.addView(bar, p); sideBarView = bar; bar.tag = p
-        } catch (_: Throwable) {}
-    }
-
-    private fun barDrag(): View.OnTouchListener {
-        var sy = 0; var ty = 0f; var mv = false
-        return View.OnTouchListener { v, e ->
-            val p = v.tag as? WindowManager.LayoutParams ?: return@OnTouchListener false
-            when (e.action) {
-                MotionEvent.ACTION_DOWN -> { sy = p.y; ty = e.rawY; mv = false; true }
-                MotionEvent.ACTION_MOVE -> { val dy = (e.rawY - ty).toInt(); if (Math.abs(dy) > 15) mv = true; if (mv) { p.y = sy + dy; try { wm.updateViewLayout(v, p) } catch (_: Exception) {} }; true }
-                MotionEvent.ACTION_UP -> { if (!mv) v.performClick(); true }
-                else -> false
-            }
-        }
-    }
-
-    private fun toggleSidePanel() {
-        if (sidePanelView != null) { removeSidePanel(); return }
-        try {
-            val d = resources.displayMetrics.density
-            val p = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                background = GradientDrawable().apply { setColor(Color.parseColor("#F0111111")); cornerRadius = 20f * d; setStroke((2 * d).toInt(), Calc.GREEN) }
-                setPadding((16 * d).toInt(), (16 * d).toInt(), (16 * d).toInt(), (16 * d).toInt())
-            }
-            p.addView(TextView(this).apply { text = "ProfitRide Activ"; setTextColor(Calc.GREEN); textSize = 16f; typeface = Typeface.DEFAULT_BOLD; setPadding(0, 0, 0, (10 * d).toInt()) })
-            p.addView(TextView(this).apply { text = lastInfo(); setTextColor(Color.WHITE); textSize = 12f; typeface = Typeface.MONOSPACE; setPadding(0, 0, 0, (14 * d).toInt()) })
-            fun addBtn(txt: String, c: Int, a: () -> Unit) {
-                p.addView(Button(this).apply { text = txt; setTextColor(Color.WHITE); textSize = 13f; background = GradientDrawable().apply { setColor(c); cornerRadius = 30f * d }; setOnClickListener { a() } })
-            }
-            addBtn("Sumar", Color.parseColor("#9C27B0")) { removeSidePanel(); try { startActivity(Intent(this, SummaryActivity::class.java).putExtra("PERIOADA", "DAY").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }
-            addBtn("Curse azi", Color.parseColor("#009688")) { removeSidePanel(); try { startActivity(Intent(this, TripsActivity::class.java).putExtra("PERIOADA", "DAY").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }
-            addBtn("Setari", Color.parseColor("#2196F3")) { removeSidePanel(); try { startActivity(Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }
-            addBtn("Opreste", Color.parseColor("#B71C1C")) { isStopped = true; removeSidePanel(); removeSideBar() }
-            val t = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
-            val lp = WindowManager.LayoutParams((280 * d).toInt(), WindowManager.LayoutParams.WRAP_CONTENT, t, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT)
-            lp.gravity = Gravity.START or Gravity.CENTER_VERTICAL; lp.x = (20 * d).toInt()
-            wm.addView(p, lp); sidePanelView = p
-            handler.postDelayed({ removeSidePanel() }, 15000L)
-        } catch (_: Throwable) {}
-    }
-
-    private fun lastInfo(): String {
-        return try {
-            val t = Trips.readAll(this).first.lastOrNull() ?: return "Nicio cursa."
-            val st = Trips.stats(this, "DAY")
-            "Ultima [${t.platform}]:\nTarif: ${"%.2f".format(t.price)} RON\nKm: ${"%.1f".format(t.pk + t.tk)}\nRON/km: ${"%.2f".format(t.gross)}\nNet: ${"%.2f".format(t.net)}\n--\nAzi: ${"%.0f".format(st.netAfterFixed)} RON (${st.count} curse)"
-        } catch (_: Exception) { "Nicio cursa." }
-    }
-
-    private fun removeSidePanel() { try { sidePanelView?.let { wm.removeView(it) } } catch (_: Throwable) {}; sidePanelView = null }
-    private fun removeSideBar() { try { sideBarView?.let { wm.removeView(it) } } catch (_: Throwable) {}; sideBarView = null }
-
-    override fun onInterrupt() { removeOverlay(); removeSideBar(); removeSidePanel() }
-    override fun onDestroy() {
-        instance = null
-        removeOverlay(); removeSideBar(); removeSidePanel()
-        try { unregisterReceiver(screenOff) } catch (_: Throwable) {}
-        try { tts?.stop(); tts?.shutdown() } catch (_: Throwable) {}
-        tts = null; super.onDestroy()
-    }
-}
-''')
-# activity_summary.xml: adaugam calendarul lunar (vizibil doar pt period==MONTH) + "cea mai buna zi"
-def platsplit(prefix, label, color):
-    return (f'<LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" {CARD} android:padding="12dp" android:layout_margin="4dp">'
-            f'<TextView android:text="{label}" android:textColor="{color}" android:textStyle="bold" android:textSize="12sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
-            f'<TextView android:id="@+id/tv{prefix}Total" android:text="-" android:textColor="@color/text_primary" android:textSize="22sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
-            f'<TextView android:id="@+id/tv{prefix}Detail" android:text="" android:textColor="@color/text_secondary" android:textSize="11sp" android:layout_marginTop="4dp" {LP}/></LinearLayout>')
-
-w('app/src/main/res/layout/activity_summary.xml',
-  '<?xml version="1.0" encoding="utf-8"?>\n<ScrollView ' + NS + ' android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_gradient">'
-  '<LinearLayout android:orientation="vertical" android:padding="16dp" ' + LP + '>'
-  + head('Sumar', 'tvSummaryTitle')
-  + goalcard('tvSumGoal', 'pbSumGoal', 'tvSumGoalInfo', '0dp')
-  + '<LinearLayout android:id="@+id/calendarBox" android:orientation="vertical" ' + LP + ' ' + CARD + ' android:padding="12dp" android:layout_marginBottom="10dp" android:visibility="gone">'
-  + '<TextView android:id="@+id/tvCalendarMonth" android:textColor="@color/text_primary" android:textStyle="bold" android:textSize="14sp" android:layout_marginBottom="8dp" ' + LP + '/>'
-  + '<ro.profitride.CalendarGridView android:id="@+id/calendarGrid" android:layout_width="match_parent" android:layout_height="wrap_content"/>'
-  + '<TextView android:id="@+id/tvBestDay" android:textColor="@color/accent_green" android:textSize="12sp" android:layout_marginTop="8dp" ' + LP + '/>'
-  + '</LinearLayout>'
-  + '<LinearLayout android:orientation="horizontal" ' + LP + '>' + stat('tvStatRev', 'VENITURI') + stat('tvStatNet', 'PROFIT NET') + stat('tvStatHour', 'RON / ORĂ') + '</LinearLayout>'
-  + '<LinearLayout android:orientation="horizontal" android:layout_marginTop="6dp" ' + LP + '>'
-  + platsplit('Bolt', 'BOLT', '@color/accent_green') + platsplit('Uber', 'UBER', '@color/text_primary')
-  + '</LinearLayout>'
-  + '<LinearLayout android:orientation="vertical" ' + LP + ' ' + CARD + ' android:padding="12dp" android:layout_marginTop="6dp" android:layout_marginBottom="10dp">'
-    '<TextView android:id="@+id/tvChartTitle" android:text="Profit net" android:textColor="@color/text_secondary" android:textSize="12sp" ' + LP + '/>'
-    '<ro.profitride.BarChartView android:id="@+id/chart" android:layout_width="match_parent" android:layout_height="170dp"/></LinearLayout>'
-  + '<TextView android:id="@+id/tvSummaryContent" android:textSize="14sp" android:textColor="@color/text_primary" android:fontFamily="monospace" ' + CARD + ' android:padding="16dp" android:lineSpacingExtra="4dp" ' + LP + '/>'
-  + btn('btnTrips', 'Lista curselor', '#009688', 14)
-  + btn('btnExport', 'Export / backup CSV', '#2196F3')
-  + btn('btnDeleteLast', 'Șterge ultima cursă', '#FF9800')
-  + btn('btnResetSummary', 'RESETEAZĂ', '#F44336')
-  + '</LinearLayout></ScrollView>')
-
-# SummaryActivity.kt: populam calendarul lunar + "cea mai buna zi" cand period == MONTH
-w('app/src/main/java/ro/profitride/SummaryActivity.kt', r'''
-package ro.profitride
-import android.app.AlertDialog
-import android.content.Intent
-import android.content.SharedPreferences
-import android.content.res.ColorStateList
-import android.graphics.Color
-import android.os.Bundle
-import android.view.View
-import android.widget.Button
-import android.widget.ProgressBar
-import android.widget.TextView
-import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Locale
-
-class SummaryActivity : AppCompatActivity() {
-    private lateinit var period: String
-    private lateinit var prefs: SharedPreferences
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        try {
-            setContentView(R.layout.activity_summary)
-            period = intent.getStringExtra("PERIOADA") ?: "WEEK"
-            prefs = getSharedPreferences("cfg", MODE_PRIVATE)
-            findViewById<TextView>(R.id.tvSummaryTitle).text = when (period) {
-                "DAY" -> "Sumar zilnic"; "WEEK" -> "Sumar săptămânal"; "MONTH" -> "Sumar lunar"; "YEAR" -> "Sumar anual"; else -> "Sumar"
-            }
-            findViewById<Button>(R.id.btnTrips).setOnClickListener {
-                startActivity(Intent(this, TripsActivity::class.java).putExtra("PERIOADA", period))
-            }
-            findViewById<Button>(R.id.btnExport).setOnClickListener { export() }
-            findViewById<Button>(R.id.btnDeleteLast).setOnClickListener { deleteLast() }
-            findViewById<Button>(R.id.btnResetSummary).setOnClickListener {
-                AlertDialog.Builder(this).setTitle("Reset").setMessage("Ștergi datele din sumar?")
-                    .setPositiveButton("Da") { _, _ -> prefs.edit().putLong("reset_$period", System.currentTimeMillis()).apply(); load() }
-                    .setNegativeButton("Nu", null).show()
-            }
-        } catch (e: Exception) { finish() }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        try { load() } catch (_: Exception) {}
-    }
-
-    private fun load() {
-        val st = Trips.stats(this, period)
-        val (all, corrupt) = Trips.readAll(this)
-        val eff = Trips.effStart(this, period)
-        val list = all.filter { it.ts >= eff }
-        var com = 0f; var fuel = 0f; var wear = 0f; var exp = 0f
-        for (t in list) { com += t.com; fuel += t.fuel; wear += t.wear; exp += t.exp }
-        val avg = if (st.km > 0f) st.rev / st.km else 0f
-        val goal = prefs.getFloat("goalDaily", 500f)
-        val perDay = if (period == "DAY") st.netAfterFixed else if (st.days > 0) st.netAfterFixed / st.days else 0f
-        val pct = if (goal > 0f) perDay / goal * 100f else 0f
-
-        findViewById<TextView>(R.id.tvSumGoal).text =
-            if (period == "DAY") "Obiectiv azi: %.0f / %.0f RON".format(perDay, goal)
-            else "Medie pe zi lucrată: %.0f / %.0f RON".format(perDay, goal)
-        findViewById<ProgressBar>(R.id.pbSumGoal).let {
-            it.progress = pct.toInt().coerceIn(0, 100)
-            it.progressTintList = ColorStateList.valueOf(if (pct >= 100f) Calc.GREEN else Color.parseColor("#2196F3"))
-        }
-        findViewById<TextView>(R.id.tvSumGoalInfo).text = if (goal <= 0f) "Setează un obiectiv în Setări" else "%.0f%% din obiectiv".format(pct)
-
-        findViewById<TextView>(R.id.tvStatRev).text = "%.0f".format(st.rev)
-        findViewById<TextView>(R.id.tvStatNet).text = "%.0f".format(st.netAfterFixed)
-        findViewById<TextView>(R.id.tvStatHour).text = if (st.min > 0f) "%.0f".format(st.revH / (st.min / 60f)) else "-"
-
-        // card-uri separate Bolt / Uber (ca in aplicatia Bolt)
-        val plat = Trips.platformStats(this, period)
-        val bolt = plat["BOLT"]; val uber = plat["UBER"]
-        findViewById<TextView>(R.id.tvBoltTotal).text = "%.2f lei".format(bolt?.rev ?: 0f)
-        findViewById<TextView>(R.id.tvBoltDetail).text = if ((bolt?.count ?: 0) > 0)
-            "%d curse · %.2f lei/km".format(bolt!!.count, if (bolt.km > 0f) bolt.rev / bolt.km else 0f) else "fără curse"
-        findViewById<TextView>(R.id.tvUberTotal).text = "%.2f lei".format(uber?.rev ?: 0f)
-        findViewById<TextView>(R.id.tvUberDetail).text = if ((uber?.count ?: 0) > 0)
-            "%d curse · %.2f lei/km".format(uber!!.count, if (uber.km > 0f) uber.rev / uber.km else 0f) else "fără curse"
-
-        // calendarul lunar - doar pt period == MONTH
-        val calendarBox = findViewById<View>(R.id.calendarBox)
-        if (period == "MONTH") {
-            calendarBox.visibility = View.VISIBLE
-            val c = Calendar.getInstance()
-            val y = c.get(Calendar.YEAR); val m = c.get(Calendar.MONTH)
-            val monthStart = Calendar.getInstance().apply { set(y, m, 1, 0, 0, 0) }.timeInMillis
-            val monthEnd = Calendar.getInstance().apply { set(y, m, 1, 0, 0, 0); add(Calendar.MONTH, 1) }.timeInMillis
-            val daily = Trips.dailyNetForMonth(this, monthStart, monthEnd)
-            findViewById<CalendarGridView>(R.id.calendarGrid).setMonth(y, m, daily)
-            val monthFmt = SimpleDateFormat("LLLL yyyy", Locale("ro", "RO"))
-            findViewById<TextView>(R.id.tvCalendarMonth).text = monthFmt.format(c.time).replaceFirstChar { it.uppercase() }
-            val best = daily.maxByOrNull { it.value }
-            findViewById<TextView>(R.id.tvBestDay).text = if (best != null) "Cea mai bună zi: %d · %.2f lei".format(best.key, best.value) else "Nicio cursă luna aceasta încă"
-        } else {
-            calendarBox.visibility = View.GONE
-        }
-
-        val rej = Trips.readRejected(this, eff)
-        val rejGood = rej.filter { it.good }
-        val missed = rejGood.sumOf { it.net.toDouble() }.toFloat()
-
-        val sb = StringBuilder()
-        sb.append("CURSE: ${list.size}   ZILE: ${st.days}\n")
-        sb.append("KM: ${"%.1f".format(st.km)}\n")
-        sb.append("Tarif mediu: ${"%.2f".format(avg)} RON/km\n")
-        if (st.min > 0f) sb.append("RON/oră: ${"%.2f".format(st.revH / (st.min / 60f))}\n")
-        sb.append("----------\nCHELTUIELI\n")
-        sb.append("Comision: ${"%.2f".format(com)}\n")
-        sb.append("Combustibil: ${"%.2f".format(fuel)}\n")
-        sb.append("Uzură: ${"%.2f".format(wear)}\n")
-        sb.append("Fixe: ${"%.2f".format(st.fixed)}\n")
-        sb.append("Total: ${"%.2f".format(exp + st.fixed)} RON\n")
-        sb.append("----------\n")
-        sb.append("PROFIT NET: ${"%.2f".format(st.netAfterFixed)} RON\n")
-        sb.append("----------\n")
-        sb.append("OFERTE REFUZATE: ${rej.size}\n")
-        sb.append("Bune ratate: ${rejGood.size} (~${"%.0f".format(missed)} RON net)")
-        if (corrupt > 0) sb.append("\n⚠ $corrupt linii corupte")
-        findViewById<TextView>(R.id.tvSummaryContent).text = sb.toString()
-
-        buildChart()
-    }
-
-    private fun buildChart() {
-        val chart = findViewById<BarChartView>(R.id.chart) ?: return
-        val trips = Trips.readAll(this).first
-        val fixed = prefs.getFloat("fixedDaily", 0f)
-        val n = if (period == "YEAR") 12 else if (period == "MONTH") 30 else 7
-        val vals = FloatArray(n)
-        val daySets = Array(n) { HashSet<Int>() }
-        val labels = Array(n) { "" }
-        val title: String
-        if (period == "YEAR") {
-            title = "Profit net pe luni (anul acesta)"
-            for (i in 0 until n) labels[i] = (i + 1).toString()
-            val y = Calendar.getInstance().get(Calendar.YEAR)
-            for (t in trips) {
-                val c = Calendar.getInstance()
-                c.timeInMillis = t.ts
-                if (c.get(Calendar.YEAR) == y) {
-                    val i = c.get(Calendar.MONTH)
-                    vals[i] += t.net
-                    daySets[i].add(Trips.dayKey(t.ts))
-                }
-            }
-        } else {
-            title = if (n == 7) "Profit net pe zile (ultimele 7 zile)" else "Profit net pe zile (ultimele 30 de zile)"
-            val starts = LongArray(n)
-            val fmt = SimpleDateFormat(if (n == 7) "EE" else "d", Locale.getDefault())
-            for (i in 0 until n) {
-                val c = Calendar.getInstance()
-                c.set(Calendar.HOUR_OF_DAY, 0); c.set(Calendar.MINUTE, 0); c.set(Calendar.SECOND, 0); c.set(Calendar.MILLISECOND, 0)
-                c.add(Calendar.DAY_OF_YEAR, -(n - 1 - i))
-                starts[i] = c.timeInMillis
-                labels[i] = if (n == 7 || i % 5 == 4 || i == n - 1) fmt.format(c.time) else ""
-            }
-            for (t in trips) {
-                var idx = -1
-                for (i in n - 1 downTo 0) { if (t.ts >= starts[i]) { idx = i; break } }
-                if (idx >= 0) {
-                    vals[idx] += t.net
-                    daySets[idx].add(Trips.dayKey(t.ts))
-                }
-            }
-        }
-        for (i in 0 until n) vals[i] -= fixed * daySets[i].size
-        findViewById<TextView>(R.id.tvChartTitle).text = title
-        chart.setData(vals, labels)
-    }
-
-    private fun export() {
-        try {
-            val txt = try { openFileInput("offers.csv").bufferedReader().use { it.readText() } } catch (_: Exception) { "" }
-            if (txt.isBlank()) { Toast.makeText(this, "Nu există curse de exportat", Toast.LENGTH_SHORT).show(); return }
-            val header = "timestamp,tarif,km_preluare,km_cursa,ron_per_km,minute,cheltuieli,profit_net,comision,combustibil,uzura,platforma,offer_ts\n"
-            val i = Intent(Intent.ACTION_SEND)
-            i.type = "text/plain"
-            i.putExtra(Intent.EXTRA_SUBJECT, "ProfitRide - export curse")
-            i.putExtra(Intent.EXTRA_TEXT, header + txt)
-            startActivity(Intent.createChooser(i, "Export curse"))
-        } catch (_: Exception) {}
-    }
-
-    private fun deleteLast() {
-        val last = Trips.readAll(this).first.maxByOrNull { it.ts }
-        if (last == null) { Toast.makeText(this, "Nu există curse", Toast.LENGTH_SHORT).show(); return }
-        AlertDialog.Builder(this).setTitle("Șterge ultima cursă")
-            .setMessage("Ștergi cursa de %.2f RON (%.1f km)?".format(last.price, last.pk + last.tk))
-            .setPositiveButton("Da") { _, _ -> Trips.deleteLine(this, last.line); load() }
-            .setNegativeButton("Nu", null).show()
-    }
-}
-''')
-
-# ---------- UPGRADE 3: cerc curse bune/medii/slabe + cash vs card ----------
-
-w('app/src/main/java/ro/profitride/Trips.kt', r'''
-package ro.profitride
-import android.content.Context
-import java.util.Calendar
-
-object Trips {
-    // level: 2=profitabil(verde) 1=mediu(gri) 0=neprofitabil(rosu), calculat la momentul salvarii cursei.
-    // payment: "CASH" / "CARD" / "NECUNOSCUT" - detectat din textul ecranului cand a aparut oferta (best-effort).
-    data class Trip(val line: Int, val ts: Long, val price: Float, val pk: Float, val tk: Float, val gross: Float,
-                    val min: Float, val exp: Float, val net: Float, val com: Float, val fuel: Float, val wear: Float,
-                    val platform: String = "BOLT", val offerTs: Long = 0L, val level: Int = 1, val payment: String = "NECUNOSCUT")
-    data class Rej(val ts: Long, val price: Float, val km: Float, val net: Float, val good: Boolean)
-    data class Stats(val count: Int, val rev: Float, val net: Float, val fixed: Float, val netAfterFixed: Float,
-                     val km: Float, val min: Float, val revH: Float, val days: Int)
-    data class PlatformStats(val count: Int, val rev: Float, val net: Float, val km: Float, val cash: Float, val card: Float)
-    data class LevelCounts(val good: Int, val medium: Int, val bad: Int) { val total get() = good + medium + bad }
-    data class PaymentSplit(val cash: Float, val card: Float, val unknown: Float)
-
-    fun readAll(ctx: Context): Pair<List<Trip>, Int> {
-        val out = ArrayList<Trip>()
-        var bad = 0
-        try {
-            ctx.openFileInput("offers.csv").bufferedReader().useLines { lines ->
-                lines.forEachIndexed { i, raw ->
-                    val t = raw.trim()
-                    if (t.isEmpty()) return@forEachIndexed
-                    val p = t.split(",")
-                    val ts = p.getOrNull(0)?.toLongOrNull()
-                    if (p.size < 8 || ts == null) { bad++; return@forEachIndexed }
-                    fun f(k: Int): Float = p.getOrNull(k)?.toFloatOrNull() ?: 0f
-                    val plat = p.getOrNull(11)?.takeIf { it.isNotBlank() } ?: "BOLT"
-                    val offerTs = p.getOrNull(12)?.toLongOrNull() ?: ts
-                    val level = p.getOrNull(13)?.toIntOrNull() ?: 1
-                    val payment = p.getOrNull(14)?.takeIf { it.isNotBlank() } ?: "NECUNOSCUT"
-                    out.add(Trip(i, ts, f(1), f(2), f(3), f(4), f(5), f(6), f(7), f(8), f(9), f(10), plat, offerTs, level, payment))
-                }
-            }
-        } catch (_: Exception) {}
-        return Pair(out, bad)
-    }
-
-    fun deleteLine(ctx: Context, line: Int): Boolean {
-        return try {
-            val lines = ctx.openFileInput("offers.csv").bufferedReader().use { it.readLines() }.toMutableList()
-            if (line !in lines.indices) return false
-            lines.removeAt(line)
-            ctx.openFileOutput("offers.csv", Context.MODE_PRIVATE).bufferedWriter().use { w -> lines.forEach { w.appendLine(it) } }
-            true
-        } catch (_: Exception) { false }
-    }
-
-    fun readRejected(ctx: Context, since: Long): List<Rej> {
-        val out = ArrayList<Rej>()
-        try {
-            ctx.openFileInput("rejected.csv").bufferedReader().useLines { lines ->
-                lines.forEach { raw ->
-                    val p = raw.trim().split(",")
-                    val ts = p.getOrNull(0)?.toLongOrNull() ?: return@forEach
-                    if (p.size < 8 || ts < since) return@forEach
-                    out.add(Rej(ts, p[1].toFloatOrNull() ?: 0f, (p[2].toFloatOrNull() ?: 0f) + (p[3].toFloatOrNull() ?: 0f), p[6].toFloatOrNull() ?: 0f, p[7] == "1"))
-                }
-            }
-        } catch (_: Exception) {}
-        return out
-    }
-
-    fun startOf(period: String): Long {
-        val c = Calendar.getInstance()
-        c.set(Calendar.HOUR_OF_DAY, 0); c.set(Calendar.MINUTE, 0); c.set(Calendar.SECOND, 0); c.set(Calendar.MILLISECOND, 0)
-        when (period) {
-            "WEEK" -> c.set(Calendar.DAY_OF_WEEK, c.firstDayOfWeek)
-            "MONTH" -> c.set(Calendar.DAY_OF_MONTH, 1)
-            "YEAR" -> c.set(Calendar.DAY_OF_YEAR, 1)
-        }
-        return c.timeInMillis
-    }
-
-    fun effStart(ctx: Context, period: String): Long =
-        maxOf(startOf(period), ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE).getLong("reset_$period", 0L))
-
-    fun dayKey(ts: Long): Int {
-        val c = Calendar.getInstance()
-        c.timeInMillis = ts
-        return c.get(Calendar.YEAR) * 1000 + c.get(Calendar.DAY_OF_YEAR)
-    }
-
-    fun stats(ctx: Context, period: String): Stats {
-        val eff = effStart(ctx, period)
-        val list = readAll(ctx).first.filter { it.ts >= eff }
-        val fixedDay = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE).getFloat("fixedDaily", 0f)
-        var rev = 0f; var net = 0f; var km = 0f; var min = 0f; var revH = 0f
-        for (t in list) {
-            rev += t.price; net += t.net; km += t.pk + t.tk
-            if (t.min > 0f) { min += t.min; revH += t.price }
-        }
-        val days = list.map { dayKey(it.ts) }.toSet().size
-        val fixed = fixedDay * days
-        return Stats(list.size, rev, net, fixed, net - fixed, km, min, revH, days)
-    }
-
-    fun platformStats(ctx: Context, period: String): Map<String, PlatformStats> {
-        val eff = effStart(ctx, period)
-        val list = readAll(ctx).first.filter { it.ts >= eff }
-        fun agg(pl: String): PlatformStats {
-            val f = list.filter { it.platform.equals(pl, ignoreCase = true) }
-            val rev = f.sumOf { it.price.toDouble() }.toFloat()
-            val net = f.sumOf { it.net.toDouble() }.toFloat()
-            val km = f.sumOf { (it.pk + it.tk).toDouble() }.toFloat()
-            return PlatformStats(f.size, rev, net, km, 0f, 0f)
-        }
-        return mapOf("BOLT" to agg("BOLT"), "UBER" to agg("UBER"))
-    }
-
-    /** Numarul de curse bune/medii/slabe din perioada data, pt cercul colorat din Sumar. */
-    fun levelCounts(ctx: Context, period: String): LevelCounts {
-        val eff = effStart(ctx, period)
-        val list = readAll(ctx).first.filter { it.ts >= eff }
-        var good = 0; var med = 0; var bad = 0
-        for (t in list) when (t.level) { 2 -> good++; 0 -> bad++; else -> med++ }
-        return LevelCounts(good, med, bad)
-    }
-
-    /** Suma incasata cash vs card (si "necunoscut", cand nu am putut detecta metoda de plata din ecran). */
-    fun paymentSplit(ctx: Context, period: String): PaymentSplit {
-        val eff = effStart(ctx, period)
-        val list = readAll(ctx).first.filter { it.ts >= eff }
-        var cash = 0f; var card = 0f; var unk = 0f
-        for (t in list) when (t.payment) { "CASH" -> cash += t.price; "CARD" -> card += t.price; else -> unk += t.price }
-        return PaymentSplit(cash, card, unk)
-    }
-
-    fun hourlyToday(ctx: Context): FloatArray {
-        val eff = startOf("DAY")
-        val list = readAll(ctx).first.filter { it.ts >= eff }
-        val out = FloatArray(24)
-        val c = Calendar.getInstance()
-        for (t in list) { c.timeInMillis = t.ts; out[c.get(Calendar.HOUR_OF_DAY)] += t.net }
-        return out
-    }
-
-    data class TimeSplit(val cuClientMin: Float, val faraClientMin: Float, val elapsedMin: Float, val firstTs: Long?)
-
-    fun timeSplitToday(ctx: Context): TimeSplit {
-        val eff = startOf("DAY")
-        val list = readAll(ctx).first.filter { it.ts >= eff }
-        val cuClient = list.sumOf { it.min.toDouble() }.toFloat()
-        val firstTs = list.minByOrNull { it.offerTs.takeIf { o -> o > 0 } ?: it.ts }?.let { it.offerTs.takeIf { o -> o > 0 } ?: it.ts }
-        val elapsed = if (firstTs != null) ((System.currentTimeMillis() - firstTs) / 60000f) else 0f
-        val faraClient = (elapsed - cuClient).coerceAtLeast(0f)
-        return TimeSplit(cuClient, faraClient, elapsed, firstTs)
-    }
-
-    fun dailyNetForMonth(ctx: Context, monthStart: Long, monthEnd: Long): Map<Int, Float> {
-        val list = readAll(ctx).first.filter { it.ts >= monthStart && it.ts < monthEnd }
-        val c = Calendar.getInstance()
-        val out = HashMap<Int, Float>()
-        for (t in list) { c.timeInMillis = t.ts; val d = c.get(Calendar.DAY_OF_MONTH); out[d] = (out[d] ?: 0f) + t.net }
-        return out
-    }
-}
-''')
-
-w('app/src/main/java/ro/profitride/QualityDonutView.kt', r'''
-package ro.profitride
-import android.content.Context
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.RectF
-import android.util.AttributeSet
-import android.view.View
-
-/** Inel impartit in 3 segmente colorate (verde=profitabile, gri=medii, rosu=neprofitabile),
- * proportional cu numarul de curse din fiecare categorie. Centru: numarul total de curse. */
-class QualityDonutView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
-    private var good = 0; private var medium = 0; private var bad = 0
-    private val arc = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.BUTT }
-    private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.parseColor("#1F2ED9875C") }
-    private val txt = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; color = Color.parseColor("#F2F5F3") }
-    private val rect = RectF()
-
-    fun setCounts(g: Int, m: Int, b: Int) { good = g; medium = m; bad = b; invalidate() }
-
-    override fun onDraw(canvas: Canvas) {
-        super.onDraw(canvas)
-        try {
-            val d = resources.displayMetrics.density
-            val w = width.toFloat(); val h = height.toFloat()
-            val cx = w / 2f; val cy = h / 2f
-            val stroke = 16f * d
-            val r = minOf(w, h) / 2f - stroke / 2f - 2f * d
-            rect.set(cx - r, cy - r, cx + r, cy + r)
-            val total = good + medium + bad
-            track.strokeWidth = stroke
-            canvas.drawArc(rect, -90f, 360f, false, track)
-            if (total > 0) {
-                var start = -90f
-                val segs = listOf(Pair(good, Calc.GREEN), Pair(medium, Color.parseColor("#8FA399")), Pair(bad, Calc.RED))
-                for ((count, color) in segs) {
-                    if (count <= 0) continue
-                    val sweep = 360f * count / total
-                    arc.strokeWidth = stroke; arc.color = color
-                    canvas.drawArc(rect, start, sweep, false, arc)
-                    start += sweep
-                }
-            }
-            txt.textSize = 26f * d
-            canvas.drawText(total.toString(), cx, cy + 9f * d, txt)
-            txt.textSize = 10f * d; txt.color = Color.parseColor("#8FA399")
-            canvas.drawText("curse", cx, cy + 26f * d, txt)
-            txt.color = Color.parseColor("#F2F5F3")
-        } catch (_: Throwable) {}
-    }
-}
-''')
-
-# OfferReader.kt: detectam metoda de plata (cash/card) din textul ecranului si salvam nivelul (bun/mediu/slab)
-w('app/src/main/java/ro/profitride/OfferReader.kt', r'''
-package ro.profitride
-
-import android.accessibilityservice.AccessibilityService
-import android.content.BroadcastReceiver
-import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
-import android.graphics.Color
-import android.graphics.PixelFormat
-import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
-import android.os.Build
-import android.os.Handler
-import android.os.Looper
-import android.os.VibrationEffect
-import android.os.Vibrator
-import android.os.VibratorManager
-import android.speech.tts.TextToSpeech
-import android.view.Gravity
-import android.view.MotionEvent
-import android.view.View
-import android.view.WindowManager
-import android.view.accessibility.AccessibilityEvent
-import android.view.accessibility.AccessibilityNodeInfo
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.TextView
-import android.widget.Toast
-import androidx.core.content.ContextCompat
-import java.io.File
-import java.util.Locale
-
-class OfferReader : AccessibilityService() {
-
-    companion object {
-        @Volatile var isStopped = false
-        @Volatile var instance: OfferReader? = null
-        private val PKGS = listOf("ee.mtakso", "com.ubercab", "com.mytaxi", "com.clever")
-        private const val DEDUP_MS = 60_000L
-        private const val HASH_MS = 300L
-        private const val MAX_LOG = 500_000L
-        private const val STALE_PENDING_MS = 10 * 60 * 1000L
-        private const val REOFFER_MS = 30_000L
-        private const val REJECT_MS = 40_000L
-    }
-
-    private var overlay: View? = null
-    private var sideBarView: View? = null
-    private var sidePanelView: View? = null
-    private lateinit var wm: WindowManager
-    private val handler = Handler(Looper.getMainLooper())
-    private val autoDismiss = Runnable { removeOverlay() }
-    private var tts: TextToSpeech? = null
-    private var vibrator: Vibrator? = null
-    private val sb = StringBuilder(2048)
-    private var lastTextHash = 0
-    private var lastTextTime = 0L
-    private var lastOfferKey = ""
-    private var lastOfferAt = 0L
-    private var pendingOffer: OfferParser.Offer? = null
-    private var pendingAt = 0L
-    private var pendingRaw = ""
-    private var lastSavedPrice = 0f
-    private var lastSavedKm = 0f
-    private var lastSavedAt = 0L
-
-    private fun isOfficial(p: String) = PKGS.any { p.startsWith(it) }
-
-    private fun log(m: String) {
-        try {
-            val f = File(filesDir, "debug.txt")
-            if (f.exists() && f.length() > MAX_LOG) f.delete()
-            f.appendText("${System.currentTimeMillis()}: $m\n")
-        } catch (_: Throwable) {}
-    }
-
-    /** Detecteaza metoda de plata din textul brut al ecranului (best-effort, Bolt/Uber arata uneori un badge "cash"/"card"). */
-    private fun paymentFrom(raw: String): String = when {
-        raw.contains("cash") -> "CASH"
-        raw.contains("card") -> "CARD"
-        else -> "NECUNOSCUT"
-    }
-
-    private val screenOff = object : BroadcastReceiver() {
-        override fun onReceive(c: Context?, i: Intent?) {
-            if (i?.action == Intent.ACTION_SCREEN_OFF) { removeOverlay(); removeSidePanel() }
-        }
-    }
-
-    override fun onServiceConnected() {
-        super.onServiceConnected()
-        try {
-            instance = this
-            wm = getSystemService(WINDOW_SERVICE) as WindowManager
-            vibrator = if (Build.VERSION.SDK_INT >= 31)
-                (getSystemService(VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
-            else @Suppress("DEPRECATION") getSystemService(VIBRATOR_SERVICE) as Vibrator
-            tts = TextToSpeech(this) { if (it == TextToSpeech.SUCCESS) tts?.language = Locale("ro", "RO") }
-            try { ContextCompat.registerReceiver(this, screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED) } catch (_: Throwable) {}
-            if (!isStopped) showSideBar()
-            log("SERVICE START")
-        } catch (_: Throwable) {}
-    }
-
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        if (isStopped) return
-        if (event == null) return
-        try {
-            val pkg = event.packageName?.toString()?.lowercase() ?: return
-            if (!isOfficial(pkg)) return
-            val platform = OfferParser.platformFor(pkg)
-
-            if (event.eventType == AccessibilityEvent.TYPE_VIEW_CLICKED) {
-                val t = "${event.text?.joinToString(" ") ?: ""} ${event.source?.text ?: ""} ${event.source?.contentDescription ?: ""}".lowercase()
-                val now0 = System.currentTimeMillis()
-                val o = pendingOffer
-                if ((t.contains("accept") || t.contains("confirm")) && o != null && now0 - pendingAt < STALE_PENDING_MS) {
-                    log("ACCEPT CLICK")
-                    saveTrip(o.priceRon, o.pickupKm, o.tripKm, now0, o.platform, pendingAt, paymentFrom(pendingRaw))
-                    lastSavedPrice = o.priceRon; lastSavedKm = o.pickupKm + o.tripKm; lastSavedAt = now0
-                    pendingOffer = null; lastOfferKey = ""
-                }
-                return
-            }
-
-            sb.setLength(0)
-            val roots = ArrayList<AccessibilityNodeInfo>()
-            try { windows?.forEach { w -> w.root?.let { r -> if (r.packageName?.toString()?.lowercase()?.let { isOfficial(it) } == true) roots.add(r) } } } catch (_: Throwable) {}
-            if (roots.isEmpty()) { rootInActiveWindow?.let { roots.add(it) } }
-            if (roots.isEmpty()) return
-            for (r in roots) collect(r, sb, 0)
-            val raw = sb.toString().lowercase()
-            if (raw.isEmpty()) return
-            val h = raw.hashCode()
-            val now = System.currentTimeMillis()
-            if (h == lastTextHash && now - lastTextTime < HASH_MS) return
-            lastTextHash = h; lastTextTime = now
-
-            val navMarkers = raw.contains("navighează") || raw.contains("navigheaza") ||
-                raw.contains("recalculeaz") || raw.contains("ieșirea") || raw.contains("iesirea") ||
-                raw.contains("limita") || raw.contains("limită") || raw.contains("se caută curse") ||
-                raw.contains("se cauta curse")
-            val hasAcceptConfirm = raw.contains("accept") || raw.contains("confirm") || raw.contains("selecteaz")
-            val looksOffer = !navMarkers && (hasAcceptConfirm ||
-                (raw.contains("km") && raw.contains("min") && (raw.contains("ron") || raw.contains("lei")) && raw.length < 700))
-            if (!looksOffer && raw.contains("km")) log("SCREEN $pkg: " + raw.replace('\n', '|').take(300))
-            if (looksOffer) {
-                val parsed = OfferParser.parse(raw, avgSpeed())
-                if (parsed == null) log("NEPARSAT $pkg: " + raw.replace('\n', '|').take(300))
-                if (parsed != null) {
-                    val offer = parsed.copy(platform = platform)
-                    val key = "${offer.priceRon}|${offer.pickupKm}|${offer.tripKm}"
-                    val justSaved = Math.abs(offer.priceRon - lastSavedPrice) < 0.05f &&
-                        Math.abs(offer.pickupKm + offer.tripKm - lastSavedKm) < 0.05f && now - lastSavedAt < DEDUP_MS
-                    if (!justSaved && (key != lastOfferKey || now - lastOfferAt > REOFFER_MS)) {
-                        val old = pendingOffer
-                        if (old != null && key != lastOfferKey) saveRejected(old)
-                        lastOfferKey = key; lastOfferAt = now
-                        pendingOffer = offer; pendingAt = now; pendingRaw = raw
-                        log("OFERTA: $key [$platform]")
-                        showOverlay(Calc.compute(this, offer))
-                        handler.postDelayed({
-                            if (pendingOffer === offer) { saveRejected(offer); pendingOffer = null }
-                        }, REJECT_MS)
-                    }
-                }
-            }
-        } catch (e: Throwable) { log("EVT ERR: ${e.message?.take(60)}") }
-    }
-
-    private fun saveRejected(o: OfferParser.Offer) {
-        try {
-            val r = Calc.compute(this, o)
-            val line = "${System.currentTimeMillis()},${o.priceRon},${o.pickupKm},${o.tripKm},${r.grossPerKm},${r.totalMin},${r.netProfit},${if (r.level == 2) 1 else 0},${o.platform}"
-            openFileOutput("rejected.csv", MODE_APPEND).bufferedWriter().use { it.appendLine(line) }
-            log("REFUZAT: ${o.priceRon} RON [${o.platform}]")
-        } catch (_: Throwable) {}
-    }
-
-    private fun saveTrip(price: Float, pk: Float, tk: Float, now: Long, platform: String, offerTs: Long, payment: String) {
-        try {
-            if (Math.abs(price - lastSavedPrice) < 0.05f && Math.abs((pk + tk) - lastSavedKm) < 0.05f && now - lastSavedAt < 3000L) {
-                log("DUP SKIP ${price}RON")
-                return
-            }
-            val offer = OfferParser.Offer(price, pk, tk, pendingOffer?.pickupMinutes ?: 0, pendingOffer?.tripMinutes ?: 0, platform)
-            val r = Calc.compute(this, offer)
-            val ot = if (offerTs > 0L) offerTs else now
-            val line = "$now,$price,$pk,$tk,${r.grossPerKm},${r.totalMin},${r.totalExpenses},${r.netProfit},${r.commissionCut},${r.fuelCost},${r.extraCost},${platform},${ot},${r.level},${payment}"
-            openFileOutput("offers.csv", MODE_APPEND).bufferedWriter().use { it.appendLine(line) }
-            log("SALVAT: $price RON, ${pk + tk} km [$platform] [$payment]")
-            handler.post {
-                Toast.makeText(this@OfferReader, "Salvat: ${"%.2f".format(price)} RON", Toast.LENGTH_SHORT).show()
-                showSaveConfirm(r)
-            }
-        } catch (e: Throwable) { log("SAVE ERR: ${e.message?.take(60)}") }
-    }
-
-    private fun showSaveConfirm(r: Calc.Result) {
-        try {
-            removeOverlay()
-            val d = resources.displayMetrics.density
-            val c = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                background = GradientDrawable().apply { setColor(Color.parseColor("#EE111111")); cornerRadius = 20f * d; setStroke((4 * d).toInt(), Calc.GREEN) }
-                setPadding((14 * d).toInt(), (10 * d).toInt(), (14 * d).toInt(), (10 * d).toInt())
-            }
-            c.addView(TextView(this).apply { text = "Salvat"; setTextColor(Calc.GREEN); textSize = 15f; typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER })
-            c.addView(TextView(this).apply { text = "%.2f RON · %.1f km".format(r.priceRon, r.totalKm); setTextColor(Color.WHITE); textSize = 12f; gravity = Gravity.CENTER })
-            val t = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
-            val p = WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, t, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT)
-            p.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL; p.y = (150 * d).toInt()
-            wm.addView(c, p); overlay = c; handler.postDelayed({ removeOverlay() }, 3000L)
-        } catch (_: Throwable) {}
-    }
-
-    private fun avgSpeed(): Float {
-        val v = getSharedPreferences("cfg", MODE_PRIVATE).getFloat("avgSpeedKmh", 25f)
-        return if (v >= 5f) v else 25f
-    }
-    private fun collect(n: AccessibilityNodeInfo?, b: StringBuilder, d: Int) {
-        if (n == null || d > 40 || b.length > 20000) return
-        n.text?.toString()?.trim()?.let { if (it.isNotEmpty()) b.append(it).append('\n') }
-        n.contentDescription?.toString()?.trim()?.let { if (it.isNotEmpty()) b.append(it).append('\n') }
-        for (i in 0 until n.childCount) collect(n.getChild(i), b, d + 1)
-    }
-    private fun speak(r: Calc.Result) {
-        val mode = getSharedPreferences("cfg", MODE_PRIVATE).getInt("ttsMode", 1)
-        val ok = when (mode) { 1 -> true; 2 -> r.level == 2; 3 -> r.level == 0; else -> false }
-        if (!ok) return
-        try { tts?.speak(r.speech, TextToSpeech.QUEUE_FLUSH, null, "o") } catch (_: Throwable) {}
-    }
-    private fun vibrate(level: Int) {
-        try {
-            val v = vibrator ?: return
-            val ms = when (level) { 2 -> 120L; 1 -> 250L; else -> 500L }
-            if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE)) else @Suppress("DEPRECATION") v.vibrate(ms)
-        } catch (_: Throwable) {}
-    }
-
-    private fun showOverlay(r: Calc.Result) {
-        try {
-            removeOverlay()
-            val d = resources.displayMetrics.density
-            fun dp(v: Int): Int = (v * d).toInt()
-            val c = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                background = GradientDrawable().apply { setColor(Color.parseColor("#F2000000")); cornerRadius = 22f * d; setStroke(dp(5), r.color) }
-                setPadding(dp(12), dp(10), dp(12), dp(10))
-                setOnTouchListener(dragListener()); elevation = 18f
-            }
-            val hr = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-            hr.addView(TextView(this).apply {
-                text = "${r.platform} · ${r.label}"; setTextColor(Color.BLACK); textSize = 18f; typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER
-                setPadding(dp(10), dp(4), dp(10), dp(4))
-                background = GradientDrawable().apply { setColor(r.color); cornerRadius = 12f * d }
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            })
-            hr.addView(TextView(this).apply { text = "X"; setTextColor(Color.parseColor("#AAAAAA")); textSize = 18f; setPadding(dp(12), 0, dp(4), 0); setOnClickListener { removeOverlay() } })
-            c.addView(hr)
-
-            fun col(big: String, small: String): LinearLayout {
-                val box = LinearLayout(this@OfferReader)
-                box.orientation = LinearLayout.VERTICAL
-                box.gravity = Gravity.CENTER
-                box.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-                val b = TextView(this@OfferReader)
-                b.text = big; b.setTextColor(r.color); b.textSize = 38f; b.typeface = Typeface.DEFAULT_BOLD; b.gravity = Gravity.CENTER
-                val s = TextView(this@OfferReader)
-                s.text = small; s.setTextColor(Color.parseColor("#BBBBBB")); s.textSize = 12f; s.gravity = Gravity.CENTER
-                box.addView(b); box.addView(s)
-                return box
-            }
-            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(0, dp(8), 0, dp(4)) }
-            row.addView(col("%.2f".format(r.grossPerKm), "RON/km"))
-            row.addView(col("%.0f".format(r.netProfit), "RĂMÂNE"))
-            c.addView(row)
-
-            val hour = if (r.grossPerHour > 0f) "RON/oră: %.0f  ·  ".format(r.grossPerHour) else ""
-            c.addView(TextView(this).apply {
-                text = hour + "%.1f km · %d min · %.2f RON".format(r.totalKm, r.totalMin, r.priceRon)
-                setTextColor(Color.WHITE); textSize = 13f; gravity = Gravity.CENTER
-            })
-            c.addView(TextView(this).apply {
-                text = "Cheltuieli: %.0f RON".format(r.totalExpenses) + if (r.longPickup) "   ⚠ Preluare lungă" else ""
-                setTextColor(Color.parseColor(if (r.longPickup) "#FFB74D" else "#AAAAAA")); textSize = 12f; gravity = Gravity.CENTER
-            })
-
-            val t = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
-            val p = WindowManager.LayoutParams(dp(320), WindowManager.LayoutParams.WRAP_CONTENT, t, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT)
-            p.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL; p.y = dp(90)
-            wm.addView(c, p); overlay = c; c.tag = p
-            handler.postDelayed(autoDismiss, 25_000L)
-            speak(r); vibrate(r.level)
-        } catch (_: Throwable) {}
-    }
-
-    private fun dragListener(): View.OnTouchListener {
-        var sx = 0; var sy = 0; var tx = 0f; var ty = 0f; var mv = false
-        return View.OnTouchListener { v, e ->
-            val p = v.tag as? WindowManager.LayoutParams ?: return@OnTouchListener false
-            when (e.action) {
-                MotionEvent.ACTION_DOWN -> { sx = p.x; sy = p.y; tx = e.rawX; ty = e.rawY; mv = false; true }
-                MotionEvent.ACTION_MOVE -> {
-                    val dx = (e.rawX - tx).toInt(); val dy = (e.rawY - ty).toInt()
-                    if (dx * dx + dy * dy > 100) mv = true
-                    if (mv) { p.x = sx + dx; p.y = sy + dy; try { wm.updateViewLayout(v, p) } catch (_: Exception) {} }
-                    true
-                }
-                MotionEvent.ACTION_UP -> { if (!mv) removeOverlay(); true }
-                else -> false
-            }
-        }
-    }
-    private fun removeOverlay() {
-        try { handler.removeCallbacks(autoDismiss); overlay?.let { try { wm.removeView(it) } catch (_: Exception) {} }; overlay = null } catch (_: Throwable) {}
-    }
-
-    fun showSideBar() {
-        if (sideBarView != null) return
-        try {
-            val d = resources.displayMetrics.density
-            val bar = View(this).apply {
-                background = GradientDrawable().apply { shape = GradientDrawable.RECTANGLE; setColor(Color.parseColor("#80D32F2F")); cornerRadii = floatArrayOf(0f, 6f * d, 6f * d, 0f, 0f, 6f * d, 6f * d, 0f) }
-                setOnClickListener { toggleSidePanel() }; setOnTouchListener(barDrag())
-            }
-            val t = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
-            val p = WindowManager.LayoutParams((6 * d).toInt(), (180 * d).toInt(), t, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL, PixelFormat.TRANSLUCENT)
-            p.gravity = Gravity.START or Gravity.CENTER_VERTICAL
-            wm.addView(bar, p); sideBarView = bar; bar.tag = p
-        } catch (_: Throwable) {}
-    }
-
-    private fun barDrag(): View.OnTouchListener {
-        var sy = 0; var ty = 0f; var mv = false
-        return View.OnTouchListener { v, e ->
-            val p = v.tag as? WindowManager.LayoutParams ?: return@OnTouchListener false
-            when (e.action) {
-                MotionEvent.ACTION_DOWN -> { sy = p.y; ty = e.rawY; mv = false; true }
-                MotionEvent.ACTION_MOVE -> { val dy = (e.rawY - ty).toInt(); if (Math.abs(dy) > 15) mv = true; if (mv) { p.y = sy + dy; try { wm.updateViewLayout(v, p) } catch (_: Exception) {} }; true }
-                MotionEvent.ACTION_UP -> { if (!mv) v.performClick(); true }
-                else -> false
-            }
-        }
-    }
-
-    private fun toggleSidePanel() {
-        if (sidePanelView != null) { removeSidePanel(); return }
-        try {
-            val d = resources.displayMetrics.density
-            val p = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                background = GradientDrawable().apply { setColor(Color.parseColor("#F0111111")); cornerRadius = 20f * d; setStroke((2 * d).toInt(), Calc.GREEN) }
-                setPadding((16 * d).toInt(), (16 * d).toInt(), (16 * d).toInt(), (16 * d).toInt())
-            }
-            p.addView(TextView(this).apply { text = "ProfitRide Activ"; setTextColor(Calc.GREEN); textSize = 16f; typeface = Typeface.DEFAULT_BOLD; setPadding(0, 0, 0, (10 * d).toInt()) })
-            p.addView(TextView(this).apply { text = lastInfo(); setTextColor(Color.WHITE); textSize = 12f; typeface = Typeface.MONOSPACE; setPadding(0, 0, 0, (14 * d).toInt()) })
-            fun addBtn(txt: String, c: Int, a: () -> Unit) {
-                p.addView(Button(this).apply { text = txt; setTextColor(Color.WHITE); textSize = 13f; background = GradientDrawable().apply { setColor(c); cornerRadius = 30f * d }; setOnClickListener { a() } })
-            }
-            addBtn("Sumar", Color.parseColor("#9C27B0")) { removeSidePanel(); try { startActivity(Intent(this, SummaryActivity::class.java).putExtra("PERIOADA", "DAY").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }
-            addBtn("Curse azi", Color.parseColor("#009688")) { removeSidePanel(); try { startActivity(Intent(this, TripsActivity::class.java).putExtra("PERIOADA", "DAY").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }
-            addBtn("Setari", Color.parseColor("#2196F3")) { removeSidePanel(); try { startActivity(Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }
-            addBtn("Opreste", Color.parseColor("#B71C1C")) { isStopped = true; removeSidePanel(); removeSideBar() }
-            val t = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
-            val lp = WindowManager.LayoutParams((280 * d).toInt(), WindowManager.LayoutParams.WRAP_CONTENT, t, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT)
-            lp.gravity = Gravity.START or Gravity.CENTER_VERTICAL; lp.x = (20 * d).toInt()
-            wm.addView(p, lp); sidePanelView = p
-            handler.postDelayed({ removeSidePanel() }, 15000L)
-        } catch (_: Throwable) {}
-    }
-
-    private fun lastInfo(): String {
-        return try {
-            val t = Trips.readAll(this).first.lastOrNull() ?: return "Nicio cursa."
-            val st = Trips.stats(this, "DAY")
-            "Ultima [${t.platform}]:\nTarif: ${"%.2f".format(t.price)} RON\nKm: ${"%.1f".format(t.pk + t.tk)}\nRON/km: ${"%.2f".format(t.gross)}\nNet: ${"%.2f".format(t.net)}\n--\nAzi: ${"%.0f".format(st.netAfterFixed)} RON (${st.count} curse)"
-        } catch (_: Exception) { "Nicio cursa." }
-    }
-
-    private fun removeSidePanel() { try { sidePanelView?.let { wm.removeView(it) } } catch (_: Throwable) {}; sidePanelView = null }
-    private fun removeSideBar() { try { sideBarView?.let { wm.removeView(it) } } catch (_: Throwable) {}; sideBarView = null }
-
-    override fun onInterrupt() { removeOverlay(); removeSideBar(); removeSidePanel() }
-    override fun onDestroy() {
-        instance = null
-        removeOverlay(); removeSideBar(); removeSidePanel()
-        try { unregisterReceiver(screenOff) } catch (_: Throwable) {}
-        try { tts?.stop(); tts?.shutdown() } catch (_: Throwable) {}
-        tts = null; super.onDestroy()
-    }
-}
-''')
-
-# activity_summary.xml: adaugam cercul bun/mediu/slab + cash vs card
-def platsplit(prefix, label, color):
-    return (f'<LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" {CARD} android:padding="12dp" android:layout_margin="4dp">'
-            f'<TextView android:text="{label}" android:textColor="{color}" android:textStyle="bold" android:textSize="12sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
-            f'<TextView android:id="@+id/tv{prefix}Total" android:text="-" android:textColor="@color/text_primary" android:textSize="22sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
-            f'<TextView android:id="@+id/tv{prefix}Detail" android:text="" android:textColor="@color/text_secondary" android:textSize="11sp" android:layout_marginTop="4dp" {LP}/></LinearLayout>')
-
-quality_block = (
-    '<LinearLayout android:orientation="horizontal" ' + LP + ' ' + CARD + ' android:padding="14dp" android:layout_marginBottom="10dp" android:gravity="center_vertical">'
-    + '<ro.profitride.QualityDonutView android:id="@+id/qualityDonut" android:layout_width="110dp" android:layout_height="110dp"/>'
-    + '<LinearLayout android:orientation="vertical" android:layout_marginLeft="16dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content">'
-    + '<LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp" ' + LP + '>'
-    + '<View android:background="@color/accent_green" android:layout_width="10dp" android:layout_height="10dp" android:layout_marginRight="8dp"/>'
-    + '<TextView android:id="@+id/tvGoodCount" android:textColor="@color/text_primary" android:textSize="13sp" ' + LP + '/></LinearLayout>'
-    + '<LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp" ' + LP + '>'
-    + '<View android:background="@color/text_secondary" android:layout_width="10dp" android:layout_height="10dp" android:layout_marginRight="8dp"/>'
-    + '<TextView android:id="@+id/tvMediumCount" android:textColor="@color/text_primary" android:textSize="13sp" ' + LP + '/></LinearLayout>'
-    + '<LinearLayout android:orientation="horizontal" android:gravity="center_vertical" ' + LP + '>'
-    + '<View android:background="@color/accent_red" android:layout_width="10dp" android:layout_height="10dp" android:layout_marginRight="8dp"/>'
-    + '<TextView android:id="@+id/tvBadCount" android:textColor="@color/text_primary" android:textSize="13sp" ' + LP + '/></LinearLayout>'
-    + '</LinearLayout></LinearLayout>'
-)
-
-w('app/src/main/res/layout/activity_summary.xml',
-  '<?xml version="1.0" encoding="utf-8"?>\n<ScrollView ' + NS + ' android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_gradient">'
-  '<LinearLayout android:orientation="vertical" android:padding="16dp" ' + LP + '>'
-  + head('Sumar', 'tvSummaryTitle')
-  + goalcard('tvSumGoal', 'pbSumGoal', 'tvSumGoalInfo', '0dp')
-  + quality_block
-  + '<LinearLayout android:id="@+id/calendarBox" android:orientation="vertical" ' + LP + ' ' + CARD + ' android:padding="12dp" android:layout_marginBottom="10dp" android:visibility="gone">'
-  + '<TextView android:id="@+id/tvCalendarMonth" android:textColor="@color/text_primary" android:textStyle="bold" android:textSize="14sp" android:layout_marginBottom="8dp" ' + LP + '/>'
-  + '<ro.profitride.CalendarGridView android:id="@+id/calendarGrid" android:layout_width="match_parent" android:layout_height="wrap_content"/>'
-  + '<TextView android:id="@+id/tvBestDay" android:textColor="@color/accent_green" android:textSize="12sp" android:layout_marginTop="8dp" ' + LP + '/>'
-  + '</LinearLayout>'
-  + '<LinearLayout android:orientation="horizontal" ' + LP + '>' + stat('tvStatRev', 'VENITURI') + stat('tvStatNet', 'PROFIT NET') + stat('tvStatHour', 'RON / ORĂ') + '</LinearLayout>'
-  + '<LinearLayout android:orientation="vertical" ' + LP + ' ' + CARD + ' android:padding="12dp" android:layout_marginTop="6dp" android:layout_marginBottom="6dp">'
-  + '<TextView android:text="Încasări" android:textColor="@color/text_secondary" android:textSize="12sp" android:layout_marginBottom="4dp" ' + LP + '/>'
-  + '<TextView android:id="@+id/tvTotalIncasat" android:textColor="@color/accent_green" android:textSize="24sp" android:textStyle="bold" ' + LP + '/>'
-  + '<TextView android:id="@+id/tvCashCard" android:textColor="@color/text_secondary" android:textSize="12sp" android:layout_marginTop="4dp" ' + LP + '/>'
-  + '</LinearLayout>'
-  + '<LinearLayout android:orientation="horizontal" ' + LP + '>'
-  + platsplit('Bolt', 'BOLT', '@color/accent_green') + platsplit('Uber', 'UBER', '@color/text_primary')
-  + '</LinearLayout>'
-  + '<LinearLayout android:orientation="vertical" ' + LP + ' ' + CARD + ' android:padding="12dp" android:layout_marginTop="6dp" android:layout_marginBottom="10dp">'
-    '<TextView android:id="@+id/tvChartTitle" android:text="Profit net" android:textColor="@color/text_secondary" android:textSize="12sp" ' + LP + '/>'
-    '<ro.profitride.BarChartView android:id="@+id/chart" android:layout_width="match_parent" android:layout_height="170dp"/></LinearLayout>'
-  + '<TextView android:id="@+id/tvSummaryContent" android:textSize="14sp" android:textColor="@color/text_primary" android:fontFamily="monospace" ' + CARD + ' android:padding="16dp" android:lineSpacingExtra="4dp" ' + LP + '/>'
-  + btn('btnTrips', 'Lista curselor', '#009688', 14)
-  + btn('btnExport', 'Export / backup CSV', '#2196F3')
-  + btn('btnDeleteLast', 'Șterge ultima cursă', '#FF9800')
-  + btn('btnResetSummary', 'RESETEAZĂ', '#F44336')
-  + '</LinearLayout></ScrollView>')
-
-# SummaryActivity.kt: populam cercul bun/mediu/slab si defalcarea cash/card
-w('app/src/main/java/ro/profitride/SummaryActivity.kt', r'''
-package ro.profitride
-import android.app.AlertDialog
-import android.content.Intent
-import android.content.SharedPreferences
-import android.content.res.ColorStateList
-import android.graphics.Color
-import android.os.Bundle
-import android.view.View
-import android.widget.Button
-import android.widget.ProgressBar
-import android.widget.TextView
-import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Locale
-
-class SummaryActivity : AppCompatActivity() {
-    private lateinit var period: String
-    private lateinit var prefs: SharedPreferences
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        try {
-            setContentView(R.layout.activity_summary)
-            period = intent.getStringExtra("PERIOADA") ?: "WEEK"
-            prefs = getSharedPreferences("cfg", MODE_PRIVATE)
-            findViewById<TextView>(R.id.tvSummaryTitle).text = when (period) {
-                "DAY" -> "Sumar zilnic"; "WEEK" -> "Sumar săptămânal"; "MONTH" -> "Sumar lunar"; "YEAR" -> "Sumar anual"; else -> "Sumar"
-            }
-            findViewById<Button>(R.id.btnTrips).setOnClickListener {
-                startActivity(Intent(this, TripsActivity::class.java).putExtra("PERIOADA", period))
-            }
-            findViewById<Button>(R.id.btnExport).setOnClickListener { export() }
-            findViewById<Button>(R.id.btnDeleteLast).setOnClickListener { deleteLast() }
-            findViewById<Button>(R.id.btnResetSummary).setOnClickListener {
-                AlertDialog.Builder(this).setTitle("Reset").setMessage("Ștergi datele din sumar?")
-                    .setPositiveButton("Da") { _, _ -> prefs.edit().putLong("reset_$period", System.currentTimeMillis()).apply(); load() }
-                    .setNegativeButton("Nu", null).show()
-            }
-        } catch (e: Exception) { finish() }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        try { load() } catch (_: Exception) {}
-    }
-
-    private fun load() {
-        val st = Trips.stats(this, period)
-        val (all, corrupt) = Trips.readAll(this)
-        val eff = Trips.effStart(this, period)
-        val list = all.filter { it.ts >= eff }
-        var com = 0f; var fuel = 0f; var wear = 0f; var exp = 0f
-        for (t in list) { com += t.com; fuel += t.fuel; wear += t.wear; exp += t.exp }
-        val avg = if (st.km > 0f) st.rev / st.km else 0f
-        val goal = prefs.getFloat("goalDaily", 500f)
-        val perDay = if (period == "DAY") st.netAfterFixed else if (st.days > 0) st.netAfterFixed / st.days else 0f
-        val pct = if (goal > 0f) perDay / goal * 100f else 0f
-
-        findViewById<TextView>(R.id.tvSumGoal).text =
-            if (period == "DAY") "Obiectiv azi: %.0f / %.0f RON".format(perDay, goal)
-            else "Medie pe zi lucrată: %.0f / %.0f RON".format(perDay, goal)
-        findViewById<ProgressBar>(R.id.pbSumGoal).let {
-            it.progress = pct.toInt().coerceIn(0, 100)
-            it.progressTintList = ColorStateList.valueOf(if (pct >= 100f) Calc.GREEN else Color.parseColor("#2196F3"))
-        }
-        findViewById<TextView>(R.id.tvSumGoalInfo).text = if (goal <= 0f) "Setează un obiectiv în Setări" else "%.0f%% din obiectiv".format(pct)
-
-        // cerc curse bune/medii/slabe
-        val lc = Trips.levelCounts(this, period)
-        findViewById<QualityDonutView>(R.id.qualityDonut).setCounts(lc.good, lc.medium, lc.bad)
-        findViewById<TextView>(R.id.tvGoodCount).text = "Bune: ${lc.good}"
-        findViewById<TextView>(R.id.tvMediumCount).text = "Medii: ${lc.medium}"
-        findViewById<TextView>(R.id.tvBadCount).text = "Slabe: ${lc.bad}"
-
-        // total incasat + cash vs card
-        val pay = Trips.paymentSplit(this, period)
-        findViewById<TextView>(R.id.tvTotalIncasat).text = "%.2f lei".format(st.rev)
-        val parts = ArrayList<String>()
-        if (pay.cash > 0f) parts.add("cash %.2f lei".format(pay.cash))
-        if (pay.card > 0f) parts.add("card %.2f lei".format(pay.card))
-        if (pay.unknown > 0f) parts.add("nedetectat %.2f lei".format(pay.unknown))
-        findViewById<TextView>(R.id.tvCashCard).text = if (parts.isEmpty()) "Nicio cursă în această perioadă" else parts.joinToString("  ·  ")
-
-        findViewById<TextView>(R.id.tvStatRev).text = "%.0f".format(st.rev)
-        findViewById<TextView>(R.id.tvStatNet).text = "%.0f".format(st.netAfterFixed)
-        findViewById<TextView>(R.id.tvStatHour).text = if (st.min > 0f) "%.0f".format(st.revH / (st.min / 60f)) else "-"
-
-        val plat = Trips.platformStats(this, period)
-        val bolt = plat["BOLT"]; val uber = plat["UBER"]
-        findViewById<TextView>(R.id.tvBoltTotal).text = "%.2f lei".format(bolt?.rev ?: 0f)
-        findViewById<TextView>(R.id.tvBoltDetail).text = if ((bolt?.count ?: 0) > 0)
-            "%d curse · %.2f lei/km".format(bolt!!.count, if (bolt.km > 0f) bolt.rev / bolt.km else 0f) else "fără curse"
-        findViewById<TextView>(R.id.tvUberTotal).text = "%.2f lei".format(uber?.rev ?: 0f)
-        findViewById<TextView>(R.id.tvUberDetail).text = if ((uber?.count ?: 0) > 0)
-            "%d curse · %.2f lei/km".format(uber!!.count, if (uber.km > 0f) uber.rev / uber.km else 0f) else "fără curse"
-
-        val calendarBox = findViewById<View>(R.id.calendarBox)
-        if (period == "MONTH") {
-            calendarBox.visibility = View.VISIBLE
-            val c = Calendar.getInstance()
-            val y = c.get(Calendar.YEAR); val m = c.get(Calendar.MONTH)
-            val monthStart = Calendar.getInstance().apply { set(y, m, 1, 0, 0, 0) }.timeInMillis
-            val monthEnd = Calendar.getInstance().apply { set(y, m, 1, 0, 0, 0); add(Calendar.MONTH, 1) }.timeInMillis
-            val daily = Trips.dailyNetForMonth(this, monthStart, monthEnd)
-            findViewById<CalendarGridView>(R.id.calendarGrid).setMonth(y, m, daily)
-            val monthFmt = SimpleDateFormat("LLLL yyyy", Locale("ro", "RO"))
-            findViewById<TextView>(R.id.tvCalendarMonth).text = monthFmt.format(c.time).replaceFirstChar { it.uppercase() }
-            val best = daily.maxByOrNull { it.value }
-            findViewById<TextView>(R.id.tvBestDay).text = if (best != null) "Cea mai bună zi: %d · %.2f lei".format(best.key, best.value) else "Nicio cursă luna aceasta încă"
-        } else {
-            calendarBox.visibility = View.GONE
-        }
-
-        val rej = Trips.readRejected(this, eff)
-        val rejGood = rej.filter { it.good }
-        val missed = rejGood.sumOf { it.net.toDouble() }.toFloat()
-
-        val sb = StringBuilder()
-        sb.append("CURSE: ${list.size}   ZILE: ${st.days}\n")
-        sb.append("KM: ${"%.1f".format(st.km)}\n")
-        sb.append("Tarif mediu: ${"%.2f".format(avg)} RON/km\n")
-        if (st.min > 0f) sb.append("RON/oră: ${"%.2f".format(st.revH / (st.min / 60f))}\n")
-        sb.append("----------\nCHELTUIELI\n")
-        sb.append("Comision: ${"%.2f".format(com)}\n")
-        sb.append("Combustibil: ${"%.2f".format(fuel)}\n")
-        sb.append("Uzură: ${"%.2f".format(wear)}\n")
-        sb.append("Fixe: ${"%.2f".format(st.fixed)}\n")
-        sb.append("Total: ${"%.2f".format(exp + st.fixed)} RON\n")
-        sb.append("----------\n")
-        sb.append("PROFIT NET: ${"%.2f".format(st.netAfterFixed)} RON\n")
-        sb.append("----------\n")
-        sb.append("OFERTE REFUZATE: ${rej.size}\n")
-        sb.append("Bune ratate: ${rejGood.size} (~${"%.0f".format(missed)} RON net)")
-        if (corrupt > 0) sb.append("\n⚠ $corrupt linii corupte")
-        findViewById<TextView>(R.id.tvSummaryContent).text = sb.toString()
-
-        buildChart()
-    }
-
-    private fun buildChart() {
-        val chart = findViewById<BarChartView>(R.id.chart) ?: return
-        val trips = Trips.readAll(this).first
-        val fixed = prefs.getFloat("fixedDaily", 0f)
-        val n = if (period == "YEAR") 12 else if (period == "MONTH") 30 else 7
-        val vals = FloatArray(n)
-        val daySets = Array(n) { HashSet<Int>() }
-        val labels = Array(n) { "" }
-        val title: String
-        if (period == "YEAR") {
-            title = "Profit net pe luni (anul acesta)"
-            for (i in 0 until n) labels[i] = (i + 1).toString()
-            val y = Calendar.getInstance().get(Calendar.YEAR)
-            for (t in trips) {
-                val c = Calendar.getInstance()
-                c.timeInMillis = t.ts
-                if (c.get(Calendar.YEAR) == y) {
-                    val i = c.get(Calendar.MONTH)
-                    vals[i] += t.net
-                    daySets[i].add(Trips.dayKey(t.ts))
-                }
-            }
-        } else {
-            title = if (n == 7) "Profit net pe zile (ultimele 7 zile)" else "Profit net pe zile (ultimele 30 de zile)"
-            val starts = LongArray(n)
-            val fmt = SimpleDateFormat(if (n == 7) "EE" else "d", Locale.getDefault())
-            for (i in 0 until n) {
-                val c = Calendar.getInstance()
-                c.set(Calendar.HOUR_OF_DAY, 0); c.set(Calendar.MINUTE, 0); c.set(Calendar.SECOND, 0); c.set(Calendar.MILLISECOND, 0)
-                c.add(Calendar.DAY_OF_YEAR, -(n - 1 - i))
-                starts[i] = c.timeInMillis
-                labels[i] = if (n == 7 || i % 5 == 4 || i == n - 1) fmt.format(c.time) else ""
-            }
-            for (t in trips) {
-                var idx = -1
-                for (i in n - 1 downTo 0) { if (t.ts >= starts[i]) { idx = i; break } }
-                if (idx >= 0) {
-                    vals[idx] += t.net
-                    daySets[idx].add(Trips.dayKey(t.ts))
-                }
-            }
-        }
-        for (i in 0 until n) vals[i] -= fixed * daySets[i].size
-        findViewById<TextView>(R.id.tvChartTitle).text = title
-        chart.setData(vals, labels)
-    }
-
-    private fun export() {
-        try {
-            val txt = try { openFileInput("offers.csv").bufferedReader().use { it.readText() } } catch (_: Exception) { "" }
-            if (txt.isBlank()) { Toast.makeText(this, "Nu există curse de exportat", Toast.LENGTH_SHORT).show(); return }
-            val header = "timestamp,tarif,km_preluare,km_cursa,ron_per_km,minute,cheltuieli,profit_net,comision,combustibil,uzura,platforma,offer_ts,nivel,plata\n"
-            val i = Intent(Intent.ACTION_SEND)
-            i.type = "text/plain"
-            i.putExtra(Intent.EXTRA_SUBJECT, "ProfitRide - export curse")
-            i.putExtra(Intent.EXTRA_TEXT, header + txt)
-            startActivity(Intent.createChooser(i, "Export curse"))
-        } catch (_: Exception) {}
-    }
-
-    private fun deleteLast() {
-        val last = Trips.readAll(this).first.maxByOrNull { it.ts }
-        if (last == null) { Toast.makeText(this, "Nu există curse", Toast.LENGTH_SHORT).show(); return }
-        AlertDialog.Builder(this).setTitle("Șterge ultima cursă")
-            .setMessage("Ștergi cursa de %.2f RON (%.1f km)?".format(last.price, last.pk + last.tk))
-            .setPositiveButton("Da") { _, _ -> Trips.deleteLine(this, last.line); load() }
-            .setNegativeButton("Nu", null).show()
-    }
-}
