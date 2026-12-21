@@ -148,9 +148,7 @@ w('app/src/main/res/drawable/bg_gradient.xml', '''
     <item>
         <shape><gradient android:startColor="@color/bg_start" android:endColor="@color/bg_end" android:angle="270"/></shape>
     </item>
-    <item>
-        <bitmap android:src="@drawable/bg_grid" android:tileModeX="repeat" android:tileModeY="repeat" android:gravity="fill"/>
-    </item>
+    <item android:drawable="@drawable/bg_grid" android:gravity="fill"/>
 </layer-list>
 ''')
 
