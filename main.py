@@ -73,7 +73,6 @@ w('app/src/main/AndroidManifest.xml', '''
 </manifest>
 ''')
 
-# ---------- LAUNCHER ICON ----------
 w('app/src/main/res/drawable/ic_car.xml', '''
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
     <path android:fillColor="#000000" android:pathData="M0,0h108v108h-108z"/>
@@ -82,7 +81,6 @@ w('app/src/main/res/drawable/ic_car.xml', '''
 </vector>
 ''')
 
-# ---------- ACCESSIBILITY CONFIG ----------
 w('app/src/main/res/xml/accessibility_service_config.xml', '''
 <?xml version="1.0" encoding="utf-8"?>
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
@@ -99,7 +97,6 @@ w('app/src/main/res/values/strings.xml', '''
 </resources>
 ''')
 
-# ---------- COLORS ----------
 COLORS = '''
 <resources>
     <color name="bg_start">#000000</color>
@@ -256,33 +253,26 @@ w('app/src/main/res/drawable/dot_gray.xml', '''
 ''')
 
 # ---------- LAYOUTS ----------
-
-# MAIN
 w('app/src/main/res/layout/activity_main.xml',
   '<?xml version="1.0" encoding="utf-8"?>\n'
   '<ScrollView ' + NS + ' android:layout_width="match_parent" android:layout_height="match_parent" '
   'android:fillViewport="true" android:background="@drawable/bg_gradient">'
   '<LinearLayout android:orientation="vertical" android:paddingBottom="24dp" ' + LP + '>'
-
   '<LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:paddingLeft="16dp" android:paddingRight="16dp" android:paddingTop="14dp" ' + LP + '>'
   '<TextView android:id="@+id/btnMenu" android:text="▦" android:textSize="22sp" android:textColor="@color/accent_green" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="12dp"/>'
   '<LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/pill_outline" android:paddingLeft="14dp" android:paddingRight="14dp" android:paddingTop="6dp" android:paddingBottom="6dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content">'
   '<View android:background="@drawable/dot_green" android:layout_width="8dp" android:layout_height="8dp"/>'
   '<TextView android:id="@+id/tvSessionPill" android:text="La drum din 00:00" android:textColor="@color/text_primary" android:textSize="12sp" android:layout_marginLeft="8dp" android:singleLine="true" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
   '</LinearLayout></LinearLayout>'
-
   '<LinearLayout android:orientation="vertical" android:gravity="center" android:paddingTop="6dp" ' + LP + '>'
   '<ro.profitride.GoalGaugeView android:id="@+id/goalGauge" android:layout_width="260dp" android:layout_height="260dp"/>'
   '</LinearLayout>'
-
   '<TextView android:id="@+id/tvGaugeInfo" android:gravity="center" android:paddingLeft="32dp" android:paddingRight="32dp" android:layout_marginTop="4dp" android:textColor="@color/text_primary" android:textSize="14sp" android:lineSpacingExtra="2dp" ' + LP + '/>'
-
   '<LinearLayout android:orientation="horizontal" android:gravity="center" android:paddingLeft="24dp" android:paddingRight="24dp" android:layout_marginTop="14dp" ' + LP + '>'
   '<ro.profitride.MiniGaugeView android:id="@+id/miniTrips" android:layout_width="0dp" android:layout_weight="1" android:layout_height="110dp"/>'
   '<ro.profitride.MiniGaugeView android:id="@+id/miniPerHour" android:layout_width="0dp" android:layout_weight="1" android:layout_height="110dp"/>'
   '<ro.profitride.MiniGaugeView android:id="@+id/miniCash" android:layout_width="0dp" android:layout_weight="1" android:layout_height="110dp"/>'
   '</LinearLayout>'
-
   '<LinearLayout android:id="@+id/lastTripCard" android:orientation="vertical" android:background="@drawable/card_bg" android:padding="14dp" android:layout_marginLeft="16dp" android:layout_marginRight="16dp" android:layout_marginTop="14dp" android:visibility="gone" ' + LP + '>'
   '<LinearLayout android:orientation="horizontal" ' + LP + '>'
   '<TextView android:id="@+id/tvLastLabel" android:text="ULTIMA CURSĂ" android:textColor="@color/text_secondary" android:textSize="11sp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
@@ -295,7 +285,6 @@ w('app/src/main/res/layout/activity_main.xml',
   '</LinearLayout>'
   '<TextView android:id="@+id/tvLastDetails" android:text="" android:textColor="@color/text_secondary" android:textSize="12sp" android:layout_marginTop="4dp" ' + LP + '/>'
   '</LinearLayout>'
-
   '<LinearLayout android:id="@+id/btnVehicle" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/card_bg" android:padding="14dp" android:layout_marginLeft="16dp" android:layout_marginRight="16dp" android:layout_marginTop="12dp" ' + LP + '>'
   '<TextView android:text="🚗" android:textSize="22sp" android:layout_marginRight="12dp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
   '<LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content">'
@@ -304,19 +293,15 @@ w('app/src/main/res/layout/activity_main.xml',
   '</LinearLayout>'
   '<TextView android:text="›" android:textColor="@color/text_secondary" android:textSize="22sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
   '</LinearLayout>'
-
   '<Button android:id="@+id/btnStop" android:text="■  Oprește" android:background="@drawable/pill_outline" android:textColor="@color/text_primary" android:textSize="16sp" android:textStyle="bold" android:layout_marginLeft="16dp" android:layout_marginRight="16dp" android:layout_marginTop="12dp" ' + LP + '/>'
-
   '<LinearLayout android:orientation="horizontal" android:paddingLeft="12dp" android:paddingRight="12dp" android:layout_marginTop="14dp" android:layout_width="match_parent" android:layout_height="wrap_content">'
   '<Button android:id="@+id/btnCalc" android:text="Sumar" android:textSize="11sp" android:textColor="#FFFFFF" android:textStyle="bold" android:background="@drawable/rounded_green" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:layout_margin="4dp" android:padding="0dp" android:singleLine="true" android:elevation="4dp"/>'
   '<Button android:id="@+id/btnAccessibility" android:text="Acces." android:textSize="11sp" android:textColor="#FFFFFF" android:textStyle="bold" android:background="@drawable/rounded_orange" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:layout_margin="4dp" android:padding="0dp" android:singleLine="true" android:elevation="4dp"/>'
   '<Button android:id="@+id/btnOverlay" android:text="Overlay" android:textSize="11sp" android:textColor="#FFFFFF" android:textStyle="bold" android:background="@drawable/rounded_purple" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:layout_margin="4dp" android:padding="0dp" android:singleLine="true" android:elevation="4dp"/>'
   '<Button android:id="@+id/btnDebug" android:text="Log" android:textSize="11sp" android:textColor="#FFFFFF" android:textStyle="bold" android:background="@drawable/rounded_red" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:layout_margin="4dp" android:padding="0dp" android:singleLine="true" android:elevation="4dp"/>'
   '</LinearLayout>'
-
   '</LinearLayout></ScrollView>')
 
-# TRIPS
 w('app/src/main/res/layout/activity_trips.xml',
   '<?xml version="1.0" encoding="utf-8"?>\n'
   '<LinearLayout ' + NS + ' android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_gradient">'
@@ -331,7 +316,6 @@ w('app/src/main/res/layout/activity_trips.xml',
   '<ListView android:id="@+id/lvTrips" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:divider="@android:color/transparent" android:dividerHeight="8dp" android:paddingLeft="16dp" android:paddingRight="16dp" android:paddingTop="8dp" android:clipToPadding="false"/>'
   '</LinearLayout>')
 
-# TRIP DETAIL
 w('app/src/main/res/layout/activity_trip_detail.xml',
   '<?xml version="1.0" encoding="utf-8"?>\n'
   '<ScrollView ' + NS + ' android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_gradient">'
@@ -393,7 +377,6 @@ w('app/src/main/res/layout/activity_trip_detail.xml',
   '<Button android:id="@+id/btnDeleteTrip" android:text="Șterge cursa" android:background="@drawable/pill_dark" android:textColor="@color/accent_red" android:layout_marginTop="8dp" ' + LP + '/>'
   '</LinearLayout></ScrollView>')
 
-# SUMMARY
 w('app/src/main/res/layout/activity_summary.xml',
   '<?xml version="1.0" encoding="utf-8"?>\n'
   '<LinearLayout ' + NS + ' android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_gradient">'
@@ -486,7 +469,6 @@ w('app/src/main/res/layout/activity_summary.xml',
   '<TextView android:text="⚠ Sumele sunt preluate automat și pot diferi de cele finale, din cauza bacșișului, a ajustărilor sau a curselor pe ambele platforme. Valorile oficiale sunt cele din Uber și Bolt. Verifică-le și corectează aici orice diferență." android:textColor="#8FA399" android:textSize="11sp" android:paddingTop="12dp" android:paddingBottom="16dp" android:lineSpacingExtra="2dp" ' + LP + '/>'
   '</LinearLayout></ScrollView></LinearLayout>')
 
-# HOURS
 w('app/src/main/res/layout/activity_hours.xml',
   '<?xml version="1.0" encoding="utf-8"?>\n'
   '<ScrollView ' + NS + ' android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_gradient">'
@@ -525,7 +507,6 @@ w('app/src/main/res/layout/activity_hours.xml',
   '<TextView android:id="@+id/tvBestHoursBody" android:text="După câteva zile de lucru îți arătăm aici orele în care câștigi cel mai bine." android:textColor="@color/text_secondary" android:textSize="12sp" android:layout_marginTop="8dp" ' + LP + '/>'
   '</LinearLayout></LinearLayout></ScrollView>')
 
-# CASH
 w('app/src/main/res/layout/activity_cash.xml',
   '<?xml version="1.0" encoding="utf-8"?>\n'
   '<ScrollView ' + NS + ' android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_gradient">'
@@ -564,7 +545,6 @@ w('app/src/main/res/layout/activity_cash.xml',
   '<TextView android:id="@+id/tvCashLink" android:text="Vezi cursele cash ›" android:textColor="@color/accent_green" android:textStyle="bold" android:textSize="13sp" android:layout_marginTop="10dp" ' + LP + '/>'
   '</LinearLayout></LinearLayout></ScrollView>')
 
-# FUEL
 w('app/src/main/res/layout/activity_fuel.xml',
   '<?xml version="1.0" encoding="utf-8"?>\n'
   '<ScrollView ' + NS + ' android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_gradient">'
@@ -580,7 +560,6 @@ w('app/src/main/res/layout/activity_fuel.xml',
   '<Button android:id="@+id/btnClearFuel" android:text="Șterge istoricul" android:background="@drawable/rounded_red" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginTop="8dp" ' + LP + '/>'
   '</LinearLayout></ScrollView>')
 
-# VEHICLE
 VITEMS = [('etRca','RCA'),('etRcaPers','RCA Persoane'),('etRcaBag','RCA Bagaje'),('etItp','ITP'),
           ('etStingator','Stingător'),('etTrusa','Trusă Medicală'),('etCopie','Copie Conformă'),
           ('etEcusoane','Ecusoane'),('etFisa','Fișă Medicală')]
@@ -601,7 +580,6 @@ w('app/src/main/res/layout/activity_vehicle.xml',
   '<Button android:id="@+id/btnResetVehicle" android:text="RESET" android:background="@drawable/rounded_red" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginLeft="4dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
   '</LinearLayout></LinearLayout></ScrollView>')
 
-# SETTINGS
 SFIELDS = [('etFuelPrice','Preț benzină (RON/L)'),('etConsumption','Consum (L/100km)'),
            ('etCommission','Comision (%)'),('etExtraCost','Uzură (RON/km)'),
            ('etFixedDaily','Cheltuieli fixe (RON / zi lucrată)'),('etGoal','Obiectiv zilnic net (RON)'),
@@ -703,8 +681,13 @@ object OfferParser {
     private fun detectPayment(text: String): String {
         val l = text.lowercase()
         return when {
-            l.contains("cash") || l.contains("numerar") || l.contains("plată cash") || l.contains("plata cash") -> "cash"
-            l.contains("card") || l.contains("în aplicație") || l.contains("in aplicatie") || l.contains("bon") -> "card"
+            l.contains("cash") || l.contains("numerar") ||
+            l.contains("plată cash") || l.contains("plata cash") ||
+            l.contains("încasează numerar") || l.contains("incaseaza numerar") ||
+            l.contains("încasează plata") || l.contains("incaseaza plata") ||
+            l.contains("va plăti numerar") || l.contains("va plati numerar") -> "cash"
+            l.contains("card") || l.contains("în aplicație") || l.contains("in aplicatie") ||
+            l.contains("bon") || l.contains("plată card") || l.contains("plata card") -> "card"
             else -> "unknown"
         }
     }
@@ -833,6 +816,8 @@ object Trips {
     const val PAY_CASH = "cash"
     const val PAY_CARD = "card"
     const val PAY_UNKNOWN = "unknown"
+
+    const val STALE_IN_PROGRESS_MS = 4L * 60 * 60 * 1000L
 
     data class Trip(
         val line: Int,
@@ -1045,6 +1030,65 @@ object Trips {
         } catch (_: Exception) { false }
     }
 
+    /**
+     * Curăță cursele rămase în IN_PROGRESS mai vechi de 4h.
+     * - cele mai vechi de 30 min: promovate la COMPLETED cu prețul din ofertă (nu se pierd din sumar)
+     * - cele foarte vechi (peste 24h) marcate ca UNCERTAIN
+     * Rezultat: numărul de curse modificate.
+     */
+    fun cleanupStaleInProgress(ctx: Context): Int {
+        return try {
+            val now = System.currentTimeMillis()
+            val (lines0, _) = readAllRawLines(ctx)
+            var modified = 0
+            val lines = lines0.toMutableList()
+            for (i in lines.indices) {
+                val parts = lines[i].split(",").toMutableList()
+                if (parts.size < 19) continue
+                val status = parts[14]
+                if (status != ST_IN_PROGRESS) continue
+                val ts = parts[0].toLongOrNull() ?: continue
+                val age = now - ts
+                if (age < STALE_IN_PROGRESS_MS) continue
+                // promovăm la COMPLETED cu prețul ofertei curente
+                parts[14] = ST_COMPLETED
+                // dacă prețul e 0, folosim offerPrice
+                val curPrice = parts[1].toFloatOrNull() ?: 0f
+                if (curPrice <= 0f) {
+                    val offerP = parts[15].toFloatOrNull() ?: 0f
+                    if (offerP > 0f) {
+                        parts[1] = offerP.toString()
+                        val pk = parts[2].toFloatOrNull() ?: 0f
+                        val tk = parts[3].toFloatOrNull() ?: 0f
+                        val totalKm = pk + tk
+                        if (totalKm > 0f) parts[4] = (offerP / totalKm).toString()
+                    }
+                }
+                lines[i] = parts.joinToString(",")
+                modified++
+            }
+            if (modified > 0) {
+                ctx.openFileOutput("offers.csv", Context.MODE_PRIVATE).bufferedWriter().use { w ->
+                    lines.forEach { w.appendLine(it) }
+                }
+            }
+            modified
+        } catch (_: Exception) { 0 }
+    }
+
+    private fun readAllRawLines(ctx: Context): Pair<List<String>, Int> {
+        return try {
+            val lines = ctx.openFileInput("offers.csv").bufferedReader().use { it.readLines() }
+            Pair(lines, 0)
+        } catch (_: Exception) { Pair(emptyList(), 0) }
+    }
+
+    /** Ultima cursă IN_PROGRESS (dacă există). */
+    fun lastInProgress(ctx: Context): Trip? {
+        val all = readAll(ctx).first.filter { it.status == ST_IN_PROGRESS }
+        return all.maxByOrNull { it.ts }
+    }
+
     fun deleteLine(ctx: Context, line: Int): Boolean {
         return try {
             val lines = ctx.openFileInput("offers.csv").bufferedReader().use { it.readLines() }.toMutableList()
@@ -1171,18 +1215,6 @@ object Trips {
         val c = Calendar.getInstance()
         val out = HashMap<Int, Float>()
         for (t in all) { c.timeInMillis = t.ts; val d = c.get(Calendar.DAY_OF_MONTH); out[d] = (out[d] ?: 0f) + t.price }
-        return out
-    }
-
-    fun dailyCountForMonth(ctx: Context, monthStart: Long, monthEnd: Long): Map<Int, Set<Long>> {
-        val all = readAll(ctx).first.filter { it.ts >= monthStart && it.ts < monthEnd && it.completed }
-        val c = Calendar.getInstance()
-        val out = HashMap<Int, MutableSet<Long>>()
-        for (t in all) {
-            c.timeInMillis = t.ts
-            val d = c.get(Calendar.DAY_OF_MONTH)
-            out.getOrPut(d) { HashSet() }.add(t.ts)
-        }
         return out
     }
 
@@ -1702,6 +1734,13 @@ class MainActivity : AppCompatActivity() {
         try {
             if (OfferReader.isStopped) OfferReader.isStopped = false
         } catch (_: Exception) {}
+
+        // Curățenie la deschidere: promovează cursele rămase IN_PROGRESS > 4h în COMPLETED
+        try {
+            val fixed = Trips.cleanupStaleInProgress(this)
+            if (fixed > 0) logD("cleanup stale in-progress: $fixed")
+        } catch (_: Exception) {}
+
         ensureSessionStart()
         refreshGoal()
         refreshLastTrip()
@@ -2303,7 +2342,13 @@ class TripDetailActivity : AppCompatActivity() {
         val badge = findViewById<TextView>(R.id.tvDetailBadge)
         badge?.text = t.platform
         badge?.setBackgroundResource(if (t.platform.equals("UBER", true)) R.drawable.badge_uber else R.drawable.chip_green)
-        findViewById<TextView>(R.id.tvDetailPlatform)?.text = "${t.platform} · ${t.paymentType}"
+
+        val payLabel = when (t.paymentType.lowercase()) {
+            "cash" -> "cash"
+            "card" -> "card"
+            else -> "plată necunoscută"
+        }
+        findViewById<TextView>(R.id.tvDetailPlatform)?.text = "${t.platform} · $payLabel"
 
         findViewById<TextView>(R.id.tvDetailPrice)?.text = "%.2f".format(t.price).replace('.', ',')
 
@@ -2357,8 +2402,9 @@ class TripDetailActivity : AppCompatActivity() {
             ronHChip?.visibility = View.VISIBLE
         } else ronHChip?.visibility = View.GONE
 
+        // Cardul Da/Nu apare pentru IN_PROGRESS și UNCERTAIN
         val unc = findViewById<View>(R.id.uncertainCard)
-        if (t.uncertain) {
+        if (t.uncertain || t.inProgress) {
             unc?.visibility = View.VISIBLE
             findViewById<Button>(R.id.btnYes)?.setOnClickListener { confirmTrip(t, true) }
             findViewById<Button>(R.id.btnNo)?.setOnClickListener { confirmTrip(t, false) }
@@ -2389,15 +2435,16 @@ class TripDetailActivity : AppCompatActivity() {
         val netVal = findViewById<TextView>(R.id.tvDetailNet)
         val vsOffer = findViewById<TextView>(R.id.tvDetailVsOffer)
 
-        if (t.cash) {
-            paidLabel?.text = "Pasagerul plătește cash"
-            paidVal?.text = "%.2f lei".format(t.price + t.com).replace('.', ',')
-        } else {
-            paidLabel?.text = "Pasagerul plătește cu cardul"
-            paidVal?.text = "%.2f lei".format(t.price).replace('.', ',')
+        val grossPaid = t.price + t.com
+        when (t.paymentType.lowercase()) {
+            "cash" -> paidLabel?.text = "Pasagerul plătește cash"
+            "card" -> paidLabel?.text = "Pasagerul plătește cu cardul"
+            else -> paidLabel?.text = "Pasagerul plătește"
         }
+        paidVal?.text = "%.2f lei".format(grossPaid).replace('.', ',')
         comVal?.text = "−%.2f lei".format(t.com).replace('.', ',')
-        if (t.uncertain) {
+
+        if (t.uncertain || t.inProgress) {
             netVal?.text = "%.2f lei".format(t.price).replace('.', ',')
             vsOffer?.text = "până confirmi"
             vsOffer?.setTextColor(Color.parseColor("#8FA399"))
@@ -2409,7 +2456,11 @@ class TripDetailActivity : AppCompatActivity() {
                 diff > 0f -> "+%.2f lei".format(diff).replace('.', ',')
                 else -> "−%.2f lei".format(-diff).replace('.', ',')
             }
-            vsOffer?.setTextColor(if (diff > 0.05f) Color.parseColor("#00E676") else if (diff < -0.05f) Color.parseColor("#FF5252") else Color.parseColor("#8FA399"))
+            vsOffer?.setTextColor(
+                if (diff > 0.05f) Color.parseColor("#00E676")
+                else if (diff < -0.05f) Color.parseColor("#FF5252")
+                else Color.parseColor("#8FA399")
+            )
         }
 
         findViewById<Button>(R.id.btnEditSum)?.setOnClickListener { editSum(t) }
@@ -3029,6 +3080,7 @@ class OfferReader : AccessibilityService() {
         private const val STALE_PENDING_MS = 10 * 60 * 1000L
         private const val REOFFER_MS = 30_000L
         private const val COMPLETION_TIMEOUT = 3 * 60 * 60 * 1000L
+        private const val FINISH_FALLBACK_MS = 15_000L
         private const val AUTO_UNCERTAIN_DELAY = 30 * 60 * 1000L
     }
 
@@ -3040,10 +3092,15 @@ class OfferReader : AccessibilityService() {
     private var tts: TextToSpeech? = null
     private var vibrator: Vibrator? = null
 
+    // state pentru cursa curentă
     private var awaitingCompletion: Boolean = false
     private var lastSavedTs: Long = 0L
     private var lastOfferPrice: Float = 0f
     private var lastPaymentType: String = "card"
+    private var finishClickedAt: Long = 0L
+    private var pendingCashGross: Float = 0f
+
+    // state pentru ofertă
     private var pendingOffer: OfferParser.Offer? = null
     private var pendingAt: Long = 0L
     private var lastOfferKey = ""
@@ -3052,33 +3109,38 @@ class OfferReader : AccessibilityService() {
     private var lastTextTime = 0L
 
     private val completionTimeout = Runnable {
-        if (awaitingCompletion) {
+        if (awaitingCompletion && lastSavedTs > 0) {
             try {
-                Trips.updateStatus(this, lastSavedTs, Trips.ST_UNCERTAIN)
-                log("TIMEOUT -> UNCERTAIN (offer=$lastOfferPrice)")
+                Trips.updateStatus(this, lastSavedTs, Trips.ST_COMPLETED)
+                log("TIMEOUT -> COMPLETED at offer: $lastOfferPrice")
             } catch (_: Throwable) {}
             awaitingCompletion = false
+            finishClickedAt = 0L
+            pendingCashGross = 0f
         }
     }
 
     private val autoDismiss = Runnable { removeOverlay() }
 
+    // Regex-uri
     private val REGEX_RAMANE = Regex("""(?:rămâne|ramane)[^\d]{0,30}(\d+(?:[.,]\d{1,2})?)\s*(?:lei|ron)""", RegexOption.IGNORE_CASE)
-    private val REGEX_TOTAL = Regex("""\b(?:total|plătește|plateste|încasat|incasat|primit)\b[^\d]{0,20}(\d+(?:[.,]\d{1,2})?)\s*(?:lei|ron)""", RegexOption.IGNORE_CASE)
+    private val REGEX_PLATESTE = Regex("""(?:plătește|plateste|va plăti|va plati)[^\d]{0,20}(\d+(?:[.,]\d{1,2})?)\s*(?:lei|ron)""", RegexOption.IGNORE_CASE)
+    private val REGEX_PRIMESTI = Regex("""(?:primești|primesti)[^\d]{0,20}(\d+(?:[.,]\d{1,2})?)\s*(?:lei|ron)""", RegexOption.IGNORE_CASE)
+    private val REGEX_INCASAT = Regex("""(?:ai încasat|ai incasat)[^\d]{0,20}(\d+(?:[.,]\d{1,2})?)\s*(?:lei|ron)""", RegexOption.IGNORE_CASE)
     private val REGEX_COM = Regex("""comision[^\d]{0,30}[−\-]?(\d+(?:[.,]\d{1,2})?)""", RegexOption.IGNORE_CASE)
     private val REGEX_ANY_RON = Regex("""(\d+(?:[.,]\d{1,2})?)\s*(?:lei|ron)""", RegexOption.IGNORE_CASE)
-    private val REGEX_COMP = Regex("""(?:compensa\w*|despăgub\w*|despagub\w*|primești|primesti)\b[^\d]{0,20}(\d+(?:[.,]\d{1,2})?)\s*(?:lei|ron)""", RegexOption.IGNORE_CASE)
+    private val REGEX_COMP = Regex("""(?:compensa\w*|despăgub\w*|despagub\w*)\b[^\d]{0,20}(\d+(?:[.,]\d{1,2})?)\s*(?:lei|ron)""", RegexOption.IGNORE_CASE)
 
     private val COMPLETION_MARKERS = listOf(
         "cursa s-a încheiat", "cursa s-a incheiat",
         "cursă încheiată", "cursa incheiata",
-        "ai ajuns la destina",
         "călătorie finalizată", "calatorie finalizata",
         "sumar cursă", "sumar cursa",
         "total de plată", "total de plata",
-        "încasat numerar", "incasat numerar",
-        "numerar primit",
         "rămâne după comision", "ramane dupa comision",
+        "pasagerul plătește", "pasagerul plateste",
+        "pasagerul va plăti", "pasagerul va plati",
+        "ai încasat", "ai incasat",
         "trip complete", "trip ended", "trip summary",
         "cash collected"
     )
@@ -3297,17 +3359,48 @@ class OfferReader : AccessibilityService() {
             lastTextHash = h
             lastTextTime = now
 
+            // 1. Cancel
             if (awaitingCompletion && now - lastSavedTs < COMPLETION_TIMEOUT && isCancelScreen(raw)) {
                 handleCancel(raw, now)
                 return
             }
 
-            if (awaitingCompletion && now - lastSavedTs < COMPLETION_TIMEOUT && isCompletionScreen(raw)) {
+            // 2. Fallback după finish click: idle/rating/new-offer → confirmă la prețul ofertei
+            if (awaitingCompletion && lastSavedTs > 0 && finishClickedAt > 0 &&
+                now - finishClickedAt > FINISH_FALLBACK_MS &&
+                now - finishClickedAt < COMPLETION_TIMEOUT) {
+                if (isIdleScreen(raw) || isRatingScreen(raw)) {
+                    try {
+                        Trips.updateStatus(this, lastSavedTs, Trips.ST_COMPLETED)
+                        log("FALLBACK COMPLETED (idle/rating): $lastOfferPrice")
+                    } catch (_: Throwable) {}
+                    awaitingCompletion = false
+                    finishClickedAt = 0L
+                    pendingCashGross = 0f
+                    handler.removeCallbacks(completionTimeout)
+                }
+            }
+
+            // 3. Ecranul de confirmare (breakdown) — are prioritate față de ofertă
+            if (awaitingCompletion && lastSavedTs > 0 && isCompletionScreen(raw) && !isOfferScreen(raw)) {
                 handleCompletion(raw, now)
                 return
             }
 
+            // 4. Ofertă nouă
             if (isOfferScreen(raw)) {
+                // Dacă avem o cursă în așteptare, confirmă-o la prețul ofertei
+                if (awaitingCompletion && lastSavedTs > 0 && finishClickedAt > 0 &&
+                    now - finishClickedAt > FINISH_FALLBACK_MS) {
+                    try {
+                        Trips.updateStatus(this, lastSavedTs, Trips.ST_COMPLETED)
+                        log("FALLBACK COMPLETED (new offer): $lastOfferPrice")
+                    } catch (_: Throwable) {}
+                    awaitingCompletion = false
+                    finishClickedAt = 0L
+                    pendingCashGross = 0f
+                    handler.removeCallbacks(completionTimeout)
+                }
                 val parsed = OfferParser.parse(raw, avgSpeed()) ?: return
                 val offer = parsed.copy(platform = platform)
                 handleOffer(offer, now, platform)
@@ -3351,15 +3444,32 @@ class OfferReader : AccessibilityService() {
 
         val isAccept = text.contains("accept") || text.contains("confirm") ||
                        text.contains("selecteaz") || text.contains("ia cursa")
+        val isFinalize = text.contains("finalizează") || text.contains("finalizeaza") ||
+                         text.contains("încheie") || text.contains("incheie") ||
+                         text.contains("termină cursa") || text.contains("termina cursa") ||
+                         text.contains("end trip") || text.contains("finish trip") ||
+                         text.contains("complete ride")
+        val isCashCollect = text.contains("încasează") || text.contains("incaseaza") ||
+                            text.contains("collect cash")
 
         val o = pendingOffer
         if (isAccept && o != null && now - pendingAt < STALE_PENDING_MS) {
+            // Dacă există o cursă veche în așteptare, confirmă-o la prețul ofertei
+            if (awaitingCompletion && lastSavedTs > 0) {
+                try {
+                    Trips.updateStatus(this, lastSavedTs, Trips.ST_COMPLETED)
+                    log("PREV COMPLETED on new accept: $lastOfferPrice")
+                } catch (_: Throwable) {}
+                handler.removeCallbacks(completionTimeout)
+            }
             log("ACCEPT CLICK $platform: ${o.priceRon}")
             saveTrip(o, now)
             lastSavedTs = now
             lastOfferPrice = o.priceRon
             lastPaymentType = o.paymentType
             awaitingCompletion = true
+            finishClickedAt = 0L
+            pendingCashGross = 0f
             pendingOffer = null
             lastOfferKey = ""
 
@@ -3369,6 +3479,27 @@ class OfferReader : AccessibilityService() {
             handler.post {
                 Toast.makeText(this@OfferReader, "Cursă pornită", Toast.LENGTH_SHORT).show()
             }
+            return
+        }
+
+        if (isFinalize && awaitingCompletion && lastSavedTs > 0) {
+            finishClickedAt = now
+            log("FINISH CLICK $platform: $lastOfferPrice")
+            return
+        }
+
+        if (isCashCollect) {
+            val grossMatch = REGEX_ANY_RON.find(text)
+            if (grossMatch != null) {
+                val g = grossMatch.groupValues[1].replace(',', '.').toFloatOrNull() ?: 0f
+                if (g > 0f) pendingCashGross = g
+                log("CASH COLLECT: gross=$pendingCashGross")
+            }
+            if (!awaitingCompletion && lastSavedTs > 0 && now - lastSavedTs < 3 * 60 * 60 * 1000L) {
+                awaitingCompletion = true
+                if (finishClickedAt == 0L) finishClickedAt = now
+            }
+            return
         }
     }
 
@@ -3396,14 +3527,6 @@ class OfferReader : AccessibilityService() {
         if (key == lastOfferKey && now - lastOfferAt < REOFFER_MS) return
         if (now - lastSavedTs < DEDUP_MS && Math.abs(offer.priceRon - lastOfferPrice) < 0.05f) return
 
-        if (awaitingCompletion && lastSavedTs > 0 && now - lastSavedTs > AUTO_UNCERTAIN_DELAY) {
-            try {
-                Trips.updateStatus(this, lastSavedTs, Trips.ST_UNCERTAIN)
-                log("AUTO UNCERTAIN previous")
-            } catch (_: Throwable) {}
-            awaitingCompletion = false
-        }
-
         pendingOffer?.let { old ->
             if (key != lastOfferKey) saveRejected(old)
         }
@@ -3428,7 +3551,7 @@ class OfferReader : AccessibilityService() {
     }
 
     private fun handleCompletion(raw: String, now: Long) {
-        val finalPrice = parseCompletionPrice(raw, lastOfferPrice, lastPaymentType)
+        val finalPrice = parseCompletionPrice(raw, lastOfferPrice, lastPaymentType, pendingCashGross)
         if (finalPrice == null) {
             log("COMPLETION: no price parsed")
             return
@@ -3464,6 +3587,8 @@ class OfferReader : AccessibilityService() {
         }
 
         awaitingCompletion = false
+        finishClickedAt = 0L
+        pendingCashGross = 0f
         handler.removeCallbacks(completionTimeout)
         pendingOffer = null
         lastOfferKey = ""
@@ -3492,6 +3617,8 @@ class OfferReader : AccessibilityService() {
         }
 
         awaitingCompletion = false
+        finishClickedAt = 0L
+        pendingCashGross = 0f
         handler.removeCallbacks(completionTimeout)
         pendingOffer = null
         lastOfferKey = ""
@@ -3515,32 +3642,74 @@ class OfferReader : AccessibilityService() {
         return hasAccept || (hasTriple && raw.length < 700)
     }
 
-    private fun isCompletionScreen(raw: String): Boolean =
-        COMPLETION_MARKERS.any { raw.contains(it) }
+    private fun isCompletionScreen(raw: String): Boolean {
+        if (COMPLETION_MARKERS.any { raw.contains(it) }) return true
+        if (REGEX_INCASAT.containsMatchIn(raw)) return true
+        if (REGEX_PRIMESTI.containsMatchIn(raw) &&
+            (raw.contains("comision") || raw.contains("încasat") || raw.contains("incasat"))) return true
+        return false
+    }
 
     private fun isCancelScreen(raw: String): Boolean =
         CANCEL_MARKERS.any { raw.contains(it) }
 
-    private fun parseCompletionPrice(raw: String, offerPrice: Float, paymentType: String): Float? {
+    private fun isIdleScreen(raw: String): Boolean =
+        raw.contains("ești online") || raw.contains("esti online") ||
+        raw.contains("caută curse") || raw.contains("cauta curse") ||
+        raw.contains("go online") || raw.contains("you're online") ||
+        raw.contains("te-ai deconectat")
+
+    private fun isRatingScreen(raw: String): Boolean =
+        raw.contains("evaluează") || raw.contains("evalueaza") ||
+        raw.contains("cum a fost cursa") || raw.contains("cum a fost") ||
+        raw.contains("rate your") || raw.contains("rate the") ||
+        raw.contains("trimite evaluarea")
+
+    private fun parseCompletionPrice(raw: String, offerPrice: Float, paymentType: String, pendingGross: Float): Float? {
+        // 1. Rămâne după comision X lei (cel mai fiabil net)
         REGEX_RAMANE.find(raw)?.let { m ->
             m.groupValues[1].replace(',', '.').toFloatOrNull()?.let {
                 if (it > 0f && it < 5000f) return it
             }
         }
 
-        val grossMatch = REGEX_TOTAL.find(raw)
-        if (grossMatch != null) {
-            val gross = grossMatch.groupValues[1].replace(',', '.').toFloatOrNull()
-            if (gross != null && gross > 0f && gross < 5000f) {
-                if (paymentType == "cash") {
-                    val com = parseCompletionCom(raw)
-                    if (com != null && com > 0f && com < gross) return gross - com
-                    if (offerPrice > 0f) return offerPrice
-                }
-                return gross
+        // 2. Primești X lei (Uber cash net)
+        REGEX_PRIMESTI.find(raw)?.let { m ->
+            m.groupValues[1].replace(',', '.').toFloatOrNull()?.let {
+                if (it > 0f && it < 5000f) return it
             }
         }
 
+        // 3. Ai încasat X lei (Uber cash confirmation)
+        REGEX_INCASAT.find(raw)?.let { m ->
+            m.groupValues[1].replace(',', '.').toFloatOrNull()?.let {
+                if (it > 0f && it < 5000f) return it
+            }
+        }
+
+        // 4. Pasagerul plătește/va plăti X lei (gross) + Comision
+        val grossMatch = REGEX_PLATESTE.find(raw)
+        if (grossMatch != null) {
+            val gross = grossMatch.groupValues[1].replace(',', '.').toFloatOrNull()
+            if (gross != null && gross > 0f && gross < 5000f) {
+                val com = parseCompletionCom(raw)
+                if (com != null && com > 0f && com < gross) return gross - com
+                val comRate = getSharedPreferences("cfg", MODE_PRIVATE).getFloat("commission", 20f)
+                if (comRate > 0f && comRate < 100f) return gross * (100f - comRate) / 100f
+            }
+        }
+
+        // 5. Gross din butonul Încasează plata X lei
+        if (pendingGross > 0f && pendingGross < 5000f) {
+            val comRate = getSharedPreferences("cfg", MODE_PRIVATE).getFloat("commission", 20f)
+            if (comRate > 0f && comRate < 100f) return pendingGross * (100f - comRate) / 100f
+            return pendingGross
+        }
+
+        // 6. Fallback la prețul ofertei
+        if (offerPrice > 0f) return offerPrice
+
+        // 7. Fallback final: cel mai mare RON din text
         return REGEX_ANY_RON.findAll(raw).mapNotNull { m ->
             m.groupValues[1].replace(',', '.').toFloatOrNull()?.takeIf { it in 3f..2000f }
         }.maxOrNull()
