@@ -360,7 +360,7 @@ w('app/src/main/res/layout/activity_trip_detail.xml',
   '</LinearLayout>'
   '<View android:background="@color/card_stroke" android:layout_marginTop="8dp" android:layout_marginBottom="8dp" android:layout_width="match_parent" android:layout_height="1px"/>'
   '<LinearLayout android:orientation="horizontal" ' + LP + '>'
-  '<TextView android:text="Comision Bolt și impozit reținut de Bolt" android:textColor="@color/text_primary" android:textSize="13sp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvDetailComLabel" android:text="Comision Bolt și impozit reținut de Bolt" android:textColor="@color/text_primary" android:textSize="13sp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
   '<TextView android:id="@+id/tvDetailCom" android:text="" android:textColor="@color/text_primary" android:textSize="14sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
   '</LinearLayout>'
   '<View android:background="@color/card_stroke" android:layout_marginTop="8dp" android:layout_marginBottom="8dp" android:layout_width="match_parent" android:layout_height="1px"/>'
@@ -685,7 +685,8 @@ object OfferParser {
             l.contains("plată cash") || l.contains("plata cash") ||
             l.contains("încasează numerar") || l.contains("incaseaza numerar") ||
             l.contains("încasează plata") || l.contains("incaseaza plata") ||
-            l.contains("va plăti numerar") || l.contains("va plati numerar") -> "cash"
+            l.contains("va plăti numerar") || l.contains("va plati numerar") ||
+            l.contains("colectează numerar") || l.contains("colecteaza numerar") -> "cash"
             l.contains("card") || l.contains("în aplicație") || l.contains("in aplicatie") ||
             l.contains("bon") || l.contains("plată card") || l.contains("plata card") -> "card"
             else -> "unknown"
@@ -737,6 +738,7 @@ object Calc {
     val GREEN = Color.parseColor("#00E676")
     val AMBER = Color.parseColor("#FFC107")
     val RED = Color.parseColor("#FF5252")
+    val GRAY = Color.parseColor("#5A6A63")
 
     data class Result(
         val text: String, val color: Int, val label: String, val level: Int,
@@ -800,7 +802,7 @@ object Calc {
 }
 ''')
 
-# ========== TRIPS ==========
+# ========== TRIPS (cu clasificare rentabil / mediu / nerentabil) ==========
 w('app/src/main/java/ro/profitride/Trips.kt', r'''
 package ro.profitride
 import android.content.Context
@@ -853,6 +855,11 @@ object Trips {
     )
     data class PlatformStats(val count: Int, val rev: Float, val net: Float, val km: Float)
     data class Rej(val ts: Long, val price: Float, val km: Float, val net: Float, val good: Boolean)
+
+    /** Clasificare curse: 2 = rentabil, 1 = mediu, 0 = nerentabil, -1 = nu se clasifică (nici în curs / anulat) */
+    data class LevelCounts(val profitable: Int, val medium: Int, val unprofitable: Int) {
+        val total: Int get() = profitable + medium + unprofitable
+    }
 
     fun readAll(ctx: Context): Pair<List<Trip>, Int> {
         val out = ArrayList<Trip>()
@@ -1030,18 +1037,11 @@ object Trips {
         } catch (_: Exception) { false }
     }
 
-    /**
-     * Curăță cursele rămase în IN_PROGRESS mai vechi de 4h.
-     * - cele mai vechi de 30 min: promovate la COMPLETED cu prețul din ofertă (nu se pierd din sumar)
-     * - cele foarte vechi (peste 24h) marcate ca UNCERTAIN
-     * Rezultat: numărul de curse modificate.
-     */
     fun cleanupStaleInProgress(ctx: Context): Int {
         return try {
             val now = System.currentTimeMillis()
-            val (lines0, _) = readAllRawLines(ctx)
+            val lines = ctx.openFileInput("offers.csv").bufferedReader().use { it.readLines() }.toMutableList()
             var modified = 0
-            val lines = lines0.toMutableList()
             for (i in lines.indices) {
                 val parts = lines[i].split(",").toMutableList()
                 if (parts.size < 19) continue
@@ -1050,9 +1050,7 @@ object Trips {
                 val ts = parts[0].toLongOrNull() ?: continue
                 val age = now - ts
                 if (age < STALE_IN_PROGRESS_MS) continue
-                // promovăm la COMPLETED cu prețul ofertei curente
                 parts[14] = ST_COMPLETED
-                // dacă prețul e 0, folosim offerPrice
                 val curPrice = parts[1].toFloatOrNull() ?: 0f
                 if (curPrice <= 0f) {
                     val offerP = parts[15].toFloatOrNull() ?: 0f
@@ -1076,14 +1074,6 @@ object Trips {
         } catch (_: Exception) { 0 }
     }
 
-    private fun readAllRawLines(ctx: Context): Pair<List<String>, Int> {
-        return try {
-            val lines = ctx.openFileInput("offers.csv").bufferedReader().use { it.readLines() }
-            Pair(lines, 0)
-        } catch (_: Exception) { Pair(emptyList(), 0) }
-    }
-
-    /** Ultima cursă IN_PROGRESS (dacă există). */
     fun lastInProgress(ctx: Context): Trip? {
         val all = readAll(ctx).first.filter { it.status == ST_IN_PROGRESS }
         return all.maxByOrNull { it.ts }
@@ -1238,6 +1228,52 @@ object Trips {
         val eff = startOf("DAY")
         return readAll(ctx).first.filter { it.ts >= eff && it.cash && it.completed }
     }
+
+    /**
+     * Clasifică o cursă completă: 2 = rentabil, 1 = mediu, 0 = nerentabil.
+     * Folosește aceleași praguri ca Calc.compute (minPerKm, minPerHour, longPickupKm, minPerKmLong).
+     */
+    fun levelOf(ctx: Context, t: Trip): Int {
+        if (!t.completed) return -1
+        val p = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+        val minKm = p.getFloat("minPerKm", 2.5f)
+        val minHour = p.getFloat("minPerHour", 60f)
+        val longPick = p.getFloat("longPickupKm", 4f)
+        val minKmLong = p.getFloat("minPerKmLong", 3f)
+
+        val totalKm = t.pk + t.tk
+        val grossPerKm = if (totalKm > 0f) t.price / totalKm else 0f
+        val grossPerHour = if (t.min > 0f) t.price / (t.min / 60f) else 0f
+
+        val isLong = longPick > 0f && t.pk >= longPick
+        val minEff = if (isLong) maxOf(minKm, minKmLong) else minKm
+        val lvKm = when {
+            grossPerKm >= minEff * 1.2f -> 2
+            grossPerKm >= minEff -> 1
+            else -> 0
+        }
+        val lvH = if (t.min <= 0f || minHour <= 0f) 2 else when {
+            grossPerHour >= minHour * 1.2f -> 2
+            grossPerHour >= minHour -> 1
+            else -> 0
+        }
+        return minOf(lvKm, lvH)
+    }
+
+    /** Numără cursele completate din perioadă pe cele 3 categorii. */
+    fun levelCounts(ctx: Context, period: String): LevelCounts {
+        val eff = effStart(ctx, period)
+        val all = readAll(ctx).first.filter { it.ts >= eff && it.completed }
+        var prof = 0; var med = 0; var unprof = 0
+        for (t in all) {
+            when (levelOf(ctx, t)) {
+                2 -> prof++
+                1 -> med++
+                else -> unprof++
+            }
+        }
+        return LevelCounts(prof, med, unprof)
+    }
 }
 ''')
 
@@ -1339,7 +1375,7 @@ class GoalGaugeView @JvmOverloads constructor(context: Context, attrs: Attribute
 }
 ''')
 
-# ========== MINI GAUGE VIEW ==========
+# ========== MINI GAUGE VIEW (cu mod segmentat verde/galben/gri) ==========
 w('app/src/main/java/ro/profitride/MiniGaugeView.kt', r'''
 package ro.profitride
 import android.content.Context
@@ -1355,13 +1391,52 @@ class MiniGaugeView @JvmOverloads constructor(context: Context, attrs: Attribute
     private var labelText = ""
     private var fraction = 0f
 
-    private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; color = Color.parseColor("#1F00E676") }
-    private val arc = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; color = Calc.GREEN }
+    // Segmented mode (verde / galben / gri)
+    private var segmentedMode = false
+    private var segGreen = 0f
+    private var segYellow = 0f
+    private var segGray = 0f
+
+    private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND
+        color = Color.parseColor("#1F00E676")
+    }
+    private val arc = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE; color = Calc.GREEN
+    }
+    private val arcYellow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE; strokeCap = Paint.Cap.BUTT; color = Calc.AMBER
+    }
+    private val arcGray = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE; strokeCap = Paint.Cap.BUTT; color = Calc.GRAY
+    }
     private val txt = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val rect = RectF()
 
+    /** Mod clasic: un singur arc verde cu fracție 0..1 */
     fun setData(value: String, label: String, frac: Float) {
-        valueText = value; labelText = label; fraction = frac.coerceIn(0f, 1f); invalidate()
+        valueText = value
+        labelText = label
+        fraction = frac.coerceIn(0f, 1f)
+        segmentedMode = false
+        invalidate()
+    }
+
+    /**
+     * Mod segmentat: cerc împărțit proporțional în 3 segmente.
+     * - profitable = verde (rentabil)
+     * - medium = galben (mediu)
+     * - unprofitable = gri (nerentabil)
+     * Textul central = total (sau ce vrei tu, îl pasezi în valueText).
+     */
+    fun setSegments(profitable: Float, medium: Float, unprofitable: Float, value: String, label: String) {
+        segGreen = profitable.coerceAtLeast(0f)
+        segYellow = medium.coerceAtLeast(0f)
+        segGray = unprofitable.coerceAtLeast(0f)
+        valueText = value
+        labelText = label
+        segmentedMode = true
+        invalidate()
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -1377,9 +1452,34 @@ class MiniGaugeView @JvmOverloads constructor(context: Context, attrs: Attribute
             rect.set(cx - r, cy - r, cx + r, cy + r)
             canvas.drawArc(rect, -90f, 360f, false, track)
 
-            arc.strokeWidth = stroke
-            rect.set(cx - r, cy - r, cx + r, cy + r)
-            canvas.drawArc(rect, -90f, 360f * fraction, false, arc)
+            if (segmentedMode) {
+                val total = segGreen + segYellow + segGray
+                if (total > 0f) {
+                    var start = -90f
+                    val gSweep = (segGreen / total) * 360f
+                    if (gSweep > 0.01f) {
+                        arc.strokeWidth = stroke
+                        arc.strokeCap = Paint.Cap.BUTT
+                        canvas.drawArc(rect, start, gSweep, false, arc)
+                    }
+                    start += gSweep
+                    val ySweep = (segYellow / total) * 360f
+                    if (ySweep > 0.01f) {
+                        arcYellow.strokeWidth = stroke
+                        canvas.drawArc(rect, start, ySweep, false, arcYellow)
+                    }
+                    start += ySweep
+                    val grSweep = (segGray / total) * 360f
+                    if (grSweep > 0.01f) {
+                        arcGray.strokeWidth = stroke
+                        canvas.drawArc(rect, start, grSweep, false, arcGray)
+                    }
+                }
+            } else {
+                arc.strokeWidth = stroke
+                arc.strokeCap = Paint.Cap.ROUND
+                canvas.drawArc(rect, -90f, 360f * fraction, false, arc)
+            }
 
             txt.textSize = 22f * d
             txt.color = Color.parseColor("#F2F5F3")
@@ -1393,7 +1493,7 @@ class MiniGaugeView @JvmOverloads constructor(context: Context, attrs: Attribute
 }
 ''')
 
-# ========== BAR CHART (cu procente opționale) ==========
+# ========== BAR CHART ==========
 w('app/src/main/java/ro/profitride/BarChartView.kt', r'''
 package ro.profitride
 import android.content.Context
@@ -1735,7 +1835,6 @@ class MainActivity : AppCompatActivity() {
             if (OfferReader.isStopped) OfferReader.isStopped = false
         } catch (_: Exception) {}
 
-        // Curățenie la deschidere: promovează cursele rămase IN_PROGRESS > 4h în COMPLETED
         try {
             val fixed = Trips.cleanupStaleInProgress(this)
             if (fixed > 0) logD("cleanup stale in-progress: $fixed")
@@ -1788,13 +1887,21 @@ class MainActivity : AppCompatActivity() {
 
             val targetRate = if (goalHours > 0f) goal / goalHours else 0f
             val rateNow = if (elapsedMin > 0f) st.netAfterFixed / (elapsedMin / 60f) else 0f
-            val tripsFrac = (st.count / 10f).coerceIn(0f, 1f)
             val rateFrac = if (targetRate > 0f) (rateNow / targetRate).coerceIn(0f, 1f) else 0f
-            val cashFrac = if (st.net > 0f) (st.cashNet / st.net).coerceIn(0f, 1f) else 0f
+            val cashFrac = if (st.cashGross > 0f) (st.cashGross / maxOf(st.cashGross, st.net)).coerceIn(0f, 1f) else 0f
 
-            findViewById<MiniGaugeView>(R.id.miniTrips)?.setData(st.count.toString(), "curse ›", tripsFrac)
+            // Mini gauge 1: segmente verde/galben/gri = rentabile / medii / nerentabile
+            val levels = Trips.levelCounts(this, "DAY")
+            findViewById<MiniGaugeView>(R.id.miniTrips)?.setSegments(
+                levels.profitable.toFloat(),
+                levels.medium.toFloat(),
+                levels.unprofitable.toFloat(),
+                levels.total.toString(),
+                "curse ›"
+            )
+
             findViewById<MiniGaugeView>(R.id.miniPerHour)?.setData("%.0f".format(rateNow), "lei/oră ›", rateFrac)
-            findViewById<MiniGaugeView>(R.id.miniCash)?.setData("%.0f".format(st.cashNet), "lei cash ›", cashFrac)
+            findViewById<MiniGaugeView>(R.id.miniCash)?.setData("%.0f".format(st.cashGross), "lei cash ›", cashFrac)
         } catch (_: Exception) {}
     }
 
@@ -1904,7 +2011,7 @@ class TripsActivity : AppCompatActivity() {
     sealed class Row {
         data class Summary(val label: String, val amount: Float, val subtext: String) : Row()
         data class Group(val title: String, val count: Int, val total: Float, val items: List<Trips.Trip>, val expanded: Boolean) : Row()
-        data class TripItem(val trip: Trips.Trip, val isBest: Boolean) : Row()
+        data class TripItem(val trip: Trips.Trip, val isBest: Boolean, val level: Int) : Row()
         data class More(val text: String, val groupKey: String) : Row()
     }
 
@@ -1920,7 +2027,7 @@ class TripsActivity : AppCompatActivity() {
             findViewById<TextView>(R.id.btnBack)?.setOnClickListener { finish() }
             findViewById<TextView>(R.id.btnInfo)?.setOnClickListener {
                 android.app.AlertDialog.Builder(this).setTitle("Cursele")
-                    .setMessage("Atinge o cursă ca s-o vezi. Grupele se deschid pe segmente orare.\n\nSimboluri:\n★ cea mai bună cursă\n— nu s-a făcut\n• în curs").setPositiveButton("OK", null).show()
+                    .setMessage("Atinge o cursă ca s-o vezi. Grupele se deschid pe segmente orare.\n\nSimboluri:\n★ cea mai bună cursă\n● verde = rentabil\n● galben = mediu\n● gri = nerentabil\n— nu s-a făcut\n• în curs").setPositiveButton("OK", null).show()
             }
             refresh()
         } catch (e: Exception) { finish() }
@@ -1999,7 +2106,13 @@ class TripsActivity : AppCompatActivity() {
                 if (expanded) {
                     val sorted = g.sortedByDescending { it.ts }
                     val visible = sorted.take(3)
-                    for (t in visible) rows.add(Row.TripItem(t, best?.ts == t.ts && t.completed && t.price > 0f))
+                    for (t in visible) {
+                        rows.add(Row.TripItem(
+                            t,
+                            best?.ts == t.ts && t.completed && t.price > 0f,
+                            Trips.levelOf(this, t)
+                        ))
+                    }
                     if (sorted.size > 3) rows.add(Row.More("Încă ${sorted.size - 3} ${if (sorted.size - 3 == 1) "cursă" else "curse"}", key))
                 }
             }
@@ -2124,8 +2237,18 @@ class TripsActivity : AppCompatActivity() {
                 gravity = Gravity.CENTER_VERTICAL
                 layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
             }
+            val dotColor = when {
+                t.dead -> Color.parseColor("#5A6A63")
+                t.inProgress -> Color.parseColor("#8FA399")
+                r.level == 2 -> Color.parseColor("#00E676")
+                r.level == 1 -> Color.parseColor("#FFC107")
+                else -> Color.parseColor("#5A6A63")
+            }
             val dot = View(ctx).apply {
-                background = resources.getDrawable(R.drawable.dot_green, theme)
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(dotColor)
+                }
                 layoutParams = LinearLayout.LayoutParams((10 * d).toInt(), (10 * d).toInt()).apply { marginEnd = (8 * d).toInt() }
             }
             left.addView(dot)
@@ -2236,7 +2359,11 @@ class TripsActivity : AppCompatActivity() {
                     right.addView(priceRow)
                     if (t.totalKm > 0f) {
                         val perKm = t.price / t.totalKm
-                        val col = if (perKm >= 3f) Color.parseColor("#00E676") else Color.parseColor("#FF5252")
+                        val col = when (r.level) {
+                            2 -> Color.parseColor("#00E676")
+                            1 -> Color.parseColor("#FFC107")
+                            else -> Color.parseColor("#5A6A63")
+                        }
                         right.addView(TextView(ctx).apply {
                             text = "%.2f lei/km".format(perKm).replace('.', ',')
                             setTextColor(col)
@@ -2383,17 +2510,18 @@ class TripDetailActivity : AppCompatActivity() {
 
         val ronKmChip = findViewById<TextView>(R.id.tvDetailRonKm)
         val ronHChip = findViewById<TextView>(R.id.tvDetailRonH)
+        val level = Trips.levelOf(this, t)
         if (t.totalKm > 0f) {
             val perKm = t.price / t.totalKm
             ronKmChip?.text = "%.2f lei/km".format(perKm).replace('.', ',')
             ronKmChip?.visibility = View.VISIBLE
-            if (perKm < 3f) {
-                ronKmChip?.setTextColor(Color.parseColor("#FF5252"))
-                ronKmChip?.setBackgroundResource(R.drawable.pill_dark)
-            } else {
-                ronKmChip?.setTextColor(Color.parseColor("#00E676"))
-                ronKmChip?.setBackgroundResource(R.drawable.pill_outline)
+            val col = when (level) {
+                2 -> Color.parseColor("#00E676")
+                1 -> Color.parseColor("#FFC107")
+                else -> Color.parseColor("#FF5252")
             }
+            ronKmChip?.setTextColor(col)
+            ronKmChip?.setBackgroundResource(if (level == 2) R.drawable.pill_outline else R.drawable.pill_dark)
         } else ronKmChip?.visibility = View.GONE
 
         if (t.min > 0f) {
@@ -2402,7 +2530,6 @@ class TripDetailActivity : AppCompatActivity() {
             ronHChip?.visibility = View.VISIBLE
         } else ronHChip?.visibility = View.GONE
 
-        // Cardul Da/Nu apare pentru IN_PROGRESS și UNCERTAIN
         val unc = findViewById<View>(R.id.uncertainCard)
         if (t.uncertain || t.inProgress) {
             unc?.visibility = View.VISIBLE
@@ -2431,6 +2558,7 @@ class TripDetailActivity : AppCompatActivity() {
 
         val paidLabel = findViewById<TextView>(R.id.tvDetailPaidLabel)
         val paidVal = findViewById<TextView>(R.id.tvDetailPaidValue)
+        val comLabel = findViewById<TextView>(R.id.tvDetailComLabel)
         val comVal = findViewById<TextView>(R.id.tvDetailCom)
         val netVal = findViewById<TextView>(R.id.tvDetailNet)
         val vsOffer = findViewById<TextView>(R.id.tvDetailVsOffer)
@@ -2442,7 +2570,14 @@ class TripDetailActivity : AppCompatActivity() {
             else -> paidLabel?.text = "Pasagerul plătește"
         }
         paidVal?.text = "%.2f lei".format(grossPaid).replace('.', ',')
-        comVal?.text = "−%.2f lei".format(t.com).replace('.', ',')
+
+        if (t.com < -0.01f) {
+            comLabel?.text = "Bolt adaugă în contul tău"
+            comVal?.text = "+%.2f lei".format(-t.com).replace('.', ',')
+        } else {
+            comLabel?.text = "Comision Bolt și impozit reținut de Bolt"
+            comVal?.text = "−%.2f lei".format(t.com).replace('.', ',')
+        }
 
         if (t.uncertain || t.inProgress) {
             netVal?.text = "%.2f lei".format(t.price).replace('.', ',')
@@ -2739,7 +2874,7 @@ class SummaryActivity : AppCompatActivity() {
 
         if (isDay) {
             findViewById<TextView>(R.id.tvSumCash)?.text =
-                "cash  %.2f lei".format(st.cashNet).replace('.', ',')
+                "cash  %.2f lei".format(st.cashGross).replace('.', ',')
             findViewById<TextView>(R.id.tvSumCard)?.text =
                 "card  %.2f lei".format(st.cardNet).replace('.', ',')
 
@@ -3013,12 +3148,12 @@ class CashActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tvCashDate)?.text = df.format(Date()).replaceFirstChar { it.uppercase() }
 
         val st = Trips.stats(this, "DAY")
-        findViewById<TextView>(R.id.tvCashInHand)?.text = "%.2f".format(st.cashNet).replace('.', ',')
-        findViewById<TextView>(R.id.tvCashInApp)?.text = "%.2f".format(st.cardNet).replace('.', ',')
-        findViewById<TextView>(R.id.tvCashTotal)?.text = "%.2f lei".format(st.net).replace('.', ',')
+        findViewById<TextView>(R.id.tvCashInHand)?.text = "%.2f".format(st.cashGross).replace('.', ',')
+        findViewById<TextView>(R.id.tvCashInApp)?.text = "%.2f".format(st.appBalance).replace('.', ',')
+        findViewById<TextView>(R.id.tvCashTotal)?.text = "%.2f lei".format(st.rev).replace('.', ',')
 
-        val total = st.net
-        val cashPct = if (total > 0f) (st.cashNet / total * 100f) else 0f
+        val total = st.rev
+        val cashPct = if (total > 0f) (st.cashGross / total * 100f) else 0f
         findViewById<ProgressBar>(R.id.pbCashSplit)?.let {
             it.progress = cashPct.toInt().coerceIn(0, 100)
             it.progressTintList = ColorStateList.valueOf(Calc.GREEN)
@@ -3027,7 +3162,7 @@ class CashActivity : AppCompatActivity() {
 
         val cashTrips = Trips.cashTripsToday(this)
         findViewById<TextView>(R.id.tvCashRecon)?.text =
-            "Numără banii din mână: ar trebui să ai %.2f lei. Dacă nu se potrivește, vezi cursele cash (${cashTrips.size}).".format(st.cashNet).replace('.', ',')
+            "Numără banii din mână: ar trebui să ai %.2f lei. Dacă nu se potrivește, vezi cursele cash (${cashTrips.size}).".format(st.cashGross).replace('.', ',')
     }
 }
 ''')# ========== OFFER READER ==========
@@ -3082,6 +3217,7 @@ class OfferReader : AccessibilityService() {
         private const val COMPLETION_TIMEOUT = 3 * 60 * 60 * 1000L
         private const val FINISH_FALLBACK_MS = 15_000L
         private const val AUTO_UNCERTAIN_DELAY = 30 * 60 * 1000L
+        private const val CONFIRM_SWIPE_TIMEOUT = 90_000L
     }
 
     private var overlay: View? = null
@@ -3092,15 +3228,21 @@ class OfferReader : AccessibilityService() {
     private var tts: TextToSpeech? = null
     private var vibrator: Vibrator? = null
 
-    // state pentru cursa curentă
     private var awaitingCompletion: Boolean = false
     private var lastSavedTs: Long = 0L
     private var lastOfferPrice: Float = 0f
     private var lastPaymentType: String = "card"
     private var finishClickedAt: Long = 0L
     private var pendingCashGross: Float = 0f
+    private var arrivalDetectedAt: Long = 0L
 
-    // state pentru ofertă
+    private var awaitingConfirmSwipe: Boolean = false
+    private var confirmScreenAt: Long = 0L
+    private var pendingConfirmTotal: Float = 0f
+    private var pendingConfirmCash: Float = 0f
+    private var pendingConfirmAdds: Float = 0f
+    private var confirmSwipeSeenAt: Long = 0L
+
     private var pendingOffer: OfferParser.Offer? = null
     private var pendingAt: Long = 0L
     private var lastOfferKey = ""
@@ -3114,35 +3256,67 @@ class OfferReader : AccessibilityService() {
                 Trips.updateStatus(this, lastSavedTs, Trips.ST_COMPLETED)
                 log("TIMEOUT -> COMPLETED at offer: $lastOfferPrice")
             } catch (_: Throwable) {}
-            awaitingCompletion = false
-            finishClickedAt = 0L
-            pendingCashGross = 0f
+            resetCompletionState()
+        }
+    }
+
+    private val timeFallback = Runnable {
+        if (awaitingCompletion && lastSavedTs > 0) {
+            try {
+                Trips.updateStatus(this, lastSavedTs, Trips.ST_COMPLETED)
+                log("TIME FALLBACK COMPLETED: $lastOfferPrice")
+            } catch (_: Throwable) {}
+            resetCompletionState()
+        }
+    }
+
+    private val confirmSwipeFallback = Runnable {
+        if (awaitingConfirmSwipe && lastSavedTs > 0) {
+            finalizeCompensatedOrConfirmRide(null, System.currentTimeMillis())
         }
     }
 
     private val autoDismiss = Runnable { removeOverlay() }
 
-    // Regex-uri
-    private val REGEX_RAMANE = Regex("""(?:rămâne|ramane)[^\d]{0,30}(\d+(?:[.,]\d{1,2})?)\s*(?:lei|ron)""", RegexOption.IGNORE_CASE)
-    private val REGEX_PLATESTE = Regex("""(?:plătește|plateste|va plăti|va plati)[^\d]{0,20}(\d+(?:[.,]\d{1,2})?)\s*(?:lei|ron)""", RegexOption.IGNORE_CASE)
-    private val REGEX_PRIMESTI = Regex("""(?:primești|primesti)[^\d]{0,20}(\d+(?:[.,]\d{1,2})?)\s*(?:lei|ron)""", RegexOption.IGNORE_CASE)
-    private val REGEX_INCASAT = Regex("""(?:ai încasat|ai incasat)[^\d]{0,20}(\d+(?:[.,]\d{1,2})?)\s*(?:lei|ron)""", RegexOption.IGNORE_CASE)
-    private val REGEX_COM = Regex("""comision[^\d]{0,30}[−\-]?(\d+(?:[.,]\d{1,2})?)""", RegexOption.IGNORE_CASE)
+    private val REGEX_RAMANE = Regex("""(?:rămâne|ramane)[^\d]{0,40}(\d+(?:[.,]\d{1,2})?)\s*(?:lei|ron)""", RegexOption.IGNORE_CASE)
+    private val REGEX_PLATESTE = Regex("""(?:plătește|plateste|va plăti|va plati|plătească|plateasca)[^\d]{0,40}(\d+(?:[.,]\d{1,2})?)\s*(?:lei|ron)""", RegexOption.IGNORE_CASE)
+    private val REGEX_PRIMESTI = Regex("""(?:primești|primesti)[^\d]{0,40}(\d+(?:[.,]\d{1,2})?)\s*(?:lei|ron)""", RegexOption.IGNORE_CASE)
+    private val REGEX_INCASAT = Regex("""(?:ai încasat|ai incasat|de încasat|de incasat)[^\d]{0,40}(\d+(?:[.,]\d{1,2})?)\s*(?:lei|ron)""", RegexOption.IGNORE_CASE)
+    private val REGEX_COM = Regex("""comision[^\d]{0,80}[−\-]?(\d+(?:[.,]\d{1,2})?)""", RegexOption.IGNORE_CASE)
     private val REGEX_ANY_RON = Regex("""(\d+(?:[.,]\d{1,2})?)\s*(?:lei|ron)""", RegexOption.IGNORE_CASE)
-    private val REGEX_COMP = Regex("""(?:compensa\w*|despăgub\w*|despagub\w*)\b[^\d]{0,20}(\d+(?:[.,]\d{1,2})?)\s*(?:lei|ron)""", RegexOption.IGNORE_CASE)
+    private val REGEX_COMP = Regex("""(?:compensa\w*|despăgub\w*|despagub\w*)\b[^\d]{0,30}(\d+(?:[.,]\d{1,2})?)\s*(?:lei|ron)""", RegexOption.IGNORE_CASE)
+    private val REGEX_TOTAL_TARIF = Regex("""total[^\d]{0,15}(\d+(?:[.,]\d{1,2})?)\s*(?:lei|ron)""", RegexOption.IGNORE_CASE)
+    private val REGEX_COLECTEAZA = Regex("""(?:colecteaz[ăa][^\d]{0,40}(\d+(?:[.,]\d{1,2})?)\s*(?:lei|ron))|(?:(\d+(?:[.,]\d{1,2})?)\s*(?:lei|ron)\s*colecteaz)""", RegexOption.IGNORE_CASE)
+    private val REGEX_BOLT_ADAUGA = Regex("""(?:bolt\s+adaug[ăa][^\d]{0,40}(\d+(?:[.,]\d{1,2})?)\s*(?:lei|ron))|(?:(\d+(?:[.,]\d{1,2})?)\s*(?:lei|ron)\s*bolt\s+adaug)""", RegexOption.IGNORE_CASE)
 
     private val COMPLETION_MARKERS = listOf(
         "cursa s-a încheiat", "cursa s-a incheiat",
+        "cursa s-a terminat",
         "cursă încheiată", "cursa incheiata",
+        "cursă terminată", "cursa terminata",
+        "cursă finalizată", "cursa finalizata",
+        "cursă completă", "cursa completa",
         "călătorie finalizată", "calatorie finalizata",
+        "călătorie încheiată", "calatorie incheiata",
         "sumar cursă", "sumar cursa",
+        "sumarul cursei",
         "total de plată", "total de plata",
+        "suma de plată", "suma de plata",
         "rămâne după comision", "ramane dupa comision",
         "pasagerul plătește", "pasagerul plateste",
         "pasagerul va plăti", "pasagerul va plati",
+        "pasagerul trebuie să plătească", "pasagerul trebuie sa plateasca",
+        "clientul va plăti", "clientul va plati",
+        "clientul plătește", "clientul plateste",
         "ai încasat", "ai incasat",
+        "de încasat", "de incasat",
+        "încasat numerar", "incasat numerar",
+        "încasează numerar", "incaseaza numerar",
+        "încasează plata", "incaseaza plata",
         "trip complete", "trip ended", "trip summary",
-        "cash collected"
+        "trip finished", "ride complete", "ride ended",
+        "cash collected",
+        "ai terminat cursa", "ai terminat"
     )
 
     private val CANCEL_MARKERS = listOf(
@@ -3167,6 +3341,24 @@ class OfferReader : AccessibilityService() {
         } catch (_: Throwable) {}
     }
 
+    private fun resetCompletionState() {
+        awaitingCompletion = false
+        finishClickedAt = 0L
+        pendingCashGross = 0f
+        arrivalDetectedAt = 0L
+        awaitingConfirmSwipe = false
+        confirmScreenAt = 0L
+        pendingConfirmTotal = 0f
+        pendingConfirmCash = 0f
+        pendingConfirmAdds = 0f
+        confirmSwipeSeenAt = 0L
+        handler.removeCallbacks(completionTimeout)
+        handler.removeCallbacks(timeFallback)
+        handler.removeCallbacks(confirmSwipeFallback)
+        pendingOffer = null
+        lastOfferKey = ""
+    }
+
     private val screenOff = object : BroadcastReceiver() {
         override fun onReceive(c: Context?, i: Intent?) {
             if (i?.action == Intent.ACTION_SCREEN_OFF) {
@@ -3189,6 +3381,21 @@ class OfferReader : AccessibilityService() {
                 ContextCompat.registerReceiver(this, screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED)
             } catch (_: Throwable) {}
             if (!isStopped) showSideBar()
+
+            try {
+                val lastIp = Trips.lastInProgress(this)
+                if (lastIp != null) {
+                    awaitingCompletion = true
+                    lastSavedTs = lastIp.ts
+                    lastOfferPrice = lastIp.price
+                    lastPaymentType = lastIp.paymentType
+                    log("RESTORED: ts=${lastIp.ts} price=${lastIp.price}")
+                    val age = System.currentTimeMillis() - lastIp.ts
+                    val remaining = COMPLETION_TIMEOUT - age
+                    if (remaining > 0) handler.postDelayed(completionTimeout, remaining)
+                }
+            } catch (_: Throwable) {}
+
             log("SERVICE START")
         } catch (_: Throwable) {}
     }
@@ -3271,7 +3478,7 @@ class OfferReader : AccessibilityService() {
                     append("Profit net: ${"%.2f".format(st.netAfterFixed)} lei\n")
                     append("Curse: ${st.count}\n")
                     append("La drum: $hours h ${"%02d".format(mins)} min\n")
-                    append("Cash: ${"%.0f".format(st.cashNet)} lei")
+                    append("Cash: ${"%.0f".format(st.cashGross)} lei")
                 }
                 setTextColor(Color.WHITE)
                 textSize = 13f
@@ -3346,8 +3553,34 @@ class OfferReader : AccessibilityService() {
             val platform = OfferParser.platformFor(pkg)
             val now = System.currentTimeMillis()
 
-            if (event.eventType == AccessibilityEvent.TYPE_VIEW_CLICKED) {
+            val evType = event.eventType
+            val evText = buildString {
+                event.text?.forEach { append(it).append(' ') }
+                event.source?.text?.let { append(it).append(' ') }
+                event.source?.contentDescription?.let { append(it).append(' ') }
+            }.replace(Regex("\\s+"), " ").trim().lowercase()
+
+            if (evType == AccessibilityEvent.TYPE_VIEW_CLICKED) {
+                if (awaitingConfirmSwipe) {
+                    if (evText.contains("confirm") || evText.contains("tarif") || evText.contains("continu")) {
+                        confirmSwipeSeenAt = now
+                        log("CONFIRM CLICK: $evText")
+                        finalizeCompensatedOrConfirmRide(null, now)
+                        return
+                    } else if (evText.contains("raporteaz") || evText.contains("problem")) {
+                        log("REPORT ISSUE CLICK - keeping pending")
+                        return
+                    }
+                }
                 handleClick(event, platform, now)
+                return
+            }
+
+            if (evType == AccessibilityEvent.TYPE_VIEW_SCROLLED && awaitingConfirmSwipe) {
+                confirmSwipeSeenAt = now
+                log("CONFIRM SWIPE/SCROLL detected")
+                handler.removeCallbacks(confirmSwipeFallback)
+                handler.postDelayed(confirmSwipeFallback, 1200L)
                 return
             }
 
@@ -3359,48 +3592,63 @@ class OfferReader : AccessibilityService() {
             lastTextHash = h
             lastTextTime = now
 
-            // 1. Cancel
-            if (awaitingCompletion && now - lastSavedTs < COMPLETION_TIMEOUT && isCancelScreen(raw)) {
+            if (awaitingCompletion) {
+                log("SCREEN[$platform]: " + raw.take(400))
+            }
+
+            if (awaitingCompletion && arrivalDetectedAt == 0L) {
+                if (raw.contains("ai ajuns") || raw.contains("la destinație") || raw.contains("la destinatie") ||
+                    raw.contains("you have arrived") || raw.contains("arrived")) {
+                    arrivalDetectedAt = now
+                    log("ARRIVAL DETECTED")
+                }
+            }
+
+            if (awaitingCompletion && lastSavedTs > 0 && isConfirmTarifScreen(raw)) {
+                if (!awaitingConfirmSwipe) {
+                    parseConfirmTarifAmounts(raw)
+                    awaitingConfirmSwipe = true
+                    confirmScreenAt = now
+                    finishClickedAt = now
+                    log("CONFIRM TARIF screen: total=$pendingConfirmTotal cash=$pendingConfirmCash adds=$pendingConfirmAdds")
+                } else if (pendingConfirmTotal <= 0f) {
+                    parseConfirmTarifAmounts(raw)
+                }
+                if (confirmSwipeSeenAt > 0 && now - confirmSwipeSeenAt > 1500L) {
+                    finalizeCompensatedOrConfirmRide(raw, now)
+                    return
+                }
+                return
+            }
+
+            if (awaitingConfirmSwipe && !isConfirmTarifScreen(raw)) {
+                log("LEFT CONFIRM TARIF screen -> finalize")
+                finalizeCompensatedOrConfirmRide(raw, now)
+                return
+            }
+
+            if (awaitingCompletion && lastSavedTs > 0 && now - lastSavedTs < COMPLETION_TIMEOUT && isCancelScreen(raw)) {
                 handleCancel(raw, now)
                 return
             }
 
-            // 2. Fallback după finish click: idle/rating/new-offer → confirmă la prețul ofertei
-            if (awaitingCompletion && lastSavedTs > 0 && finishClickedAt > 0 &&
-                now - finishClickedAt > FINISH_FALLBACK_MS &&
-                now - finishClickedAt < COMPLETION_TIMEOUT) {
-                if (isIdleScreen(raw) || isRatingScreen(raw)) {
-                    try {
-                        Trips.updateStatus(this, lastSavedTs, Trips.ST_COMPLETED)
-                        log("FALLBACK COMPLETED (idle/rating): $lastOfferPrice")
-                    } catch (_: Throwable) {}
-                    awaitingCompletion = false
-                    finishClickedAt = 0L
-                    pendingCashGross = 0f
-                    handler.removeCallbacks(completionTimeout)
-                }
-            }
-
-            // 3. Ecranul de confirmare (breakdown) — are prioritate față de ofertă
-            if (awaitingCompletion && lastSavedTs > 0 && isCompletionScreen(raw) && !isOfferScreen(raw)) {
+            if (awaitingCompletion && lastSavedTs > 0 && isCompletionScreen(raw)) {
                 handleCompletion(raw, now)
                 return
             }
 
-            // 4. Ofertă nouă
+            if (awaitingCompletion && lastSavedTs > 0 && finishClickedAt > 0 &&
+                now - finishClickedAt > FINISH_FALLBACK_MS &&
+                now - finishClickedAt < COMPLETION_TIMEOUT && !awaitingConfirmSwipe) {
+                try {
+                    Trips.updateStatus(this, lastSavedTs, Trips.ST_COMPLETED)
+                    log("FALLBACK COMPLETED (15s after finish): $lastOfferPrice")
+                } catch (_: Throwable) {}
+                resetCompletionState()
+                return
+            }
+
             if (isOfferScreen(raw)) {
-                // Dacă avem o cursă în așteptare, confirmă-o la prețul ofertei
-                if (awaitingCompletion && lastSavedTs > 0 && finishClickedAt > 0 &&
-                    now - finishClickedAt > FINISH_FALLBACK_MS) {
-                    try {
-                        Trips.updateStatus(this, lastSavedTs, Trips.ST_COMPLETED)
-                        log("FALLBACK COMPLETED (new offer): $lastOfferPrice")
-                    } catch (_: Throwable) {}
-                    awaitingCompletion = false
-                    finishClickedAt = 0L
-                    pendingCashGross = 0f
-                    handler.removeCallbacks(completionTimeout)
-                }
                 val parsed = OfferParser.parse(raw, avgSpeed()) ?: return
                 val offer = parsed.copy(platform = platform)
                 handleOffer(offer, now, platform)
@@ -3408,6 +3656,97 @@ class OfferReader : AccessibilityService() {
         } catch (e: Throwable) {
             log("EVT ERR: ${e.message?.take(60)}")
         }
+    }
+
+    private fun isConfirmTarifScreen(raw: String): Boolean {
+        val hasConfirm = raw.contains("confirmă tariful") || raw.contains("confirma tariful") ||
+                         raw.contains("confirmă tarif") || raw.contains("confirma tarif")
+        val hasComp = raw.contains("cursă cu compensare") || raw.contains("cursa cu compensare") ||
+                      raw.contains("colectează numerar") || raw.contains("colecteaza numerar") ||
+                      raw.contains("bolt adaugă") || raw.contains("bolt adauga")
+        return hasConfirm && (hasComp || raw.contains("total"))
+    }
+
+    private fun parseConfirmTarifAmounts(raw: String) {
+        REGEX_TOTAL_TARIF.find(raw)?.let { m ->
+            m.groupValues[1].replace(',', '.').toFloatOrNull()?.let {
+                if (it > 0f && it < 5000f) pendingConfirmTotal = it
+            }
+        }
+        REGEX_COLECTEAZA.find(raw)?.let { m ->
+            val g = m.groupValues.drop(1).firstOrNull { it.isNotBlank() }
+            g?.replace(',', '.')?.toFloatOrNull()?.let {
+                if (it > 0f && it < 5000f) pendingConfirmCash = it
+            }
+        }
+        REGEX_BOLT_ADAUGA.find(raw)?.let { m ->
+            val g = m.groupValues.drop(1).firstOrNull { it.isNotBlank() }
+            g?.replace(',', '.').toFloatOrNull()?.let {
+                if (it > 0f && it < 5000f) pendingConfirmAdds = it
+            }
+        }
+        if (pendingConfirmTotal <= 0f && pendingConfirmCash > 0f && pendingConfirmAdds > 0f) {
+            pendingConfirmTotal = pendingConfirmCash + pendingConfirmAdds
+        }
+        if (pendingConfirmCash <= 0f && pendingConfirmTotal > 0f && pendingConfirmAdds > 0f) {
+            pendingConfirmCash = pendingConfirmTotal - pendingConfirmAdds
+        }
+    }
+
+    private fun finalizeCompensatedOrConfirmRide(raw: String?, now: Long) {
+        try {
+            if (lastSavedTs <= 0L) { resetCompletionState(); return }
+            var total = pendingConfirmTotal
+            var cash = pendingConfirmCash
+            var adds = pendingConfirmAdds
+
+            if (raw != null) {
+                if (total <= 0f) {
+                    REGEX_TOTAL_TARIF.find(raw)?.let { m ->
+                        m.groupValues[1].replace(',', '.').toFloatOrNull()?.let { if (it > 0f && it < 5000f) total = it }
+                    }
+                }
+                if (cash <= 0f) {
+                    REGEX_COLECTEAZA.find(raw)?.let { m ->
+                        val g = m.groupValues.drop(1).firstOrNull { it.isNotBlank() }
+                        g?.replace(',', '.')?.toFloatOrNull()?.let { if (it > 0f && it < 5000f) cash = it }
+                    }
+                }
+                if (adds <= 0f) {
+                    REGEX_BOLT_ADAUGA.find(raw)?.let { m ->
+                        val g = m.groupValues.drop(1).firstOrNull { it.isNotBlank() }
+                        g?.replace(',', '.')?.toFloatOrNull()?.let { if (it > 0f && it < 5000f) adds = it }
+                    }
+                }
+            }
+
+            if (total <= 0f && cash > 0f && adds > 0f) total = cash + adds
+            if (total <= 0f && cash > 0f) total = cash
+            if (total <= 0f) total = lastOfferPrice
+            if (total <= 0f) { resetCompletionState(); return }
+
+            val com: Float = when {
+                adds > 0f -> -adds
+                cash > 0f && total > cash -> cash - total
+                else -> {
+                    val comRate = getSharedPreferences("cfg", MODE_PRIVATE).getFloat("commission", 20f)
+                    if (comRate > 0f && comRate < 100f) total * comRate / (100f - comRate) else 0f
+                }
+            }
+
+            Trips.updateStatus(this, lastSavedTs, Trips.ST_COMPLETED)
+            Trips.updatePrice(this, lastSavedTs, total)
+            Trips.updateCom(this, lastSavedTs, com)
+            Trips.updatePaymentType(this, lastSavedTs, "cash")
+
+            log("CONFIRMED COMPENSATED: total=%.2f cash=%.2f adds=%.2f com=%.2f".format(total, cash, adds, com))
+            handler.post {
+                Toast.makeText(this@OfferReader, "Finalizată: %.2f lei".format(total), Toast.LENGTH_SHORT).show()
+            }
+        } catch (e: Throwable) {
+            log("FINALIZE ERR: ${e.message?.take(60)}")
+        }
+        resetCompletionState()
     }
 
     private fun extractText(): String {
@@ -3425,22 +3764,35 @@ class OfferReader : AccessibilityService() {
         if (roots.isEmpty()) rootInActiveWindow?.let { roots.add(it) }
         if (roots.isEmpty()) return ""
         for (r in roots) collect(r, sb, 0)
-        return sb.toString().lowercase()
+        return sb.toString().replace(Regex("\\s+"), " ").trim().lowercase()
     }
 
     private fun collect(n: AccessibilityNodeInfo?, b: StringBuilder, d: Int) {
         if (n == null || d > 40 || b.length > 20000) return
-        n.text?.toString()?.trim()?.let { if (it.isNotEmpty()) b.append(it).append('\n') }
-        n.contentDescription?.toString()?.trim()?.let { if (it.isNotEmpty()) b.append(it).append('\n') }
+        n.text?.toString()?.trim()?.let { if (it.isNotEmpty()) b.append(it).append(' ') }
+        n.contentDescription?.toString()?.trim()?.let { if (it.isNotEmpty()) b.append(it).append(' ') }
         for (i in 0 until n.childCount) collect(n.getChild(i), b, d + 1)
     }
 
     private fun handleClick(event: AccessibilityEvent, platform: String, now: Long) {
+        if (!awaitingCompletion) {
+            try {
+                val lastIp = Trips.lastInProgress(this)
+                if (lastIp != null && now - lastIp.ts < 3 * 60 * 60 * 1000L) {
+                    awaitingCompletion = true
+                    lastSavedTs = lastIp.ts
+                    lastOfferPrice = lastIp.price
+                    lastPaymentType = lastIp.paymentType
+                    log("RESTORED on click: ts=${lastIp.ts} price=${lastIp.price}")
+                }
+            } catch (_: Throwable) {}
+        }
+
         val text = buildString {
             event.text?.forEach { append(it).append(' ') }
             event.source?.text?.let { append(it).append(' ') }
             event.source?.contentDescription?.let { append(it).append(' ') }
-        }.lowercase()
+        }.replace(Regex("\\s+"), " ").lowercase()
 
         val isAccept = text.contains("accept") || text.contains("confirm") ||
                        text.contains("selecteaz") || text.contains("ia cursa")
@@ -3454,13 +3806,12 @@ class OfferReader : AccessibilityService() {
 
         val o = pendingOffer
         if (isAccept && o != null && now - pendingAt < STALE_PENDING_MS) {
-            // Dacă există o cursă veche în așteptare, confirmă-o la prețul ofertei
             if (awaitingCompletion && lastSavedTs > 0) {
                 try {
                     Trips.updateStatus(this, lastSavedTs, Trips.ST_COMPLETED)
                     log("PREV COMPLETED on new accept: $lastOfferPrice")
                 } catch (_: Throwable) {}
-                handler.removeCallbacks(completionTimeout)
+                resetCompletionState()
             }
             log("ACCEPT CLICK $platform: ${o.priceRon}")
             saveTrip(o, now)
@@ -3470,11 +3821,21 @@ class OfferReader : AccessibilityService() {
             awaitingCompletion = true
             finishClickedAt = 0L
             pendingCashGross = 0f
+            arrivalDetectedAt = 0L
+            awaitingConfirmSwipe = false
             pendingOffer = null
             lastOfferKey = ""
 
             handler.removeCallbacks(completionTimeout)
             handler.postDelayed(completionTimeout, COMPLETION_TIMEOUT)
+
+            try {
+                val estMin = (o.pickupMinutes + o.tripMinutes).toLong().coerceAtLeast(5L)
+                val fallbackMs = estMin * 60_000L + 5 * 60_000L
+                handler.removeCallbacks(timeFallback)
+                handler.postDelayed(timeFallback, fallbackMs)
+                log("SCHEDULED time fallback in ${fallbackMs / 60000} min")
+            } catch (_: Throwable) {}
 
             handler.post {
                 Toast.makeText(this@OfferReader, "Cursă pornită", Toast.LENGTH_SHORT).show()
@@ -3564,13 +3925,20 @@ class OfferReader : AccessibilityService() {
                 val finalCom = parseCompletionCom(raw)
                 if (finalCom != null) {
                     Trips.updateCom(this, lastSavedTs, finalCom)
+                    log("COMPLETION com from screen: $finalCom")
                 } else {
                     val comRate = getSharedPreferences("cfg", MODE_PRIVATE).getFloat("commission", 20f)
                     val newCom = if (comRate > 0f && comRate < 100f) finalPrice * comRate / (100f - comRate) else 0f
                     Trips.updateCom(this, lastSavedTs, newCom)
+                    log("COMPLETION com from settings: $newCom (rate=$comRate)")
                 }
                 log("COMPLETION: %.2f -> %.2f".format(lastOfferPrice, finalPrice))
             } else {
+                val finalCom = parseCompletionCom(raw)
+                if (finalCom != null) {
+                    Trips.updateCom(this, lastSavedTs, finalCom)
+                    log("COMPLETION com from screen (price unchanged): $finalCom")
+                }
                 log("COMPLETION: %.2f (unchanged)".format(finalPrice))
             }
 
@@ -3586,12 +3954,7 @@ class OfferReader : AccessibilityService() {
             log("COMPLETION ERR: ${e.message?.take(60)}")
         }
 
-        awaitingCompletion = false
-        finishClickedAt = 0L
-        pendingCashGross = 0f
-        handler.removeCallbacks(completionTimeout)
-        pendingOffer = null
-        lastOfferKey = ""
+        resetCompletionState()
     }
 
     private fun handleCancel(raw: String, now: Long) {
@@ -3616,12 +3979,7 @@ class OfferReader : AccessibilityService() {
             log("CANCEL ERR: ${e.message?.take(60)}")
         }
 
-        awaitingCompletion = false
-        finishClickedAt = 0L
-        pendingCashGross = 0f
-        handler.removeCallbacks(completionTimeout)
-        pendingOffer = null
-        lastOfferKey = ""
+        resetCompletionState()
     }
 
     private fun isOfferScreen(raw: String): Boolean {
@@ -3631,7 +3989,20 @@ class OfferReader : AccessibilityService() {
                       raw.contains("se cauta curse") ||
                       raw.contains("rămâne după comision") ||
                       raw.contains("ramane dupa comision") ||
-                      raw.contains("sumar cursă") || raw.contains("sumar cursa")
+                      raw.contains("sumar cursă") || raw.contains("sumar cursa") ||
+                      raw.contains("cursa s-a încheiat") || raw.contains("cursa s-a incheiat") ||
+                      raw.contains("cursă încheiată") || raw.contains("cursa incheiata") ||
+                      raw.contains("cursă finalizată") || raw.contains("cursa finalizata") ||
+                      raw.contains("cursa s-a terminat") ||
+                      raw.contains("trip complete") || raw.contains("trip ended") ||
+                      raw.contains("trip finished") || raw.contains("ride complete") ||
+                      raw.contains("pasagerul va plăti") || raw.contains("pasagerul va plati") ||
+                      raw.contains("pasagerul plătește") || raw.contains("pasagerul plateste") ||
+                      raw.contains("ai încasat") || raw.contains("ai incasat") ||
+                      raw.contains("încasează") || raw.contains("incaseaza") ||
+                      raw.contains("finalizează cursa") || raw.contains("finalizeaza cursa") ||
+                      raw.contains("confirmă tariful") || raw.contains("confirma tariful") ||
+                      raw.contains("cursă cu compensare") || raw.contains("cursa cu compensare")
 
         if (exclude) return false
 
@@ -3653,41 +4024,25 @@ class OfferReader : AccessibilityService() {
     private fun isCancelScreen(raw: String): Boolean =
         CANCEL_MARKERS.any { raw.contains(it) }
 
-    private fun isIdleScreen(raw: String): Boolean =
-        raw.contains("ești online") || raw.contains("esti online") ||
-        raw.contains("caută curse") || raw.contains("cauta curse") ||
-        raw.contains("go online") || raw.contains("you're online") ||
-        raw.contains("te-ai deconectat")
-
-    private fun isRatingScreen(raw: String): Boolean =
-        raw.contains("evaluează") || raw.contains("evalueaza") ||
-        raw.contains("cum a fost cursa") || raw.contains("cum a fost") ||
-        raw.contains("rate your") || raw.contains("rate the") ||
-        raw.contains("trimite evaluarea")
-
     private fun parseCompletionPrice(raw: String, offerPrice: Float, paymentType: String, pendingGross: Float): Float? {
-        // 1. Rămâne după comision X lei (cel mai fiabil net)
         REGEX_RAMANE.find(raw)?.let { m ->
             m.groupValues[1].replace(',', '.').toFloatOrNull()?.let {
                 if (it > 0f && it < 5000f) return it
             }
         }
 
-        // 2. Primești X lei (Uber cash net)
         REGEX_PRIMESTI.find(raw)?.let { m ->
             m.groupValues[1].replace(',', '.').toFloatOrNull()?.let {
                 if (it > 0f && it < 5000f) return it
             }
         }
 
-        // 3. Ai încasat X lei (Uber cash confirmation)
         REGEX_INCASAT.find(raw)?.let { m ->
             m.groupValues[1].replace(',', '.').toFloatOrNull()?.let {
                 if (it > 0f && it < 5000f) return it
             }
         }
 
-        // 4. Pasagerul plătește/va plăti X lei (gross) + Comision
         val grossMatch = REGEX_PLATESTE.find(raw)
         if (grossMatch != null) {
             val gross = grossMatch.groupValues[1].replace(',', '.').toFloatOrNull()
@@ -3699,17 +4054,14 @@ class OfferReader : AccessibilityService() {
             }
         }
 
-        // 5. Gross din butonul Încasează plata X lei
         if (pendingGross > 0f && pendingGross < 5000f) {
             val comRate = getSharedPreferences("cfg", MODE_PRIVATE).getFloat("commission", 20f)
             if (comRate > 0f && comRate < 100f) return pendingGross * (100f - comRate) / 100f
             return pendingGross
         }
 
-        // 6. Fallback la prețul ofertei
         if (offerPrice > 0f) return offerPrice
 
-        // 7. Fallback final: cel mai mare RON din text
         return REGEX_ANY_RON.findAll(raw).mapNotNull { m ->
             m.groupValues[1].replace(',', '.').toFloatOrNull()?.takeIf { it in 3f..2000f }
         }.maxOrNull()
