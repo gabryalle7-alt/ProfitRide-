@@ -3681,7 +3681,7 @@ class OfferReader : AccessibilityService() {
         }
         REGEX_BOLT_ADAUGA.find(raw)?.let { m ->
             val g = m.groupValues.drop(1).firstOrNull { it.isNotBlank() }
-            g?.replace(',', '.').toFloatOrNull()?.let {
+            g?.replace(',', '.')?.toFloatOrNull()?.let {
                 if (it > 0f && it < 5000f) pendingConfirmAdds = it
             }
         }
