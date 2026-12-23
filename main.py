@@ -3445,34 +3445,34 @@ class OfferReader : AccessibilityService() {
     private var lastOfferScreenText = ""
     private var lastStuckAlertAt: Long = 0L
 
-    private val completionTimeout = Runnable {
-        if (lastSavedTs > 0) {
-            val oldest = Trips.firstInProgress(this)
-            if (oldest != null) {
-                Trips.updateStatus(this, oldest.ts, Trips.ST_COMPLETED)
-                log("TIMEOUT -> COMPLETED oldest: ${oldest.price}")
-                handler.postDelayed(completionTimeout, 500L)
-            } else {
-                resetCompletionState()
-            }
+    private val completionTimeout: Runnable = Runnable {
+    if (lastSavedTs > 0) {
+        val oldest = Trips.firstInProgress(this)
+        if (oldest != null) {
+            Trips.updateStatus(this, oldest.ts, Trips.ST_COMPLETED)
+            log("TIMEOUT -> COMPLETED oldest: ${oldest.price}")
+            handler.postDelayed(completionTimeout, 500L)
+        } else {
+            resetCompletionState()
         }
     }
+}
 
-    private val stuckAlertRunnable = object : Runnable {
-        override fun run() {
-            try {
-                val oldest = Trips.firstInProgress(this@OfferReader)
-                if (oldest != null) {
-                    val age = System.currentTimeMillis() - oldest.ts
-                    if (age > STUCK_ALERT_MS && System.currentTimeMillis() - lastStuckAlertAt > 15 * 60 * 1000L) {
-                        sendStuckNotification(oldest)
-                        lastStuckAlertAt = System.currentTimeMillis()
-                    }
+private val stuckAlertRunnable: Runnable = object : Runnable {
+    override fun run() {
+        try {
+            val oldest = Trips.firstInProgress(this@OfferReader)
+            if (oldest != null) {
+                val age = System.currentTimeMillis() - oldest.ts
+                if (age > STUCK_ALERT_MS && System.currentTimeMillis() - lastStuckAlertAt > 15 * 60 * 1000L) {
+                    sendStuckNotification(oldest)
+                    lastStuckAlertAt = System.currentTimeMillis()
                 }
-            } catch (_: Throwable) {}
-            handler.postDelayed(this, 60_000L)
-        }
+            }
+        } catch (_: Throwable) {}
+        handler.postDelayed(this, 60_000L)
     }
+}
 
     private val autoDismiss = Runnable { removeOverlay() }
 
