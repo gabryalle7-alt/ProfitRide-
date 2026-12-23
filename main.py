@@ -31,7 +31,7 @@ plugins { id 'com.android.application' }
 android {
     namespace 'ro.profitride'
     compileSdk 36
-    defaultConfig { applicationId "ro.profitride"; minSdk 24; targetSdk 36; versionCode 60; versionName "6.0" }
+    defaultConfig { applicationId "ro.profitride"; minSdk 24; targetSdk 36; versionCode 61; versionName "6.1" }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 kotlin {
@@ -81,12 +81,15 @@ w('app/src/main/res/drawable/ic_car.xml', '''
 </vector>
 ''')
 
+# Config cu notificationTimeout=600 si flags restrânse (performanță + baterie)
 w('app/src/main/res/xml/accessibility_service_config.xml', '''
 <?xml version="1.0" encoding="utf-8"?>
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
-    android:accessibilityEventTypes="typeAllMask" android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityEventTypes="typeViewClicked|typeViewScrolled|typeWindowStateChanged|typeWindowContentChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
     android:accessibilityFlags="flagDefault|flagRetrieveInteractiveWindows"
-    android:canRetrieveWindowContent="true" android:notificationTimeout="300"
+    android:canRetrieveWindowContent="true"
+    android:notificationTimeout="600"
     android:description="@string/acc_desc"/>
 ''')
 
@@ -97,6 +100,7 @@ w('app/src/main/res/values/strings.xml', '''
 </resources>
 ''')
 
+# Contrast mărit pentru text_secondary: #8FA399 -> #7A8A7F
 COLORS = '''
 <resources>
     <color name="bg_start">#000000</color>
@@ -106,11 +110,12 @@ COLORS = '''
     <color name="card_stroke">#3D00E676</color>
     <color name="card_header">#2200E676</color>
     <color name="text_primary">#F2F5F3</color>
-    <color name="text_secondary">#8FA399</color>
-    <color name="text_dim">#5A6A63</color>
+    <color name="text_secondary">#7A8A7F</color>
+    <color name="text_dim">#667066</color>
     <color name="accent_green">#00E676</color>
     <color name="accent_green_bright">#39FF9C</color>
     <color name="accent_green_dim">#1DB876</color>
+    <color name="accent_blue">#00B0FF</color>
     <color name="accent_amber">#FFC107</color>
     <color name="accent_red">#FF5252</color>
     <color name="accent_red_dim">#E57373</color>
@@ -212,6 +217,13 @@ w('app/src/main/res/drawable/pill_green_fill.xml', '''
 </shape>
 ''')
 
+w('app/src/main/res/drawable/pill_yellow_fill.xml', '''
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/accent_amber"/>
+    <corners android:radius="30dp"/>
+</shape>
+''')
+
 w('app/src/main/res/drawable/chip_bg.xml', '''
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <solid android:color="@color/chip_bg"/>
@@ -268,10 +280,11 @@ w('app/src/main/res/layout/activity_main.xml',
   '<ro.profitride.GoalGaugeView android:id="@+id/goalGauge" android:layout_width="260dp" android:layout_height="260dp"/>'
   '</LinearLayout>'
   '<TextView android:id="@+id/tvGaugeInfo" android:gravity="center" android:paddingLeft="32dp" android:paddingRight="32dp" android:layout_marginTop="4dp" android:textColor="@color/text_primary" android:textSize="14sp" android:lineSpacingExtra="2dp" ' + LP + '/>'
-  '<LinearLayout android:orientation="horizontal" android:gravity="center" android:paddingLeft="24dp" android:paddingRight="24dp" android:layout_marginTop="14dp" ' + LP + '>'
+  '<LinearLayout android:orientation="horizontal" android:gravity="center" android:paddingLeft="12dp" android:paddingRight="12dp" android:layout_marginTop="14dp" ' + LP + '>'
   '<ro.profitride.MiniGaugeView android:id="@+id/miniTrips" android:layout_width="0dp" android:layout_weight="1" android:layout_height="110dp"/>'
   '<ro.profitride.MiniGaugeView android:id="@+id/miniPerHour" android:layout_width="0dp" android:layout_weight="1" android:layout_height="110dp"/>'
   '<ro.profitride.MiniGaugeView android:id="@+id/miniCash" android:layout_width="0dp" android:layout_weight="1" android:layout_height="110dp"/>'
+  '<ro.profitride.MiniGaugeView android:id="@+id/miniKm" android:layout_width="0dp" android:layout_weight="1" android:layout_height="110dp"/>'
   '</LinearLayout>'
   '<LinearLayout android:id="@+id/lastTripCard" android:orientation="vertical" android:background="@drawable/card_bg" android:padding="14dp" android:layout_marginLeft="16dp" android:layout_marginRight="16dp" android:layout_marginTop="14dp" android:visibility="gone" ' + LP + '>'
   '<LinearLayout android:orientation="horizontal" ' + LP + '>'
@@ -377,6 +390,7 @@ w('app/src/main/res/layout/activity_trip_detail.xml',
   '<Button android:id="@+id/btnDeleteTrip" android:text="Șterge cursa" android:background="@drawable/pill_dark" android:textColor="@color/accent_red" android:layout_marginTop="8dp" ' + LP + '/>'
   '</LinearLayout></ScrollView>')
 
+# Summary: adaug card impozit + card km
 w('app/src/main/res/layout/activity_summary.xml',
   '<?xml version="1.0" encoding="utf-8"?>\n'
   '<LinearLayout ' + NS + ' android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_gradient">'
@@ -411,11 +425,13 @@ w('app/src/main/res/layout/activity_summary.xml',
   '<TextView android:text="Bolt" android:textColor="@color/text_primary" android:textSize="14sp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
   '<TextView android:id="@+id/tvSumBolt" android:text="-" android:textColor="@color/text_primary" android:textSize="14sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
   '</LinearLayout>'
+  '<TextView android:id="@+id/tvSumBoltSub" android:text="" android:textColor="@color/text_secondary" android:textSize="11sp" android:layout_marginTop="2dp" ' + LP + '/>'
   '<View android:background="@color/card_stroke" android:layout_marginTop="8dp" android:layout_marginBottom="8dp" android:layout_width="match_parent" android:layout_height="1px"/>'
   '<LinearLayout android:orientation="horizontal" ' + LP + '>'
   '<TextView android:text="Uber" android:textColor="@color/text_primary" android:textSize="14sp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
   '<TextView android:id="@+id/tvSumUber" android:text="-" android:textColor="@color/text_primary" android:textSize="14sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
   '</LinearLayout>'
+  '<TextView android:id="@+id/tvSumUberSub" android:text="" android:textColor="@color/text_secondary" android:textSize="11sp" android:layout_marginTop="2dp" ' + LP + '/>'
   '<View android:background="@color/card_stroke" android:layout_marginTop="8dp" android:layout_marginBottom="8dp" android:layout_width="match_parent" android:layout_height="1px"/>'
   '<LinearLayout android:orientation="horizontal" ' + LP + '>'
   '<TextView android:text="La drum" android:textColor="@color/text_primary" android:textSize="14sp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
@@ -431,6 +447,23 @@ w('app/src/main/res/layout/activity_summary.xml',
   '<TextView android:text="Cea mai bună zi" android:textColor="@color/text_primary" android:textSize="14sp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
   '<TextView android:id="@+id/tvSumBestDay" android:text="-" android:textColor="@color/accent_green" android:textSize="14sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
   '</LinearLayout></LinearLayout>'
+  '<LinearLayout android:id="@+id/taxCard" android:orientation="vertical" android:background="@drawable/card_bg" android:padding="14dp" android:layout_marginTop="10dp" android:visibility="gone" ' + LP + '>'
+  '<TextView android:text="IMPOZIT ESTIMAT (10% PFA)" android:textColor="@color/text_secondary" android:textSize="11sp" ' + LP + '/>'
+  '<LinearLayout android:orientation="horizontal" android:layout_marginTop="6dp" ' + LP + '>'
+  '<TextView android:text="Venit net" android:textColor="@color/text_primary" android:textSize="13sp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvTaxGross" android:text="-" android:textColor="@color/text_primary" android:textSize="13sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout>'
+  '<LinearLayout android:orientation="horizontal" android:layout_marginTop="4dp" ' + LP + '>'
+  '<TextView android:text="Impozit (10%)" android:textColor="@color/text_primary" android:textSize="13sp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvTaxAmount" android:text="-" android:textColor="@color/accent_red" android:textSize="13sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout>'
+  '<View android:background="@color/card_stroke" android:layout_marginTop="8dp" android:layout_marginBottom="8dp" android:layout_width="match_parent" android:layout_height="1px"/>'
+  '<LinearLayout android:orientation="horizontal" ' + LP + '>'
+  '<TextView android:text="Net după impozit" android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
+  '<TextView android:id="@+id/tvTaxNet" android:text="-" android:textColor="@color/accent_green" android:textSize="16sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
+  '</LinearLayout>'
+  '<TextView android:text="Estimare informativă. Consultă contabilul pentru cifre exacte." android:textColor="@color/text_dim" android:textSize="10sp" android:layout_marginTop="6dp" ' + LP + '/>'
+  '</LinearLayout>'
   '<LinearLayout android:id="@+id/cashSplitCard" android:orientation="vertical" android:background="@drawable/card_bg" android:padding="14dp" android:layout_marginTop="10dp" android:visibility="gone" ' + LP + '>'
   '<LinearLayout android:orientation="horizontal" ' + LP + '>'
   '<TextView android:id="@+id/tvSumCash" android:text="-" android:textColor="@color/accent_green" android:textSize="14sp" android:textStyle="bold" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
@@ -466,7 +499,7 @@ w('app/src/main/res/layout/activity_summary.xml',
   '<TextView android:id="@+id/tvKmFuel" android:text="" android:textColor="@color/text_primary" android:textSize="13sp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>'
   '<TextView android:id="@+id/tvKmFuelTotal" android:text="" android:textColor="@color/text_primary" android:textSize="13sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>'
   '</LinearLayout></LinearLayout>'
-  '<TextView android:text="⚠ Sumele sunt preluate automat și pot diferi de cele finale, din cauza bacșișului, a ajustărilor sau a curselor pe ambele platforme. Valorile oficiale sunt cele din Uber și Bolt. Verifică-le și corectează aici orice diferență." android:textColor="#8FA399" android:textSize="11sp" android:paddingTop="12dp" android:paddingBottom="16dp" android:lineSpacingExtra="2dp" ' + LP + '/>'
+  '<TextView android:text="⚠ Sumele sunt preluate automat și pot diferi de cele finale, din cauza bacșișului, a ajustărilor sau a curselor pe ambele platforme. Valorile oficiale sunt cele din Uber și Bolt. Verifică-le și corectează aici orice diferență." android:textColor="#7A8A7F" android:textSize="11sp" android:paddingTop="12dp" android:paddingBottom="16dp" android:lineSpacingExtra="2dp" ' + LP + '/>'
   '</LinearLayout></ScrollView></LinearLayout>')
 
 w('app/src/main/res/layout/activity_hours.xml',
@@ -594,6 +627,7 @@ sbody = ''.join(
     f'android:textSize="17sp" android:textStyle="bold" android:background="@null" {LP}/></LinearLayout>'
     for i, l in SFIELDS)
 
+# Settings: adaug buton Export CSV
 w('app/src/main/res/layout/activity_settings.xml',
   '<?xml version="1.0" encoding="utf-8"?>\n'
   '<ScrollView ' + NS + ' android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_gradient">'
@@ -602,8 +636,15 @@ w('app/src/main/res/layout/activity_settings.xml',
   + sbody +
   '<Button android:id="@+id/btnTts" android:text="Anunț vocal" android:background="@drawable/rounded_purple" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginTop="10dp" ' + LP + '/>'
   '<Button android:id="@+id/btnTheme" android:text="Temă" android:background="@drawable/rounded_orange" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginTop="8dp" ' + LP + '/>'
+  '<Button android:id="@+id/btnExport" android:text="Export CSV (backup)" android:background="@drawable/rounded_blue" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginTop="8dp" ' + LP + '/>'
   '<Button android:id="@+id/btnSave" android:text="SALVEAZĂ" android:background="@drawable/rounded_green" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginTop="16dp" ' + LP + '/>'
-  '</LinearLayout></ScrollView>')# ========== APP ==========
+  '</LinearLayout></ScrollView>')
+
+w('app/src/main/res/drawable/rounded_blue.xml', '''
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#2196F3"/><corners android:radius="28dp"/>
+</shape>
+''')# ========== APP ==========
 w('app/src/main/java/ro/profitride/App.kt', r'''
 package ro.profitride
 import android.app.Application
@@ -736,6 +777,7 @@ import android.graphics.Color
 
 object Calc {
     val GREEN = Color.parseColor("#00E676")
+    val BLUE = Color.parseColor("#00B0FF")
     val AMBER = Color.parseColor("#FFC107")
     val RED = Color.parseColor("#FF5252")
     val GRAY = Color.parseColor("#5A6A63")
@@ -802,7 +844,7 @@ object Calc {
 }
 ''')
 
-# ========== TRIPS (cu clasificare rentabil / mediu / nerentabil) ==========
+# ========== TRIPS (cu cache TTL, matchInProgress, tax, unknown screens) ==========
 w('app/src/main/java/ro/profitride/Trips.kt', r'''
 package ro.profitride
 import android.content.Context
@@ -820,6 +862,30 @@ object Trips {
     const val PAY_UNKNOWN = "unknown"
 
     const val STALE_IN_PROGRESS_MS = 4L * 60 * 60 * 1000L
+    private const val CACHE_TTL_MS = 5000L
+    private const val MAX_REJECTED = 200_000L
+    private const val MAX_UNKNOWN = 500_000L
+
+    // Cache pentru readAll (cel mai mare câștig de baterie)
+    private var cacheList: List<Trip> = emptyList()
+    private var cacheBad: Int = 0
+    private var cacheAt: Long = 0L
+    private var cacheCtx: Context? = null
+
+    private fun invalidateCache() {
+        cacheAt = 0L
+    }
+
+    private fun readAllCached(ctx: Context): List<Trip> {
+        val now = System.currentTimeMillis()
+        if (cacheCtx === ctx && now - cacheAt < CACHE_TTL_MS) return cacheList
+        val (list, bad) = readAllFresh(ctx)
+        cacheList = list
+        cacheBad = bad
+        cacheAt = now
+        cacheCtx = ctx
+        return list
+    }
 
     data class Trip(
         val line: Int,
@@ -855,13 +921,11 @@ object Trips {
     )
     data class PlatformStats(val count: Int, val rev: Float, val net: Float, val km: Float)
     data class Rej(val ts: Long, val price: Float, val km: Float, val net: Float, val good: Boolean)
-
-    /** Clasificare curse: 2 = rentabil, 1 = mediu, 0 = nerentabil, -1 = nu se clasifică (nici în curs / anulat) */
     data class LevelCounts(val profitable: Int, val medium: Int, val unprofitable: Int) {
         val total: Int get() = profitable + medium + unprofitable
     }
 
-    fun readAll(ctx: Context): Pair<List<Trip>, Int> {
+    private fun readAllFresh(ctx: Context): Pair<List<Trip>, Int> {
         val out = ArrayList<Trip>()
         var bad = 0
         try {
@@ -919,6 +983,11 @@ object Trips {
         return Pair(out, bad)
     }
 
+    fun readAll(ctx: Context): Pair<List<Trip>, Int> {
+        val list = readAllCached(ctx)
+        return Pair(list, cacheBad)
+    }
+
     fun append(ctx: Context, t: Trip): Boolean {
         return try {
             val line = buildString {
@@ -943,6 +1012,7 @@ object Trips {
                 append(if (t.isPriority) "1" else "0")
             }
             ctx.openFileOutput("offers.csv", Context.MODE_APPEND).bufferedWriter().use { it.appendLine(line) }
+            invalidateCache()
             true
         } catch (_: Exception) { false }
     }
@@ -988,6 +1058,7 @@ object Trips {
             ctx.openFileOutput("offers.csv", Context.MODE_PRIVATE).bufferedWriter().use { w ->
                 lines.forEach { w.appendLine(it) }
             }
+            invalidateCache()
             true
         } catch (_: Exception) { false }
     }
@@ -1003,6 +1074,7 @@ object Trips {
             ctx.openFileOutput("offers.csv", Context.MODE_PRIVATE).bufferedWriter().use { w ->
                 lines.forEach { w.appendLine(it) }
             }
+            invalidateCache()
             true
         } catch (_: Exception) { false }
     }
@@ -1018,6 +1090,7 @@ object Trips {
             ctx.openFileOutput("offers.csv", Context.MODE_PRIVATE).bufferedWriter().use { w ->
                 lines.forEach { w.appendLine(it) }
             }
+            invalidateCache()
             true
         } catch (_: Exception) { false }
     }
@@ -1033,6 +1106,7 @@ object Trips {
             ctx.openFileOutput("offers.csv", Context.MODE_PRIVATE).bufferedWriter().use { w ->
                 lines.forEach { w.appendLine(it) }
             }
+            invalidateCache()
             true
         } catch (_: Exception) { false }
     }
@@ -1069,14 +1143,35 @@ object Trips {
                 ctx.openFileOutput("offers.csv", Context.MODE_PRIVATE).bufferedWriter().use { w ->
                     lines.forEach { w.appendLine(it) }
                 }
+                invalidateCache()
             }
             modified
         } catch (_: Exception) { 0 }
     }
 
     fun lastInProgress(ctx: Context): Trip? {
-        val all = readAll(ctx).first.filter { it.status == ST_IN_PROGRESS }
+        val all = readAllCached(ctx).filter { it.status == ST_IN_PROGRESS }
         return all.maxByOrNull { it.ts }
+    }
+
+    fun firstInProgress(ctx: Context): Trip? {
+        val all = readAllCached(ctx).filter { it.status == ST_IN_PROGRESS }
+        return all.minByOrNull { it.ts }
+    }
+
+    /**
+     * Match intelligent: dacă sunt 2+ curse IN_PROGRESS și vine o finalizare cu prețul X,
+     * alegem cursa cu prețul cel mai apropiat de X. Altfel, cea mai veche.
+     */
+    fun matchInProgress(ctx: Context, parsedPrice: Float?): Trip? {
+        val all = readAllCached(ctx).filter { it.status == ST_IN_PROGRESS }
+        if (all.isEmpty()) return null
+        if (all.size == 1) return all[0]
+        if (parsedPrice != null && parsedPrice > 0f) {
+            val byPrice = all.filter { Math.abs(it.price - parsedPrice) < 0.1f }
+            if (byPrice.isNotEmpty()) return byPrice.minByOrNull { it.ts }
+        }
+        return all.minByOrNull { it.ts }
     }
 
     fun deleteLine(ctx: Context, line: Int): Boolean {
@@ -1087,6 +1182,7 @@ object Trips {
             ctx.openFileOutput("offers.csv", Context.MODE_PRIVATE).bufferedWriter().use { w ->
                 lines.forEach { w.appendLine(it) }
             }
+            invalidateCache()
             true
         } catch (_: Exception) { false }
     }
@@ -1115,6 +1211,21 @@ object Trips {
         return out
     }
 
+    /** Colector de ecrane necunoscute — pentru a descoperi patterns Bolt/Uber noi */
+    fun addUnknownScreen(ctx: Context, raw: String) {
+        try {
+            val f = java.io.File(ctx.filesDir, "unknown_screens.txt")
+            if (f.exists() && f.length() > MAX_UNKNOWN) return
+            val clean = raw.replace(Regex("\\s+"), " ").trim().take(600)
+            if (clean.length < 20) return
+            // Dedup simplu: comparăm cu ultima linie
+            val lastLine = try { f.readLines().lastOrNull() ?: "" } catch (_: Exception) { "" }
+            val hash = clean.hashCode()
+            if (lastLine.startsWith("#$hash")) return
+            f.appendText("#$hash ${System.currentTimeMillis()}\n$clean\n\n")
+        } catch (_: Throwable) {}
+    }
+
     fun startOf(period: String): Long {
         val c = Calendar.getInstance()
         c.set(Calendar.HOUR_OF_DAY, 0); c.set(Calendar.MINUTE, 0)
@@ -1137,7 +1248,7 @@ object Trips {
 
     fun stats(ctx: Context, period: String): Stats {
         val eff = effStart(ctx, period)
-        val all = readAll(ctx).first.filter { it.ts >= eff && it.completed }
+        val all = readAllCached(ctx).filter { it.ts >= eff && it.completed }
         val fixedDay = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE).getFloat("fixedDaily", 0f)
 
         var rev = 0f; var net = 0f; var km = 0f; var min = 0f; var revH = 0f
@@ -1165,7 +1276,7 @@ object Trips {
 
     fun platformStats(ctx: Context, period: String): Map<String, PlatformStats> {
         val eff = effStart(ctx, period)
-        val all = readAll(ctx).first.filter { it.ts >= eff && it.completed }
+        val all = readAllCached(ctx).filter { it.ts >= eff && it.completed }
         fun agg(pl: String): PlatformStats {
             val f = all.filter { it.platform.equals(pl, ignoreCase = true) }
             return PlatformStats(
@@ -1180,7 +1291,7 @@ object Trips {
 
     fun hourlyToday(ctx: Context): FloatArray {
         val eff = startOf("DAY")
-        val all = readAll(ctx).first.filter { it.ts >= eff && it.completed }
+        val all = readAllCached(ctx).filter { it.ts >= eff && it.completed }
         val out = FloatArray(24)
         val c = Calendar.getInstance()
         for (t in all) { c.timeInMillis = t.ts; out[c.get(Calendar.HOUR_OF_DAY)] += t.price }
@@ -1191,7 +1302,7 @@ object Trips {
 
     fun timeSplitToday(ctx: Context): TimeSplit {
         val eff = startOf("DAY")
-        val all = readAll(ctx).first.filter { it.ts >= eff && it.completed }.sortedBy { it.ts }
+        val all = readAllCached(ctx).filter { it.ts >= eff && it.completed }.sortedBy { it.ts }
         if (all.isEmpty()) return TimeSplit(0f, 0f, 0f, null)
         val firstTs = all.first().offerTs.takeIf { it > 0 } ?: all.first().ts
         val elapsed = ((System.currentTimeMillis() - firstTs) / 60000f).coerceAtLeast(0f)
@@ -1201,7 +1312,7 @@ object Trips {
     }
 
     fun dailyNetForMonth(ctx: Context, monthStart: Long, monthEnd: Long): Map<Int, Float> {
-        val all = readAll(ctx).first.filter { it.ts >= monthStart && it.ts < monthEnd && it.completed }
+        val all = readAllCached(ctx).filter { it.ts >= monthStart && it.ts < monthEnd && it.completed }
         val c = Calendar.getInstance()
         val out = HashMap<Int, Float>()
         for (t in all) { c.timeInMillis = t.ts; val d = c.get(Calendar.DAY_OF_MONTH); out[d] = (out[d] ?: 0f) + t.price }
@@ -1210,29 +1321,25 @@ object Trips {
 
     fun daysWorkedInPeriod(ctx: Context, period: String): Set<Int> {
         val eff = effStart(ctx, period)
-        return readAll(ctx).first.filter { it.ts >= eff && it.completed }.map { dayKey(it.ts) }.toSet()
+        return readAllCached(ctx).filter { it.ts >= eff && it.completed }.map { dayKey(it.ts) }.toSet()
     }
 
     fun bestTripToday(ctx: Context): Trip? {
         val eff = startOf("DAY")
-        return readAll(ctx).first.filter { it.ts >= eff && it.completed && it.price > 0f }
+        return readAllCached(ctx).filter { it.ts >= eff && it.completed && it.price > 0f }
             .maxByOrNull { it.price }
     }
 
     fun lastTripToday(ctx: Context): Trip? {
         val eff = startOf("DAY")
-        return readAll(ctx).first.filter { it.ts >= eff && !it.dead }.maxByOrNull { it.ts }
+        return readAllCached(ctx).filter { it.ts >= eff && !it.dead }.maxByOrNull { it.ts }
     }
 
     fun cashTripsToday(ctx: Context): List<Trip> {
         val eff = startOf("DAY")
-        return readAll(ctx).first.filter { it.ts >= eff && it.cash && it.completed }
+        return readAllCached(ctx).filter { it.ts >= eff && it.cash && it.completed }
     }
 
-    /**
-     * Clasifică o cursă completă: 2 = rentabil, 1 = mediu, 0 = nerentabil.
-     * Folosește aceleași praguri ca Calc.compute (minPerKm, minPerHour, longPickupKm, minPerKmLong).
-     */
     fun levelOf(ctx: Context, t: Trip): Int {
         if (!t.completed) return -1
         val p = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
@@ -1260,10 +1367,9 @@ object Trips {
         return minOf(lvKm, lvH)
     }
 
-    /** Numără cursele completate din perioadă pe cele 3 categorii. */
     fun levelCounts(ctx: Context, period: String): LevelCounts {
         val eff = effStart(ctx, period)
-        val all = readAll(ctx).first.filter { it.ts >= eff && it.completed }
+        val all = readAllCached(ctx).filter { it.ts >= eff && it.completed }
         var prof = 0; var med = 0; var unprof = 0
         for (t in all) {
             when (levelOf(ctx, t)) {
@@ -1274,10 +1380,16 @@ object Trips {
         }
         return LevelCounts(prof, med, unprof)
     }
+
+    fun todayLevels(ctx: Context): List<Int> {
+        val eff = startOf("DAY")
+        val all = readAllCached(ctx).filter { it.ts >= eff && it.completed }
+        return all.map { levelOf(ctx, it) }
+    }
 }
 ''')
 
-# ========== GOAL GAUGE VIEW ==========
+# ========== GOAL GAUGE (cu sărbătoare la 100%) ==========
 w('app/src/main/java/ro/profitride/GoalGaugeView.kt', r'''
 package ro.profitride
 import android.content.Context
@@ -1296,6 +1408,7 @@ class GoalGaugeView @JvmOverloads constructor(context: Context, attrs: Attribute
 
     private val outerTrack = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.BUTT }
     private val outerArc = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; color = Calc.GREEN }
+    private val outerGlow = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.parseColor("#5500E676"); strokeWidth = 20f }
     private val innerTrack = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.BUTT }
     private val innerArc = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; color = Calc.AMBER }
     private val tick = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
@@ -1343,7 +1456,16 @@ class GoalGaugeView @JvmOverloads constructor(context: Context, attrs: Attribute
             }
 
             val moneyFrac = (money / moneyGoal).coerceIn(0f, 1f)
+            val celebrated = money >= moneyGoal && moneyGoal > 0f
+
+            if (celebrated) {
+                outerGlow.strokeWidth = (20f + 8f * (System.currentTimeMillis() % 2000) / 2000f) * d
+                rect.set(cx - outerR, cy - outerR, cx + outerR, cy + outerR)
+                canvas.drawArc(rect, -90f, 360f, false, outerGlow)
+            }
+
             outerArc.strokeWidth = outerStroke
+            outerArc.color = if (celebrated) Color.parseColor("#39FF9C") else Calc.GREEN
             rect.set(cx - outerR, cy - outerR, cx + outerR, cy + outerR)
             canvas.drawArc(rect, -90f, 360f * moneyFrac, false, outerArc)
 
@@ -1353,11 +1475,11 @@ class GoalGaugeView @JvmOverloads constructor(context: Context, attrs: Attribute
             canvas.drawArc(rect, -90f, 360f * timeFrac, false, innerArc)
 
             txt.textSize = 10f * d
-            txt.color = Color.parseColor("#8FA399")
-            canvas.drawText("ȚI-AU INTRAT AZI", cx, cy - 55f * d, txt)
+            txt.color = Color.parseColor("#7A8A7F")
+            canvas.drawText(if (celebrated) "🎉 ȚINTĂ ATINSĂ!" else "ȚI-AU INTRAT AZI", cx, cy - 55f * d, txt)
 
             txt.textSize = 42f * d
-            txt.color = Calc.GREEN
+            txt.color = if (celebrated) Color.parseColor("#39FF9C") else Calc.GREEN
             canvas.drawText("%.2f".format(money).replace('.', ','), cx, cy + 4f * d, txt)
 
             txt.textSize = 12f * d
@@ -1375,7 +1497,7 @@ class GoalGaugeView @JvmOverloads constructor(context: Context, attrs: Attribute
 }
 ''')
 
-# ========== MINI GAUGE VIEW (cu mod segmentat verde/galben/gri) ==========
+# ========== MINI GAUGE (cu segmente trip + subtext) ==========
 w('app/src/main/java/ro/profitride/MiniGaugeView.kt', r'''
 package ro.profitride
 import android.content.Context
@@ -1389,53 +1511,47 @@ import android.view.View
 class MiniGaugeView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
     private var valueText = "-"
     private var labelText = ""
+    private var subText = ""
     private var fraction = 0f
+    private var arcColor = Calc.GREEN
 
-    // Segmented mode (verde / galben / gri)
-    private var segmentedMode = false
-    private var segGreen = 0f
-    private var segYellow = 0f
-    private var segGray = 0f
+    private var tripLevels: List<Int> = emptyList()
+    private var isTripSegments = false
 
     private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND
         color = Color.parseColor("#1F00E676")
     }
     private val arc = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE; color = Calc.GREEN
+        style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; color = Calc.GREEN
     }
-    private val arcYellow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE; strokeCap = Paint.Cap.BUTT; color = Calc.AMBER
+    private val segPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE; strokeCap = Paint.Cap.BUTT
     }
-    private val arcGray = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE; strokeCap = Paint.Cap.BUTT; color = Calc.GRAY
+    private val segTrack = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE; strokeCap = Paint.Cap.BUTT
+        color = Color.parseColor("#1AFFFFFF")
     }
     private val txt = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+    private val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val rect = RectF()
 
-    /** Mod clasic: un singur arc verde cu fracție 0..1 */
-    fun setData(value: String, label: String, frac: Float) {
+    fun setData(value: String, label: String, frac: Float, color: Int = Calc.GREEN, sub: String = "") {
         valueText = value
         labelText = label
+        subText = sub
         fraction = frac.coerceIn(0f, 1f)
-        segmentedMode = false
+        arcColor = color
+        isTripSegments = false
         invalidate()
     }
 
-    /**
-     * Mod segmentat: cerc împărțit proporțional în 3 segmente.
-     * - profitable = verde (rentabil)
-     * - medium = galben (mediu)
-     * - unprofitable = gri (nerentabil)
-     * Textul central = total (sau ce vrei tu, îl pasezi în valueText).
-     */
-    fun setSegments(profitable: Float, medium: Float, unprofitable: Float, value: String, label: String) {
-        segGreen = profitable.coerceAtLeast(0f)
-        segYellow = medium.coerceAtLeast(0f)
-        segGray = unprofitable.coerceAtLeast(0f)
+    fun setTripSegments(levels: List<Int>, value: String, label: String, sub: String = "") {
+        tripLevels = levels
         valueText = value
         labelText = label
-        segmentedMode = true
+        subText = sub
+        isTripSegments = true
         invalidate()
     }
 
@@ -1447,37 +1563,35 @@ class MiniGaugeView @JvmOverloads constructor(context: Context, attrs: Attribute
             val cx = w / 2f; val cy = h / 2f
             val stroke = 7f * d
             val r = minOf(w, h) / 2f - stroke / 2f - 4f * d
-
-            track.strokeWidth = stroke
             rect.set(cx - r, cy - r, cx + r, cy + r)
-            canvas.drawArc(rect, -90f, 360f, false, track)
 
-            if (segmentedMode) {
-                val total = segGreen + segYellow + segGray
-                if (total > 0f) {
-                    var start = -90f
-                    val gSweep = (segGreen / total) * 360f
-                    if (gSweep > 0.01f) {
-                        arc.strokeWidth = stroke
-                        arc.strokeCap = Paint.Cap.BUTT
-                        canvas.drawArc(rect, start, gSweep, false, arc)
-                    }
-                    start += gSweep
-                    val ySweep = (segYellow / total) * 360f
-                    if (ySweep > 0.01f) {
-                        arcYellow.strokeWidth = stroke
-                        canvas.drawArc(rect, start, ySweep, false, arcYellow)
-                    }
-                    start += ySweep
-                    val grSweep = (segGray / total) * 360f
-                    if (grSweep > 0.01f) {
-                        arcGray.strokeWidth = stroke
-                        canvas.drawArc(rect, start, grSweep, false, arcGray)
+            if (isTripSegments) {
+                segTrack.strokeWidth = stroke
+                canvas.drawArc(rect, -90f, 360f, false, segTrack)
+
+                val n = tripLevels.size
+                if (n > 0) {
+                    val slot = 360f / n
+                    val gap = if (n == 1) 0f else Math.min(6f, slot * 0.25f)
+                    val drawSweep = (slot - gap).coerceAtLeast(1f)
+                    segPaint.strokeWidth = stroke
+                    for (i in 0 until n) {
+                        val level = tripLevels[i]
+                        segPaint.color = when (level) {
+                            2 -> Color.parseColor("#00E676")
+                            1 -> Color.parseColor("#FFC107")
+                            else -> Color.parseColor("#5A6A63")
+                        }
+                        val start = -90f + i * slot + gap / 2f
+                        canvas.drawArc(rect, start, drawSweep, false, segPaint)
                     }
                 }
             } else {
+                track.strokeWidth = stroke
+                canvas.drawArc(rect, -90f, 360f, false, track)
+
                 arc.strokeWidth = stroke
-                arc.strokeCap = Paint.Cap.ROUND
+                arc.color = arcColor
                 canvas.drawArc(rect, -90f, 360f * fraction, false, arc)
             }
 
@@ -1486,8 +1600,14 @@ class MiniGaugeView @JvmOverloads constructor(context: Context, attrs: Attribute
             canvas.drawText(valueText, cx, cy + 4f * d, txt)
 
             txt.textSize = 11f * d
-            txt.color = Color.parseColor("#8FA399")
+            txt.color = Color.parseColor("#7A8A7F")
             canvas.drawText(labelText, cx, cy + 22f * d, txt)
+
+            if (subText.isNotEmpty()) {
+                subPaint.textSize = 9f * d
+                subPaint.color = Color.parseColor("#667066")
+                canvas.drawText(subText, cx, cy + 38f * d, subPaint)
+            }
         } catch (_: Throwable) {}
     }
 }
@@ -1550,7 +1670,7 @@ class BarChartView @JvmOverloads constructor(context: Context, attrs: AttributeS
             val slot = w / n
             val bw = slot * 0.62f
             val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-            val fg = if (night) Color.parseColor("#8FA399") else Color.parseColor("#666666")
+            val fg = if (night) Color.parseColor("#7A8A7F") else Color.parseColor("#666666")
             txtP.color = fg; lineP.color = fg
 
             canvas.drawLine(0f, zeroY, w, zeroY, lineP)
@@ -1625,7 +1745,7 @@ class CalendarGridView @JvmOverloads constructor(context: Context, attrs: Attrib
     private val txt = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val ringTrack = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 3f; color = Color.parseColor("#1F00E676") }
     private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; color = Calc.GREEN }
-    private val todayRing = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.parseColor("#8FA399") }
+    private val todayRing = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.parseColor("#7A8A7F") }
     private val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Calc.GREEN }
     private val rect = RectF()
 
@@ -1651,7 +1771,7 @@ class CalendarGridView @JvmOverloads constructor(context: Context, attrs: Attrib
             val cell = w / 7f
 
             txt.textSize = 11f * d
-            txt.color = Color.parseColor("#8FA399")
+            txt.color = Color.parseColor("#7A8A7F")
             for (i in 0..6) {
                 canvas.drawText(DAY_LABELS[i], cell * i + cell / 2f, cell * 0.6f, txt)
             }
@@ -1717,6 +1837,7 @@ import android.os.Looper
 import android.provider.Settings
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -1735,8 +1856,18 @@ class MainActivity : AppCompatActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private val ticker = object : Runnable {
         override fun run() {
-            try { refreshGoal() } catch (_: Exception) {}
+            try {
+                refreshGoal()
+                refreshLastTrip()
+            } catch (_: Exception) {}
             handler.postDelayed(this, 60_000L)
+        }
+    }
+
+    private val lastTripRefresher = object : Runnable {
+        override fun run() {
+            try { refreshLastTrip() } catch (_: Exception) {}
+            handler.postDelayed(this, 30_000L)
         }
     }
 
@@ -1819,6 +1950,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<MiniGaugeView>(R.id.miniTrips)?.setOnClickListener { open(TripsActivity::class.java) }
         findViewById<MiniGaugeView>(R.id.miniPerHour)?.setOnClickListener { open(HoursActivity::class.java) }
         findViewById<MiniGaugeView>(R.id.miniCash)?.setOnClickListener { open(CashActivity::class.java) }
+        findViewById<MiniGaugeView>(R.id.miniKm)?.setOnClickListener { open(TripsActivity::class.java) }
     }
 
     private fun open(c: Class<*>) {
@@ -1846,9 +1978,15 @@ class MainActivity : AppCompatActivity() {
         refreshVehicleSub()
         handler.removeCallbacks(ticker)
         handler.postDelayed(ticker, 60_000L)
+        handler.removeCallbacks(lastTripRefresher)
+        handler.postDelayed(lastTripRefresher, 30_000L)
     }
 
-    override fun onPause() { handler.removeCallbacks(ticker); super.onPause() }
+    override fun onPause() {
+        handler.removeCallbacks(ticker)
+        handler.removeCallbacks(lastTripRefresher)
+        super.onPause()
+    }
 
     private fun refreshGoal() {
         try {
@@ -1872,7 +2010,7 @@ class MainActivity : AppCompatActivity() {
 
             findViewById<TextView>(R.id.tvGaugeInfo)?.text = when {
                 goal <= 0f -> "Setează un obiectiv din Setări"
-                remaining <= 0f -> "Ținta atinsă! +%.2f lei peste".format(st.netAfterFixed - goal).replace('.', ',')
+                remaining <= 0f -> "🎉 Ținta atinsă! +%.2f lei peste".format(st.netAfterFixed - goal).replace('.', ',')
                 rate > 0f -> "Până la ținta: %.2f lei · cam %d h %02d min în ritmul acesta".format(remaining, hh, mm).replace('.', ',')
                 else -> "Ținta: %.0f lei".format(goal)
             }
@@ -1888,20 +2026,49 @@ class MainActivity : AppCompatActivity() {
             val targetRate = if (goalHours > 0f) goal / goalHours else 0f
             val rateNow = if (elapsedMin > 0f) st.netAfterFixed / (elapsedMin / 60f) else 0f
             val rateFrac = if (targetRate > 0f) (rateNow / targetRate).coerceIn(0f, 1f) else 0f
-            val cashFrac = if (st.cashGross > 0f) (st.cashGross / maxOf(st.cashGross, st.net)).coerceIn(0f, 1f) else 0f
+            val cashFrac = if (st.cashGross > 0f) (st.cashGross / maxOf(st.cashGross, st.rev)).coerceIn(0f, 1f) else 0f
+            val rateDelta = if (targetRate > 0f) ((rateNow / targetRate - 1f) * 100f).toInt() else 0
 
-            // Mini gauge 1: segmente verde/galben/gri = rentabile / medii / nerentabile
-            val levels = Trips.levelCounts(this, "DAY")
-            findViewById<MiniGaugeView>(R.id.miniTrips)?.setSegments(
-                levels.profitable.toFloat(),
-                levels.medium.toFloat(),
-                levels.unprofitable.toFloat(),
-                levels.total.toString(),
-                "curse ›"
+            val levels = Trips.todayLevels(this)
+            val profCount = levels.count { it == 2 }
+            val profPct = if (levels.isNotEmpty()) (profCount * 100 / levels.size) else 0
+            findViewById<MiniGaugeView>(R.id.miniTrips)?.setTripSegments(
+                levels,
+                levels.size.toString(),
+                "curse ›",
+                if (levels.isNotEmpty()) "$profPct% profitabile" else ""
             )
 
-            findViewById<MiniGaugeView>(R.id.miniPerHour)?.setData("%.0f".format(rateNow), "lei/oră ›", rateFrac)
-            findViewById<MiniGaugeView>(R.id.miniCash)?.setData("%.0f".format(st.cashGross), "lei cash ›", cashFrac)
+            findViewById<MiniGaugeView>(R.id.miniPerHour)?.setData(
+                "%.0f".format(rateNow),
+                "lei/oră ›",
+                rateFrac,
+                Calc.GREEN,
+                if (targetRate > 0f) "${if (rateDelta >= 0) "+" else ""}$rateDelta% față de țintă" else ""
+            )
+
+            val cashPctTotal = if (st.rev > 0f) (st.cashGross / st.rev * 100f).toInt() else 0
+            findViewById<MiniGaugeView>(R.id.miniCash)?.setData(
+                "%.0f".format(st.cashGross),
+                "lei cash ›",
+                cashFrac,
+                Calc.GREEN,
+                if (st.rev > 0f) "$cashPctTotal% din total" else ""
+            )
+
+            // Mini gauge km (albastru)
+            val tripsToday = Trips.readAll(this).first.filter { it.ts >= Trips.startOf("DAY") && !it.dead }
+            val totalKm = tripsToday.sumOf { (it.pk + it.tk).toDouble() }.toFloat()
+            val kmClient = tripsToday.sumOf { it.tk.toDouble() }.toFloat()
+            val kmPickup = tripsToday.sumOf { it.pk.toDouble() }.toFloat()
+            val kmFrac = (totalKm / 100f).coerceIn(0f, 1f)
+            findViewById<MiniGaugeView>(R.id.miniKm)?.setData(
+                "%.0f".format(totalKm),
+                "km ›",
+                kmFrac,
+                Calc.BLUE,
+                if (totalKm > 0f) "%.0f cu client".format(kmClient) else "0 km"
+            )
         } catch (_: Exception) {}
     }
 
@@ -2162,7 +2329,7 @@ class TripsActivity : AppCompatActivity() {
             }
             top.addView(TextView(ctx).apply {
                 text = r.label
-                setTextColor(Color.parseColor("#8FA399"))
+                setTextColor(Color.parseColor("#7A8A7F"))
                 textSize = 13f
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             })
@@ -2176,7 +2343,7 @@ class TripsActivity : AppCompatActivity() {
             if (r.subtext.isNotEmpty()) {
                 ll.addView(TextView(ctx).apply {
                     text = r.subtext
-                    setTextColor(Color.parseColor("#8FA399"))
+                    setTextColor(Color.parseColor("#7A8A7F"))
                     textSize = 11f
                     setPadding(0, (4 * d).toInt(), 0, 0)
                 })
@@ -2205,7 +2372,7 @@ class TripsActivity : AppCompatActivity() {
             })
             header.addView(TextView(ctx).apply {
                 text = "${r.count} ${if (r.count == 1) "cursă" else "curse"}"
-                setTextColor(Color.parseColor("#8FA399"))
+                setTextColor(Color.parseColor("#7A8A7F"))
                 textSize = 12f
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             })
@@ -2217,7 +2384,7 @@ class TripsActivity : AppCompatActivity() {
             })
             header.addView(TextView(ctx).apply {
                 text = if (r.expanded) "  ▲" else "  ▼"
-                setTextColor(Color.parseColor("#8FA399"))
+                setTextColor(Color.parseColor("#7A8A7F"))
                 textSize = 12f
             })
             ll.addView(header)
@@ -2239,7 +2406,7 @@ class TripsActivity : AppCompatActivity() {
             }
             val dotColor = when {
                 t.dead -> Color.parseColor("#5A6A63")
-                t.inProgress -> Color.parseColor("#8FA399")
+                t.inProgress -> Color.parseColor("#7A8A7F")
                 r.level == 2 -> Color.parseColor("#00E676")
                 r.level == 1 -> Color.parseColor("#FFC107")
                 else -> Color.parseColor("#5A6A63")
@@ -2280,7 +2447,7 @@ class TripsActivity : AppCompatActivity() {
             val kmTxt = if (t.totalKm > 0f) "%.1f km".format(t.totalKm).replace('.', ',') else ""
             chipRow.addView(TextView(ctx).apply {
                 text = kmTxt
-                setTextColor(Color.parseColor("#8FA399"))
+                setTextColor(Color.parseColor("#7A8A7F"))
                 textSize = 11f
                 setPadding((6 * d).toInt(), 0, 0, 0)
             })
@@ -2312,13 +2479,13 @@ class TripsActivity : AppCompatActivity() {
                 t.dead -> {
                     right.addView(TextView(ctx).apply {
                         text = "—"
-                        setTextColor(Color.parseColor("#8FA399"))
+                        setTextColor(Color.parseColor("#7A8A7F"))
                         textSize = 16f
                         gravity = Gravity.END
                     })
                     right.addView(TextView(ctx).apply {
                         text = "nu s-a făcut"
-                        setTextColor(Color.parseColor("#8FA399"))
+                        setTextColor(Color.parseColor("#7A8A7F"))
                         textSize = 10f
                         gravity = Gravity.END
                     })
@@ -2333,7 +2500,7 @@ class TripsActivity : AppCompatActivity() {
                     })
                     right.addView(TextView(ctx).apply {
                         text = "în curs"
-                        setTextColor(Color.parseColor("#8FA399"))
+                        setTextColor(Color.parseColor("#7A8A7F"))
                         textSize = 10f
                         gravity = Gravity.END
                     })
@@ -2401,13 +2568,13 @@ class TripsActivity : AppCompatActivity() {
                 setPadding((14 * d).toInt(), (10 * d).toInt(), (14 * d).toInt(), (10 * d).toInt())
                 addView(TextView(ctx).apply {
                     text = r.text
-                    setTextColor(Color.parseColor("#8FA399"))
+                    setTextColor(Color.parseColor("#7A8A7F"))
                     textSize = 13f
                     layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                 })
                 addView(TextView(ctx).apply {
                     text = "›"
-                    setTextColor(Color.parseColor("#8FA399"))
+                    setTextColor(Color.parseColor("#7A8A7F"))
                     textSize = 16f
                 })
             }
@@ -2495,8 +2662,8 @@ class TripDetailActivity : AppCompatActivity() {
             else -> confirm?.text = "sumă confirmată ✓"
         }
         confirm?.setTextColor(when {
-            t.uncertain -> Color.parseColor("#8FA399")
-            t.inProgress -> Color.parseColor("#8FA399")
+            t.uncertain -> Color.parseColor("#7A8A7F")
+            t.inProgress -> Color.parseColor("#7A8A7F")
             t.dead -> Color.parseColor("#FF5252")
             else -> Color.parseColor("#00E676")
         })
@@ -2550,8 +2717,8 @@ class TripDetailActivity : AppCompatActivity() {
 
         val finalTv = findViewById<TextView>(R.id.tvTimelineFinal)
         when {
-            t.inProgress -> { finalTv?.text = "?    finalul nu s-a văzut"; finalTv?.setTextColor(Color.parseColor("#8FA399")) }
-            t.uncertain -> { finalTv?.text = "?    finalul nu s-a văzut"; finalTv?.setTextColor(Color.parseColor("#8FA399")) }
+            t.inProgress -> { finalTv?.text = "?    finalul nu s-a văzut"; finalTv?.setTextColor(Color.parseColor("#7A8A7F")) }
+            t.uncertain -> { finalTv?.text = "?    finalul nu s-a văzut"; finalTv?.setTextColor(Color.parseColor("#7A8A7F")) }
             t.dead -> { finalTv?.text = "✕    nu s-a făcut"; finalTv?.setTextColor(Color.parseColor("#FF5252")) }
             else -> { finalTv?.text = "${dfTime.format(Date(t.ts))}    final"; finalTv?.setTextColor(Color.parseColor("#F2F5F3")) }
         }
@@ -2582,7 +2749,7 @@ class TripDetailActivity : AppCompatActivity() {
         if (t.uncertain || t.inProgress) {
             netVal?.text = "%.2f lei".format(t.price).replace('.', ',')
             vsOffer?.text = "până confirmi"
-            vsOffer?.setTextColor(Color.parseColor("#8FA399"))
+            vsOffer?.setTextColor(Color.parseColor("#7A8A7F"))
         } else {
             netVal?.text = "%.2f lei".format(t.price).replace('.', ',')
             val diff = t.price - offerPrice
@@ -2594,7 +2761,7 @@ class TripDetailActivity : AppCompatActivity() {
             vsOffer?.setTextColor(
                 if (diff > 0.05f) Color.parseColor("#00E676")
                 else if (diff < -0.05f) Color.parseColor("#FF5252")
-                else Color.parseColor("#8FA399")
+                else Color.parseColor("#7A8A7F")
             )
         }
 
@@ -2653,7 +2820,7 @@ class TripDetailActivity : AppCompatActivity() {
 }
 ''')
 
-# ========== SUMMARY ACTIVITY ==========
+# ========== SUMMARY (cu impozit + Bolt/Uber sub-linii) ==========
 w('app/src/main/java/ro/profitride/SummaryActivity.kt', r'''
 package ro.profitride
 import android.app.AlertDialog
@@ -2690,7 +2857,7 @@ class SummaryActivity : AppCompatActivity() {
                     "Sumele sunt net după comision. La cash, banii îi primești fizic, dar Bolt reține comisionul din cont.\n\n" +
                     "Calendarul arată zilele lucrate cu inel verde — plin = ținta atinsă, parțial = progres.\n\n" +
                     "Graficul săptămânal arată profitul net pe fiecare zi (Lu–Du) cu procent din țintă.\n\n" +
-                    "Cea mai bună zi = ziua cu cel mai mare profit net."
+                    "Impozitul estimat e calculat la 10% din venitul net lunar (PFA). Consultă contabilul pentru cifre exacte."
                 ).setPositiveButton("OK", null).show()
             }
             for (i in tabs.indices) {
@@ -2731,7 +2898,7 @@ class SummaryActivity : AppCompatActivity() {
             }
             val tv = findViewById<TextView>(id) ?: continue
             val active = tabs[i] == period
-            tv.setTextColor(if (active) Color.parseColor("#00E676") else Color.parseColor("#8FA399"))
+            tv.setTextColor(if (active) Color.parseColor("#00E676") else Color.parseColor("#7A8A7F"))
             tv.setTypeface(null, if (active) Typeface.BOLD else Typeface.NORMAL)
             val d = resources.displayMetrics.density
             tv.background = if (active) GradientDrawable().apply {
@@ -2774,6 +2941,7 @@ class SummaryActivity : AppCompatActivity() {
         val calendarGrid = findViewById<CalendarGridView>(R.id.calendarGrid)
         val yearChart = findViewById<BarChartView>(R.id.yearChart)
         val statsCard = findViewById<View>(R.id.statsCard)
+        val taxCard = findViewById<View>(R.id.taxCard)
         val cashSplitCard = findViewById<View>(R.id.cashSplitCard)
         val tripsCard = findViewById<View>(R.id.tripsCard)
         val bestRejRow = findViewById<View>(R.id.bestRejRow)
@@ -2782,6 +2950,7 @@ class SummaryActivity : AppCompatActivity() {
         calendarGrid?.visibility = if (isMonth) View.VISIBLE else View.GONE
         yearChart?.visibility = if (isYear || isWeek) View.VISIBLE else View.GONE
         statsCard?.visibility = if (isDay) View.GONE else View.VISIBLE
+        taxCard?.visibility = if (isMonth || isYear) View.VISIBLE else View.GONE
         cashSplitCard?.visibility = if (isDay) View.VISIBLE else View.GONE
         tripsCard?.visibility = if (isDay) View.VISIBLE else View.GONE
         bestRejRow?.visibility = if (isDay) View.VISIBLE else View.GONE
@@ -2850,12 +3019,20 @@ class SummaryActivity : AppCompatActivity() {
         }
 
         if (!isDay) {
-            val bolt = Trips.platformStats(this, period)["BOLT"]
-            val uber = Trips.platformStats(this, period)["UBER"]
+            val pstats = Trips.platformStats(this, period)
+            val bolt = pstats["BOLT"]
+            val uber = pstats["UBER"]
             findViewById<TextView>(R.id.tvSumBolt)?.text =
                 if ((bolt?.count ?: 0) > 0) "%.0f lei · ${bolt!!.count} curse".format(bolt.rev) else "—"
             findViewById<TextView>(R.id.tvSumUber)?.text =
                 if ((uber?.count ?: 0) > 0) "%.0f lei · ${uber!!.count} curse".format(uber.rev) else "—"
+
+            val boltPerKm = if ((bolt?.km ?: 0f) > 0f) bolt!!.rev / bolt.km else 0f
+            val uberPerKm = if ((uber?.km ?: 0f) > 0f) uber!!.rev / uber.km else 0f
+            findViewById<TextView>(R.id.tvSumBoltSub)?.text =
+                if ((bolt?.count ?: 0) > 0) "%.2f lei/km mediu".format(boltPerKm).replace('.', ',') else ""
+            findViewById<TextView>(R.id.tvSumUberSub)?.text =
+                if ((uber?.count ?: 0) > 0) "%.2f lei/km mediu".format(uberPerKm).replace('.', ',') else ""
 
             val timeTxt = formatDuration(st.min)
             val rateTxt = if (st.min > 0f) " · %.0f lei/oră".format(st.revH / (st.min / 60f)) else ""
@@ -2870,6 +3047,16 @@ class SummaryActivity : AppCompatActivity() {
                 val best = computeBestDay(period)
                 findViewById<TextView>(R.id.tvSumBestDay)?.text = best ?: "—"
             }
+        }
+
+        // Impozit estimat
+        if (isMonth || isYear) {
+            val venitNet = st.netAfterFixed
+            val impozit = venitNet * 0.10f
+            val netDupa = venitNet - impozit
+            findViewById<TextView>(R.id.tvTaxGross)?.text = "%.2f lei".format(venitNet).replace('.', ',')
+            findViewById<TextView>(R.id.tvTaxAmount)?.text = "−%.2f lei".format(impozit).replace('.', ',')
+            findViewById<TextView>(R.id.tvTaxNet)?.text = "%.2f lei".format(netDupa).replace('.', ',')
         }
 
         if (isDay) {
@@ -2919,7 +3106,7 @@ class SummaryActivity : AppCompatActivity() {
             val pb = findViewById<ProgressBar>(R.id.pbKm)
             val frac = if (kmTotal > 0f) (kmWithClient / kmTotal * 100f) else 0f
             pb?.progress = frac.toInt().coerceIn(0, 100)
-            pb?.progressTintList = ColorStateList.valueOf(Calc.GREEN)
+            pb?.progressTintList = ColorStateList.valueOf(Calc.BLUE)
             pb?.progressBackgroundTintList = ColorStateList.valueOf(Color.parseColor("#DDFFFFFF"))
 
             findViewById<TextView>(R.id.tvKmDetail)?.text =
@@ -3170,6 +3357,9 @@ w('app/src/main/java/ro/profitride/OfferReader.kt', r'''
 package ro.profitride
 
 import android.accessibilityservice.AccessibilityService
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -3195,6 +3385,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import java.io.File
 import java.util.Locale
@@ -3212,12 +3403,14 @@ class OfferReader : AccessibilityService() {
         private const val DEDUP_MS = 60_000L
         private const val HASH_MS = 300L
         private const val MAX_LOG = 500_000L
-        private const val STALE_PENDING_MS = 10 * 60 * 1000L
-        private const val REOFFER_MS = 30_000L
+        private const val STALE_PENDING_MS = 120_000L
+        private const val REOFFER_MS = 15_000L
         private const val COMPLETION_TIMEOUT = 3 * 60 * 60 * 1000L
         private const val FINISH_FALLBACK_MS = 15_000L
-        private const val AUTO_UNCERTAIN_DELAY = 30 * 60 * 1000L
         private const val CONFIRM_SWIPE_TIMEOUT = 90_000L
+        private const val STUCK_ALERT_MS = 30 * 60 * 1000L
+        private const val STUCK_ALERT_CHANNEL = "stuck_trip_alert"
+        private const val STUCK_ALERT_ID = 9001
     }
 
     private var overlay: View? = null
@@ -3246,33 +3439,38 @@ class OfferReader : AccessibilityService() {
     private var pendingOffer: OfferParser.Offer? = null
     private var pendingAt: Long = 0L
     private var lastOfferKey = ""
-    private var lastOfferAt = 0L
+    private var lastOfferAt: Long = 0L
     private var lastTextHash = 0
     private var lastTextTime = 0L
+    private var lastOfferScreenText = ""
+    private var lastStuckAlertAt: Long = 0L
 
     private val completionTimeout = Runnable {
-        if (awaitingCompletion && lastSavedTs > 0) {
-            try {
-                Trips.updateStatus(this, lastSavedTs, Trips.ST_COMPLETED)
-                log("TIMEOUT -> COMPLETED at offer: $lastOfferPrice")
-            } catch (_: Throwable) {}
-            resetCompletionState()
+        if (lastSavedTs > 0) {
+            val oldest = Trips.firstInProgress(this)
+            if (oldest != null) {
+                Trips.updateStatus(this, oldest.ts, Trips.ST_COMPLETED)
+                log("TIMEOUT -> COMPLETED oldest: ${oldest.price}")
+                handler.postDelayed(completionTimeout, 500L)
+            } else {
+                resetCompletionState()
+            }
         }
     }
 
-    private val timeFallback = Runnable {
-        if (awaitingCompletion && lastSavedTs > 0) {
+    private val stuckAlertRunnable = object : Runnable {
+        override fun run() {
             try {
-                Trips.updateStatus(this, lastSavedTs, Trips.ST_COMPLETED)
-                log("TIME FALLBACK COMPLETED: $lastOfferPrice")
+                val oldest = Trips.firstInProgress(this@OfferReader)
+                if (oldest != null) {
+                    val age = System.currentTimeMillis() - oldest.ts
+                    if (age > STUCK_ALERT_MS && System.currentTimeMillis() - lastStuckAlertAt > 15 * 60 * 1000L) {
+                        sendStuckNotification(oldest)
+                        lastStuckAlertAt = System.currentTimeMillis()
+                    }
+                }
             } catch (_: Throwable) {}
-            resetCompletionState()
-        }
-    }
-
-    private val confirmSwipeFallback = Runnable {
-        if (awaitingConfirmSwipe && lastSavedTs > 0) {
-            finalizeCompensatedOrConfirmRide(null, System.currentTimeMillis())
+            handler.postDelayed(this, 60_000L)
         }
     }
 
@@ -3295,19 +3493,14 @@ class OfferReader : AccessibilityService() {
         "cursă încheiată", "cursa incheiata",
         "cursă terminată", "cursa terminata",
         "cursă finalizată", "cursa finalizata",
-        "cursă completă", "cursa completa",
         "călătorie finalizată", "calatorie finalizata",
-        "călătorie încheiată", "calatorie incheiata",
         "sumar cursă", "sumar cursa",
-        "sumarul cursei",
         "total de plată", "total de plata",
         "suma de plată", "suma de plata",
         "rămâne după comision", "ramane dupa comision",
         "pasagerul plătește", "pasagerul plateste",
         "pasagerul va plăti", "pasagerul va plati",
-        "pasagerul trebuie să plătească", "pasagerul trebuie sa plateasca",
         "clientul va plăti", "clientul va plati",
-        "clientul plătește", "clientul plateste",
         "ai încasat", "ai incasat",
         "de încasat", "de incasat",
         "încasat numerar", "incasat numerar",
@@ -3353,10 +3546,16 @@ class OfferReader : AccessibilityService() {
         pendingConfirmAdds = 0f
         confirmSwipeSeenAt = 0L
         handler.removeCallbacks(completionTimeout)
-        handler.removeCallbacks(timeFallback)
         handler.removeCallbacks(confirmSwipeFallback)
         pendingOffer = null
         lastOfferKey = ""
+        lastOfferScreenText = ""
+    }
+
+    private val confirmSwipeFallback = Runnable {
+        if (awaitingConfirmSwipe) {
+            finalizeCompensatedOrConfirmRide(null)
+        }
     }
 
     private val screenOff = object : BroadcastReceiver() {
@@ -3366,6 +3565,29 @@ class OfferReader : AccessibilityService() {
                 removeSidePanel()
             }
         }
+    }
+
+    private val notificationAction = object : BroadcastReceiver() {
+        override fun onReceive(c: Context?, i: Intent?) {
+            try {
+                if (i?.action == "ro.profitride.ACTION_CONFIRM_STUCK") {
+                    val oldest = Trips.firstInProgress(this@OfferReader)
+                    if (oldest != null) {
+                        Trips.updateStatus(this@OfferReader, oldest.ts, Trips.ST_COMPLETED)
+                        log("NOTIF CONFIRM: ${oldest.ts} ${oldest.price}")
+                        Toast.makeText(this@OfferReader, "Cursă confirmată: %.2f lei".format(oldest.price).replace('.', ','), Toast.LENGTH_SHORT).show()
+                        notificationManagerCancel()
+                    }
+                }
+            } catch (_: Throwable) {}
+        }
+    }
+
+    private fun notificationManagerCancel() {
+        try {
+            val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+            nm.cancel(STUCK_ALERT_ID)
+        } catch (_: Throwable) {}
     }
 
     override fun onServiceConnected() {
@@ -3379,24 +3601,56 @@ class OfferReader : AccessibilityService() {
             tts = TextToSpeech(this) { if (it == TextToSpeech.SUCCESS) tts?.language = Locale("ro", "RO") }
             try {
                 ContextCompat.registerReceiver(this, screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED)
+                ContextCompat.registerReceiver(this, notificationAction, IntentFilter("ro.profitride.ACTION_CONFIRM_STUCK"), ContextCompat.RECEIVER_NOT_EXPORTED)
             } catch (_: Throwable) {}
             if (!isStopped) showSideBar()
 
-            try {
-                val lastIp = Trips.lastInProgress(this)
-                if (lastIp != null) {
-                    awaitingCompletion = true
-                    lastSavedTs = lastIp.ts
-                    lastOfferPrice = lastIp.price
-                    lastPaymentType = lastIp.paymentType
-                    log("RESTORED: ts=${lastIp.ts} price=${lastIp.price}")
-                    val age = System.currentTimeMillis() - lastIp.ts
-                    val remaining = COMPLETION_TIMEOUT - age
-                    if (remaining > 0) handler.postDelayed(completionTimeout, remaining)
-                }
-            } catch (_: Throwable) {}
+            val oldest = Trips.firstInProgress(this)
+            if (oldest != null) {
+                awaitingCompletion = true
+                lastSavedTs = oldest.ts
+                lastOfferPrice = oldest.price
+                lastPaymentType = oldest.paymentType
+                log("RESTORED IN_PROGRESS: ts=${oldest.ts} price=${oldest.price}")
+            }
+
+            handler.removeCallbacks(stuckAlertRunnable)
+            handler.postDelayed(stuckAlertRunnable, 60_000L)
 
             log("SERVICE START")
+        } catch (_: Throwable) {}
+    }
+
+    private fun sendStuckNotification(t: Trips.Trip) {
+        try {
+            val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                nm.createNotificationChannel(
+                    NotificationChannel(STUCK_ALERT_CHANNEL, "Curse nesigure", NotificationManager.IMPORTANCE_HIGH)
+                )
+            }
+            val confirmIntent = PendingIntent.getBroadcast(
+                this, 1,
+                Intent("ro.profitride.ACTION_CONFIRM_STUCK").setPackage(packageName),
+                if (Build.VERSION.SDK_INT >= 23) PendingIntent.FLAG_IMMUTABLE else 0
+            )
+            val openIntent = PendingIntent.getActivity(
+                this, 2,
+                Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                if (Build.VERSION.SDK_INT >= 23) PendingIntent.FLAG_IMMUTABLE else 0
+            )
+            val n = NotificationCompat.Builder(this, STUCK_ALERT_CHANNEL)
+                .setSmallIcon(android.R.drawable.ic_dialog_alert)
+                .setContentTitle("Cursă nesigură: %.2f lei".format(t.price).replace('.', ','))
+                .setContentText("Cursa de la ${java.text.SimpleDateFormat("HH:mm", Locale.getDefault()).format(java.util.Date(t.ts))} nu s-a închis automat. Confirmă?")
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setAutoCancel(true)
+                .setContentIntent(openIntent)
+                .addAction(0, "Confirmă", confirmIntent)
+                .addAction(0, "Vezi cursele", openIntent)
+                .build()
+            nm.notify(STUCK_ALERT_ID, n)
+            log("STUCK NOTIF sent for ts=${t.ts}")
         } catch (_: Throwable) {}
     }
 
@@ -3412,9 +3666,7 @@ class OfferReader : AccessibilityService() {
             val t = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                     else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
             val p = WindowManager.LayoutParams(
-                (6 * d).toInt(),
-                (120 * d).toInt(),
-                t,
+                (6 * d).toInt(), (120 * d).toInt(), t,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
                 PixelFormat.TRANSLUCENT
             )
@@ -3467,6 +3719,40 @@ class OfferReader : AccessibilityService() {
                 setPadding(0, 0, 0, (10 * d).toInt())
             })
 
+            // Buton galben "Confirmă ultima cursă" dacă e stuck > 5 min
+            val stuck = Trips.firstInProgress(this)
+            if (stuck != null) {
+                val ageMin = ((System.currentTimeMillis() - stuck.ts) / 60_000L).toInt()
+                if (ageMin >= 5) {
+                    panel.addView(TextView(this).apply {
+                        text = "⚠ Cursa de la ${java.text.SimpleDateFormat("HH:mm", Locale.getDefault()).format(java.util.Date(stuck.ts))} nu s-a închis"
+                        setTextColor(Color.parseColor("#FFC107"))
+                        textSize = 11f
+                        setPadding(0, 0, 0, (6 * d).toInt())
+                    })
+                    panel.addView(Button(this).apply {
+                        text = "Confirmă %.2f lei".format(stuck.price).replace('.', ',')
+                        setTextColor(Color.BLACK)
+                        textSize = 13f
+                        typeface = Typeface.DEFAULT_BOLD
+                        background = GradientDrawable().apply {
+                            setColor(Color.parseColor("#FFC107"))
+                            cornerRadius = 30f * d
+                        }
+                        setOnClickListener {
+                            Trips.updateStatus(this@OfferReader, stuck.ts, Trips.ST_COMPLETED)
+                            log("MANUAL CONFIRM: ${stuck.ts} ${stuck.price}")
+                            Toast.makeText(this@OfferReader, "Confirmat: %.2f lei".format(stuck.price).replace('.', ','), Toast.LENGTH_SHORT).show()
+                            removeSidePanel()
+                        }
+                    })
+                    panel.addView(TextView(this).apply {
+                        text = " "
+                        textSize = 4f
+                    })
+                }
+            }
+
             val st = Trips.stats(this, "DAY")
             val split = Trips.timeSplitToday(this)
             val hours = (split.elapsedMin / 60f).toInt()
@@ -3482,8 +3768,67 @@ class OfferReader : AccessibilityService() {
                 }
                 setTextColor(Color.WHITE)
                 textSize = 13f
-                setPadding(0, 0, 0, (14 * d).toInt())
+                setPadding(0, 0, 0, (12 * d).toInt())
             })
+
+            // ULTIMA CURSĂ
+            val allToday = Trips.readAll(this).first.filter { it.ts >= Trips.startOf("DAY") }
+            val last = allToday.maxByOrNull { it.ts }
+            if (last != null) {
+                val dfTime = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+                val timeStr = dfTime.format(java.util.Date(last.ts))
+                val statusColor = when {
+                    last.inProgress -> Color.parseColor("#FFC107")
+                    last.dead -> Color.parseColor("#FF5252")
+                    else -> Color.parseColor("#00E676")
+                }
+                val statusText = when {
+                    last.inProgress -> "ÎN CURS"
+                    last.dead -> "ANULATĂ"
+                    else -> "FINALIZATĂ"
+                }
+                val payLabel = when {
+                    last.cash -> "cash"
+                    last.paymentType == Trips.PAY_CARD -> "card"
+                    else -> "plată ?"
+                }
+
+                panel.addView(TextView(this).apply {
+                    text = "ULTIMA CURSĂ · $timeStr"
+                    setTextColor(Color.parseColor("#7A8A7F"))
+                    textSize = 11f
+                    typeface = Typeface.DEFAULT_BOLD
+                    setPadding(0, 0, 0, (4 * d).toInt())
+                })
+
+                panel.addView(TextView(this).apply {
+                    text = "%.2f lei".format(last.price).replace('.', ',')
+                    setTextColor(statusColor)
+                    textSize = 22f
+                    typeface = Typeface.DEFAULT_BOLD
+                })
+
+                panel.addView(TextView(this).apply {
+                    text = buildString {
+                        append("${last.platform} · $payLabel\n")
+                        append(statusText)
+                        if (last.completed && last.totalKm > 0f) {
+                            val perKm = last.price / last.totalKm
+                            append(" · %.1f km · %.2f lei/km".format(last.totalKm, perKm).replace('.', ','))
+                        }
+                    }
+                    setTextColor(Color.parseColor("#7A8A7F"))
+                    textSize = 11f
+                    setPadding(0, (4 * d).toInt(), 0, (14 * d).toInt())
+                })
+            } else {
+                panel.addView(TextView(this).apply {
+                    text = "Nicio cursă încă azi"
+                    setTextColor(Color.parseColor("#7A8A7F"))
+                    textSize = 12f
+                    setPadding(0, 0, 0, (14 * d).toInt())
+                })
+            }
 
             fun addBtn(text: String, color: Int, onClick: () -> Unit) {
                 panel.addView(Button(this).apply {
@@ -3517,11 +3862,8 @@ class OfferReader : AccessibilityService() {
             val t = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                     else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
             val lp = WindowManager.LayoutParams(
-                (280 * d).toInt(),
-                WindowManager.LayoutParams.WRAP_CONTENT,
-                t,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-                PixelFormat.TRANSLUCENT
+                (280 * d).toInt(), WindowManager.LayoutParams.WRAP_CONTENT, t,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT
             )
             lp.gravity = Gravity.START or Gravity.CENTER_VERTICAL
             lp.x = (16 * d).toInt()
@@ -3564,11 +3906,9 @@ class OfferReader : AccessibilityService() {
                 if (awaitingConfirmSwipe) {
                     if (evText.contains("confirm") || evText.contains("tarif") || evText.contains("continu")) {
                         confirmSwipeSeenAt = now
-                        log("CONFIRM CLICK: $evText")
-                        finalizeCompensatedOrConfirmRide(null, now)
+                        finalizeCompensatedOrConfirmRide(null)
                         return
                     } else if (evText.contains("raporteaz") || evText.contains("problem")) {
-                        log("REPORT ISSUE CLICK - keeping pending")
                         return
                     }
                 }
@@ -3578,84 +3918,128 @@ class OfferReader : AccessibilityService() {
 
             if (evType == AccessibilityEvent.TYPE_VIEW_SCROLLED && awaitingConfirmSwipe) {
                 confirmSwipeSeenAt = now
-                log("CONFIRM SWIPE/SCROLL detected")
                 handler.removeCallbacks(confirmSwipeFallback)
                 handler.postDelayed(confirmSwipeFallback, 1200L)
                 return
             }
 
-            val raw = extractText()
-            if (raw.isEmpty()) return
+            val windowTexts = extractWindowTexts()
+            val combined = windowTexts.joinToString(" ").replace(Regex("\\s+"), " ").trim().lowercase()
+            if (combined.isEmpty()) return
 
-            val h = raw.hashCode()
+            val h = combined.hashCode()
             if (h == lastTextHash && now - lastTextTime < HASH_MS) return
             lastTextHash = h
             lastTextTime = now
 
-            if (awaitingCompletion) {
-                log("SCREEN[$platform]: " + raw.take(400))
-            }
-
-            if (awaitingCompletion && arrivalDetectedAt == 0L) {
-                if (raw.contains("ai ajuns") || raw.contains("la destinație") || raw.contains("la destinatie") ||
-                    raw.contains("you have arrived") || raw.contains("arrived")) {
-                    arrivalDetectedAt = now
-                    log("ARRIVAL DETECTED")
+            var offerText: String? = null
+            for (wt in windowTexts) {
+                if (isOfferWindowText(wt)) {
+                    offerText = wt
+                    break
                 }
             }
 
-            if (awaitingCompletion && lastSavedTs > 0 && isConfirmTarifScreen(raw)) {
+            if (awaitingCompletion && isConfirmTarifScreen(combined)) {
                 if (!awaitingConfirmSwipe) {
-                    parseConfirmTarifAmounts(raw)
+                    parseConfirmTarifAmounts(combined)
                     awaitingConfirmSwipe = true
                     confirmScreenAt = now
                     finishClickedAt = now
-                    log("CONFIRM TARIF screen: total=$pendingConfirmTotal cash=$pendingConfirmCash adds=$pendingConfirmAdds")
+                    log("CONFIRM TARIF screen detected")
                 } else if (pendingConfirmTotal <= 0f) {
-                    parseConfirmTarifAmounts(raw)
+                    parseConfirmTarifAmounts(combined)
                 }
                 if (confirmSwipeSeenAt > 0 && now - confirmSwipeSeenAt > 1500L) {
-                    finalizeCompensatedOrConfirmRide(raw, now)
+                    finalizeCompensatedOrConfirmRide(combined)
                     return
                 }
                 return
             }
 
-            if (awaitingConfirmSwipe && !isConfirmTarifScreen(raw)) {
+            if (awaitingConfirmSwipe && !isConfirmTarifScreen(combined)) {
                 log("LEFT CONFIRM TARIF screen -> finalize")
-                finalizeCompensatedOrConfirmRide(raw, now)
+                finalizeCompensatedOrConfirmRide(combined)
                 return
             }
 
-            if (awaitingCompletion && lastSavedTs > 0 && now - lastSavedTs < COMPLETION_TIMEOUT && isCancelScreen(raw)) {
-                handleCancel(raw, now)
+            if (awaitingCompletion && isCancelScreen(combined)) {
+                handleCancel(combined, now)
                 return
             }
 
-            if (awaitingCompletion && lastSavedTs > 0 && isCompletionScreen(raw)) {
-                handleCompletion(raw, now)
+            if (awaitingCompletion && offerText == null && isCompletionScreen(combined)) {
+                handleCompletion(combined, now)
                 return
             }
 
-            if (awaitingCompletion && lastSavedTs > 0 && finishClickedAt > 0 &&
-                now - finishClickedAt > FINISH_FALLBACK_MS &&
-                now - finishClickedAt < COMPLETION_TIMEOUT && !awaitingConfirmSwipe) {
-                try {
-                    Trips.updateStatus(this, lastSavedTs, Trips.ST_COMPLETED)
-                    log("FALLBACK COMPLETED (15s after finish): $lastOfferPrice")
-                } catch (_: Throwable) {}
-                resetCompletionState()
-                return
-            }
-
-            if (isOfferScreen(raw)) {
-                val parsed = OfferParser.parse(raw, avgSpeed()) ?: return
-                val offer = parsed.copy(platform = platform)
-                handleOffer(offer, now, platform)
+            if (offerText != null) {
+                lastOfferScreenText = offerText
+                val parsed = OfferParser.parse(offerText, avgSpeed())
+                if (parsed != null) {
+                    handleOffer(parsed.copy(platform = platform), now, platform)
+                }
+            } else if (awaitingCompletion && lastSavedTs > 0 && finishClickedAt > 0 &&
+                now - finishClickedAt > FINISH_FALLBACK_MS && !awaitingConfirmSwipe) {
+                handleCompletion("fallback", now)
+            } else if (awaitingCompletion && !isCompletionScreen(combined) && !isCancelScreen(combined) &&
+                offerText == null && combined.length > 30) {
+                // Colector ecrane necunoscute - util pentru debugging patterns noi
+                if (now - lastSavedTs > 30_000L && now - lastSavedTs < 10 * 60_000L) {
+                    Trips.addUnknownScreen(this, combined)
+                }
             }
         } catch (e: Throwable) {
             log("EVT ERR: ${e.message?.take(60)}")
         }
+    }
+
+    private fun extractWindowTexts(): List<String> {
+        val out = ArrayList<String>()
+        try {
+            windows?.forEach { w ->
+                val root = w.root ?: return@forEach
+                val pkg = root.packageName?.toString()?.lowercase() ?: return@forEach
+                if (!isOfficial(pkg)) return@forEach
+                val sb = StringBuilder()
+                collect(root, sb, 0)
+                val txt = sb.toString().replace(Regex("\\s+"), " ").trim().lowercase()
+                if (txt.isNotEmpty()) out.add(txt)
+            }
+        } catch (_: Throwable) {}
+        if (out.isEmpty()) {
+            val root = rootInActiveWindow ?: return emptyList()
+            val sb = StringBuilder()
+            collect(root, sb, 0)
+            val txt = sb.toString().replace(Regex("\\s+"), " ").trim().lowercase()
+            if (txt.isNotEmpty()) out.add(txt)
+        }
+        return out
+    }
+
+    private fun collect(n: AccessibilityNodeInfo?, b: StringBuilder, d: Int) {
+        if (n == null || d > 40 || b.length > 20000) return
+        n.text?.toString()?.trim()?.let { if (it.isNotEmpty()) b.append(it).append(' ') }
+        n.contentDescription?.toString()?.trim()?.let { if (it.isNotEmpty()) b.append(it).append(' ') }
+        for (i in 0 until n.childCount) collect(n.getChild(i), b, d + 1)
+    }
+
+    private fun isOfferWindowText(t: String): Boolean {
+        if (t.isEmpty()) return false
+        val isCompletion = COMPLETION_MARKERS.any { t.contains(it) } ||
+                           REGEX_RAMANE.containsMatchIn(t) ||
+                           REGEX_INCASAT.containsMatchIn(t) ||
+                           t.contains("confirmă tariful") || t.contains("confirma tariful")
+        if (isCompletion) return false
+
+        val hasAccept = t.contains("accept") || t.contains("confirm") || t.contains("selecteaz") || t.contains("ia cursa")
+        val hasTriple = t.contains("km") && t.contains("min") &&
+                        (t.contains("ron") || t.contains("lei"))
+        val isNav = t.contains("navighează") || t.contains("navigheaza") ||
+                    t.contains("recalculeaz") || t.contains("ieșirea") || t.contains("iesirea") ||
+                    t.contains("se caută curse") || t.contains("se cauta curse")
+        if (isNav && !hasAccept) return false
+        return hasAccept || (hasTriple && t.length < 800)
     }
 
     private fun isConfirmTarifScreen(raw: String): Boolean {
@@ -3674,14 +4058,14 @@ class OfferReader : AccessibilityService() {
             }
         }
         REGEX_COLECTEAZA.find(raw)?.let { m ->
-            val g = m.groupValues.drop(1).firstOrNull { it.isNotBlank() }
-            g?.replace(',', '.')?.toFloatOrNull()?.let {
+            val g = m.groupValues.drop(1).firstOrNull { it.isNotBlank() } ?: ""
+            g.replace(',', '.').toFloatOrNull()?.let {
                 if (it > 0f && it < 5000f) pendingConfirmCash = it
             }
         }
         REGEX_BOLT_ADAUGA.find(raw)?.let { m ->
-            val g = m.groupValues.drop(1).firstOrNull { it.isNotBlank() }
-            g?.replace(',', '.')?.toFloatOrNull()?.let {
+            val g = m.groupValues.drop(1).firstOrNull { it.isNotBlank() } ?: ""
+            g.replace(',', '.').toFloatOrNull()?.let {
                 if (it > 0f && it < 5000f) pendingConfirmAdds = it
             }
         }
@@ -3693,9 +4077,8 @@ class OfferReader : AccessibilityService() {
         }
     }
 
-    private fun finalizeCompensatedOrConfirmRide(raw: String?, now: Long) {
+    private fun finalizeCompensatedOrConfirmRide(raw: String?) {
         try {
-            if (lastSavedTs <= 0L) { resetCompletionState(); return }
             var total = pendingConfirmTotal
             var cash = pendingConfirmCash
             var adds = pendingConfirmAdds
@@ -3708,21 +4091,24 @@ class OfferReader : AccessibilityService() {
                 }
                 if (cash <= 0f) {
                     REGEX_COLECTEAZA.find(raw)?.let { m ->
-                        val g = m.groupValues.drop(1).firstOrNull { it.isNotBlank() }
-                        g?.replace(',', '.')?.toFloatOrNull()?.let { if (it > 0f && it < 5000f) cash = it }
+                        val g = m.groupValues.drop(1).firstOrNull { it.isNotBlank() } ?: ""
+                        g.replace(',', '.').toFloatOrNull()?.let { if (it > 0f && it < 5000f) cash = it }
                     }
                 }
                 if (adds <= 0f) {
                     REGEX_BOLT_ADAUGA.find(raw)?.let { m ->
-                        val g = m.groupValues.drop(1).firstOrNull { it.isNotBlank() }
-                        g?.replace(',', '.')?.toFloatOrNull()?.let { if (it > 0f && it < 5000f) adds = it }
+                        val g = m.groupValues.drop(1).firstOrNull { it.isNotBlank() } ?: ""
+                        g.replace(',', '.').toFloatOrNull()?.let { if (it > 0f && it < 5000f) adds = it }
                     }
                 }
             }
 
             if (total <= 0f && cash > 0f && adds > 0f) total = cash + adds
             if (total <= 0f && cash > 0f) total = cash
-            if (total <= 0f) total = lastOfferPrice
+
+            // Match by price dacă sunt mai multe IN_PROGRESS
+            val target = Trips.matchInProgress(this, if (total > 0f) total else null) ?: return
+            if (total <= 0f) total = target.price
             if (total <= 0f) { resetCompletionState(); return }
 
             val com: Float = when {
@@ -3734,12 +4120,12 @@ class OfferReader : AccessibilityService() {
                 }
             }
 
-            Trips.updateStatus(this, lastSavedTs, Trips.ST_COMPLETED)
-            Trips.updatePrice(this, lastSavedTs, total)
-            Trips.updateCom(this, lastSavedTs, com)
-            Trips.updatePaymentType(this, lastSavedTs, "cash")
+            Trips.updateStatus(this, target.ts, Trips.ST_COMPLETED)
+            Trips.updatePrice(this, target.ts, total)
+            Trips.updateCom(this, target.ts, com)
+            Trips.updatePaymentType(this, target.ts, "cash")
 
-            log("CONFIRMED COMPENSATED: total=%.2f cash=%.2f adds=%.2f com=%.2f".format(total, cash, adds, com))
+            log("CONFIRMED COMPENSATED: ts=${target.ts} total=%.2f cash=%.2f adds=%.2f com=%.2f".format(total, cash, adds, com))
             handler.post {
                 Toast.makeText(this@OfferReader, "Finalizată: %.2f lei".format(total), Toast.LENGTH_SHORT).show()
             }
@@ -3747,47 +4133,16 @@ class OfferReader : AccessibilityService() {
             log("FINALIZE ERR: ${e.message?.take(60)}")
         }
         resetCompletionState()
-    }
-
-    private fun extractText(): String {
-        val sb = StringBuilder(2048)
-        val roots = ArrayList<AccessibilityNodeInfo>()
-        try {
-            windows?.forEach { w ->
-                w.root?.let { r ->
-                    if (r.packageName?.toString()?.lowercase()?.let { isOfficial(it) } == true) {
-                        roots.add(r)
-                    }
-                }
-            }
-        } catch (_: Throwable) {}
-        if (roots.isEmpty()) rootInActiveWindow?.let { roots.add(it) }
-        if (roots.isEmpty()) return ""
-        for (r in roots) collect(r, sb, 0)
-        return sb.toString().replace(Regex("\\s+"), " ").trim().lowercase()
-    }
-
-    private fun collect(n: AccessibilityNodeInfo?, b: StringBuilder, d: Int) {
-        if (n == null || d > 40 || b.length > 20000) return
-        n.text?.toString()?.trim()?.let { if (it.isNotEmpty()) b.append(it).append(' ') }
-        n.contentDescription?.toString()?.trim()?.let { if (it.isNotEmpty()) b.append(it).append(' ') }
-        for (i in 0 until n.childCount) collect(n.getChild(i), b, d + 1)
+        val next = Trips.firstInProgress(this)
+        if (next != null) {
+            awaitingCompletion = true
+            lastSavedTs = next.ts
+            lastOfferPrice = next.price
+            lastPaymentType = next.paymentType
+        }
     }
 
     private fun handleClick(event: AccessibilityEvent, platform: String, now: Long) {
-        if (!awaitingCompletion) {
-            try {
-                val lastIp = Trips.lastInProgress(this)
-                if (lastIp != null && now - lastIp.ts < 3 * 60 * 60 * 1000L) {
-                    awaitingCompletion = true
-                    lastSavedTs = lastIp.ts
-                    lastOfferPrice = lastIp.price
-                    lastPaymentType = lastIp.paymentType
-                    log("RESTORED on click: ts=${lastIp.ts} price=${lastIp.price}")
-                }
-            } catch (_: Throwable) {}
-        }
-
         val text = buildString {
             event.text?.forEach { append(it).append(' ') }
             event.source?.text?.let { append(it).append(' ') }
@@ -3805,42 +4160,34 @@ class OfferReader : AccessibilityService() {
                             text.contains("collect cash")
 
         val o = pendingOffer
-        if (isAccept && o != null && now - pendingAt < STALE_PENDING_MS) {
-            if (awaitingCompletion && lastSavedTs > 0) {
-                try {
-                    Trips.updateStatus(this, lastSavedTs, Trips.ST_COMPLETED)
-                    log("PREV COMPLETED on new accept: $lastOfferPrice")
-                } catch (_: Throwable) {}
-                resetCompletionState()
+        if (isAccept && now - pendingAt < STALE_PENDING_MS) {
+            val offerToSave = o ?: run {
+                if (lastOfferScreenText.isNotEmpty()) {
+                    OfferParser.parse(lastOfferScreenText, avgSpeed())
+                } else null
             }
-            log("ACCEPT CLICK $platform: ${o.priceRon}")
-            saveTrip(o, now)
-            lastSavedTs = now
-            lastOfferPrice = o.priceRon
-            lastPaymentType = o.paymentType
-            awaitingCompletion = true
-            finishClickedAt = 0L
-            pendingCashGross = 0f
-            arrivalDetectedAt = 0L
-            awaitingConfirmSwipe = false
-            pendingOffer = null
-            lastOfferKey = ""
+            if (offerToSave != null) {
+                log("ACCEPT CLICK $platform: ${offerToSave.priceRon}")
+                saveTrip(offerToSave, now)
+                lastSavedTs = now
+                lastOfferPrice = offerToSave.priceRon
+                lastPaymentType = offerToSave.paymentType
+                awaitingCompletion = true
+                finishClickedAt = 0L
+                pendingCashGross = 0f
+                arrivalDetectedAt = 0L
+                awaitingConfirmSwipe = false
+                pendingOffer = null
+                lastOfferKey = ""
+                lastOfferScreenText = ""
 
-            handler.removeCallbacks(completionTimeout)
-            handler.postDelayed(completionTimeout, COMPLETION_TIMEOUT)
-
-            try {
-                val estMin = (o.pickupMinutes + o.tripMinutes).toLong().coerceAtLeast(5L)
-                val fallbackMs = estMin * 60_000L + 5 * 60_000L
-                handler.removeCallbacks(timeFallback)
-                handler.postDelayed(timeFallback, fallbackMs)
-                log("SCHEDULED time fallback in ${fallbackMs / 60000} min")
-            } catch (_: Throwable) {}
-
-            handler.post {
-                Toast.makeText(this@OfferReader, "Cursă pornită", Toast.LENGTH_SHORT).show()
+                handler.removeCallbacks(completionTimeout)
+                handler.postDelayed(completionTimeout, COMPLETION_TIMEOUT)
+                handler.post {
+                    Toast.makeText(this@OfferReader, "Cursă pornită", Toast.LENGTH_SHORT).show()
+                }
+                return
             }
-            return
         }
 
         if (isFinalize && awaitingCompletion && lastSavedTs > 0) {
@@ -3856,10 +4203,16 @@ class OfferReader : AccessibilityService() {
                 if (g > 0f) pendingCashGross = g
                 log("CASH COLLECT: gross=$pendingCashGross")
             }
-            if (!awaitingCompletion && lastSavedTs > 0 && now - lastSavedTs < 3 * 60 * 60 * 1000L) {
-                awaitingCompletion = true
-                if (finishClickedAt == 0L) finishClickedAt = now
+            if (!awaitingCompletion) {
+                val oldest = Trips.firstInProgress(this)
+                if (oldest != null) {
+                    awaitingCompletion = true
+                    lastSavedTs = oldest.ts
+                    lastOfferPrice = oldest.price
+                    lastPaymentType = oldest.paymentType
+                }
             }
+            if (finishClickedAt == 0L) finishClickedAt = now
             return
         }
     }
@@ -3884,9 +4237,7 @@ class OfferReader : AccessibilityService() {
 
     private fun handleOffer(offer: OfferParser.Offer, now: Long, platform: String) {
         val key = "${offer.priceRon}|${offer.pickupKm}|${offer.tripKm}"
-
         if (key == lastOfferKey && now - lastOfferAt < REOFFER_MS) return
-        if (now - lastSavedTs < DEDUP_MS && Math.abs(offer.priceRon - lastOfferPrice) < 0.05f) return
 
         pendingOffer?.let { old ->
             if (key != lastOfferKey) saveRejected(old)
@@ -3898,7 +4249,7 @@ class OfferReader : AccessibilityService() {
         pendingAt = now
 
         val r = Calc.compute(this, offer)
-        log("OFERTA: $key [$platform] ${r.label}")
+        log("OFERTA: $key [$platform] ${r.label} (awaiting=$awaitingCompletion)")
         showOverlay(r)
         speak(r)
         vibrate(r.level)
@@ -3912,40 +4263,40 @@ class OfferReader : AccessibilityService() {
     }
 
     private fun handleCompletion(raw: String, now: Long) {
-        val finalPrice = parseCompletionPrice(raw, lastOfferPrice, lastPaymentType, pendingCashGross)
-        if (finalPrice == null) {
-            log("COMPLETION: no price parsed")
-            return
-        }
+        val parsedPrice = if (raw == "fallback") null else
+            parseCompletionPrice(raw, lastOfferPrice, lastPaymentType, pendingCashGross)
+
+        // Match by price dacă sunt mai multe IN_PROGRESS
+        val target = Trips.matchInProgress(this, parsedPrice) ?: return
+        val finalPrice = parsedPrice ?: target.price
 
         try {
-            Trips.updateStatus(this, lastSavedTs, Trips.ST_COMPLETED)
-            if (Math.abs(finalPrice - lastOfferPrice) > 0.01f) {
-                Trips.updatePrice(this, lastSavedTs, finalPrice)
+            Trips.updateStatus(this, target.ts, Trips.ST_COMPLETED)
+            if (Math.abs(finalPrice - target.price) > 0.01f) {
+                Trips.updatePrice(this, target.ts, finalPrice)
                 val finalCom = parseCompletionCom(raw)
                 if (finalCom != null) {
-                    Trips.updateCom(this, lastSavedTs, finalCom)
-                    log("COMPLETION com from screen: $finalCom")
+                    Trips.updateCom(this, target.ts, finalCom)
                 } else {
                     val comRate = getSharedPreferences("cfg", MODE_PRIVATE).getFloat("commission", 20f)
                     val newCom = if (comRate > 0f && comRate < 100f) finalPrice * comRate / (100f - comRate) else 0f
-                    Trips.updateCom(this, lastSavedTs, newCom)
-                    log("COMPLETION com from settings: $newCom (rate=$comRate)")
+                    Trips.updateCom(this, target.ts, newCom)
                 }
-                log("COMPLETION: %.2f -> %.2f".format(lastOfferPrice, finalPrice))
+                log("COMPLETION: ts=${target.ts} %.2f -> %.2f".format(target.price, finalPrice))
             } else {
                 val finalCom = parseCompletionCom(raw)
                 if (finalCom != null) {
-                    Trips.updateCom(this, lastSavedTs, finalCom)
-                    log("COMPLETION com from screen (price unchanged): $finalCom")
+                    Trips.updateCom(this, target.ts, finalCom)
                 }
-                log("COMPLETION: %.2f (unchanged)".format(finalPrice))
+                log("COMPLETION: ts=${target.ts} unchanged")
             }
 
-            val detected = OfferParser.parse(raw, avgSpeed())?.paymentType
-            if (detected != null && detected != "unknown" && detected != lastPaymentType) {
-                Trips.updatePaymentType(this, lastSavedTs, detected)
+            val detected = OfferParser.parse(raw, avgSpeed())?.paymentType ?: ""
+            if (detected.isNotEmpty() && detected != "unknown" && detected != target.paymentType) {
+                Trips.updatePaymentType(this, target.ts, detected)
             }
+
+            notificationManagerCancel()
 
             handler.post {
                 Toast.makeText(this@OfferReader, "Finalizată: %.2f lei".format(finalPrice), Toast.LENGTH_SHORT).show()
@@ -3955,22 +4306,31 @@ class OfferReader : AccessibilityService() {
         }
 
         resetCompletionState()
+        val next = Trips.firstInProgress(this)
+        if (next != null) {
+            awaitingCompletion = true
+            lastSavedTs = next.ts
+            lastOfferPrice = next.price
+            lastPaymentType = next.paymentType
+            log("NEXT IN_PROGRESS: ts=${next.ts} price=${next.price}")
+        }
     }
 
     private fun handleCancel(raw: String, now: Long) {
+        val target = Trips.firstInProgress(this) ?: return
         val comp = parseCompensation(raw)
         try {
             if (comp != null && comp > 0f) {
-                Trips.updateStatus(this, lastSavedTs, Trips.ST_COMPLETED)
-                Trips.updatePrice(this, lastSavedTs, comp)
-                Trips.updateCom(this, lastSavedTs, 0f)
-                log("CANCEL COMP: %.2f".format(comp))
+                Trips.updateStatus(this, target.ts, Trips.ST_COMPLETED)
+                Trips.updatePrice(this, target.ts, comp)
+                Trips.updateCom(this, target.ts, 0f)
+                log("CANCEL COMP: ${target.ts} %.2f".format(comp))
                 handler.post {
                     Toast.makeText(this@OfferReader, "Anulată cu compensație: %.2f lei".format(comp), Toast.LENGTH_SHORT).show()
                 }
             } else {
-                Trips.updateStatus(this, lastSavedTs, Trips.ST_CANCELLED)
-                log("CANCEL: %.2f".format(lastOfferPrice))
+                Trips.updateStatus(this, target.ts, Trips.ST_CANCELLED)
+                log("CANCEL: ${target.ts} %.2f".format(target.price))
                 handler.post {
                     Toast.makeText(this@OfferReader, "Cursă anulată", Toast.LENGTH_SHORT).show()
                 }
@@ -3978,39 +4338,7 @@ class OfferReader : AccessibilityService() {
         } catch (e: Throwable) {
             log("CANCEL ERR: ${e.message?.take(60)}")
         }
-
         resetCompletionState()
-    }
-
-    private fun isOfferScreen(raw: String): Boolean {
-        val exclude = raw.contains("navighează") || raw.contains("navigheaza") ||
-                      raw.contains("recalculeaz") || raw.contains("ieșirea") ||
-                      raw.contains("iesirea") || raw.contains("se caută curse") ||
-                      raw.contains("se cauta curse") ||
-                      raw.contains("rămâne după comision") ||
-                      raw.contains("ramane dupa comision") ||
-                      raw.contains("sumar cursă") || raw.contains("sumar cursa") ||
-                      raw.contains("cursa s-a încheiat") || raw.contains("cursa s-a incheiat") ||
-                      raw.contains("cursă încheiată") || raw.contains("cursa incheiata") ||
-                      raw.contains("cursă finalizată") || raw.contains("cursa finalizata") ||
-                      raw.contains("cursa s-a terminat") ||
-                      raw.contains("trip complete") || raw.contains("trip ended") ||
-                      raw.contains("trip finished") || raw.contains("ride complete") ||
-                      raw.contains("pasagerul va plăti") || raw.contains("pasagerul va plati") ||
-                      raw.contains("pasagerul plătește") || raw.contains("pasagerul plateste") ||
-                      raw.contains("ai încasat") || raw.contains("ai incasat") ||
-                      raw.contains("încasează") || raw.contains("incaseaza") ||
-                      raw.contains("finalizează cursa") || raw.contains("finalizeaza cursa") ||
-                      raw.contains("confirmă tariful") || raw.contains("confirma tariful") ||
-                      raw.contains("cursă cu compensare") || raw.contains("cursa cu compensare")
-
-        if (exclude) return false
-
-        val hasAccept = raw.contains("accept") || raw.contains("confirm") || raw.contains("selecteaz")
-        val hasTriple = raw.contains("km") && raw.contains("min") &&
-                        (raw.contains("ron") || raw.contains("lei"))
-
-        return hasAccept || (hasTriple && raw.length < 700)
     }
 
     private fun isCompletionScreen(raw: String): Boolean {
@@ -4030,19 +4358,16 @@ class OfferReader : AccessibilityService() {
                 if (it > 0f && it < 5000f) return it
             }
         }
-
         REGEX_PRIMESTI.find(raw)?.let { m ->
             m.groupValues[1].replace(',', '.').toFloatOrNull()?.let {
                 if (it > 0f && it < 5000f) return it
             }
         }
-
         REGEX_INCASAT.find(raw)?.let { m ->
             m.groupValues[1].replace(',', '.').toFloatOrNull()?.let {
                 if (it > 0f && it < 5000f) return it
             }
         }
-
         val grossMatch = REGEX_PLATESTE.find(raw)
         if (grossMatch != null) {
             val gross = grossMatch.groupValues[1].replace(',', '.').toFloatOrNull()
@@ -4053,15 +4378,12 @@ class OfferReader : AccessibilityService() {
                 if (comRate > 0f && comRate < 100f) return gross * (100f - comRate) / 100f
             }
         }
-
         if (pendingGross > 0f && pendingGross < 5000f) {
             val comRate = getSharedPreferences("cfg", MODE_PRIVATE).getFloat("commission", 20f)
             if (comRate > 0f && comRate < 100f) return pendingGross * (100f - comRate) / 100f
             return pendingGross
         }
-
         if (offerPrice > 0f) return offerPrice
-
         return REGEX_ANY_RON.findAll(raw).mapNotNull { m ->
             m.groupValues[1].replace(',', '.').toFloatOrNull()?.takeIf { it in 3f..2000f }
         }.maxOrNull()
@@ -4252,7 +4574,9 @@ class OfferReader : AccessibilityService() {
         removeOverlay()
         removeSidePanel()
         removeSideBar()
+        handler.removeCallbacks(stuckAlertRunnable)
         try { unregisterReceiver(screenOff) } catch (_: Throwable) {}
+        try { unregisterReceiver(notificationAction) } catch (_: Throwable) {}
         try { tts?.stop(); tts?.shutdown() } catch (_: Throwable) {}
         tts = null
         super.onDestroy()
@@ -4438,12 +4762,14 @@ class VehicleActivity : AppCompatActivity() {
 }
 ''')
 
-# ========== SETTINGS ACTIVITY ==========
+# ========== SETTINGS ACTIVITY (cu Export CSV) ==========
 w('app/src/main/java/ro/profitride/SettingsActivity.kt', r'''
 package ro.profitride
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 
 class SettingsActivity : AppCompatActivity() {
@@ -4496,6 +4822,7 @@ class SettingsActivity : AppCompatActivity() {
                 bh.text = themeName(next)
                 App.applyTheme(this)
             }
+            findViewById<Button>(R.id.btnExport)?.setOnClickListener { exportCsv() }
             findViewById<Button>(R.id.btnSave).setOnClickListener {
                 val e = p.edit()
                 for ((k, id, def) in fields) {
@@ -4505,6 +4832,25 @@ class SettingsActivity : AppCompatActivity() {
                 finish()
             }
         } catch (e: Exception) { finish() }
+    }
+
+    private fun exportCsv() {
+        try {
+            val offers = try { openFileInput("offers.csv").bufferedReader().use { it.readText() } } catch (_: Exception) { "" }
+            if (offers.isBlank()) {
+                Toast.makeText(this, "Nu există curse de exportat", Toast.LENGTH_SHORT).show()
+                return
+            }
+            val header = "timestamp,tarif_net,km_preluare,km_cursa,lei_per_km,minute,cheltuieli,profit_net,comision,combustibil,uzura,platforma,offer_ts,tip_plata,status,offer_price,drum_de_la,drum_la,priority\n"
+            val i = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_SUBJECT, "ProfitRide - export curse")
+                putExtra(Intent.EXTRA_TEXT, header + offers)
+            }
+            startActivity(Intent.createChooser(i, "Export curse"))
+        } catch (e: Exception) {
+            Toast.makeText(this, "Eroare export: ${e.message}", Toast.LENGTH_SHORT).show()
+        }
     }
 }
 ''')
